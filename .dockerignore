@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.git/
+reportes_goes19/
+tests/
+*.png
+*.jpg
+analizador_satelital_goes_19_cono_sur_(2).py
+upload/

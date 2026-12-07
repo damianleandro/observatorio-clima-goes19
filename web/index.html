@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Observatorio Meteorológico, Climático y Ambiental — GOES-19 + Open-Meteo</title>
+  <meta name="description" content="Sistema interactivo de predicción del tiempo, balance hídrico climático, calidad del aire y monitoreo satelital multiespectral GOES-19 para el Cono Sur y ciudades del mundo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3.6 9h16.8"></path>
+            <path d="M3.6 15h16.8"></path>
+            <path d="M11.5 3a17 17 0 0 0 0 18"></path>
+            <path d="M12.5 3a17 17 0 0 1 0 18"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Observatorio Climático y Ambiental GOES-19</h1>
+          <div class="brand-sub">Predicción meteorológica (1h–7d), balance hídrico 30d, calidad del aire CAMS y 24 bandas satelitales</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="public-license-badge" class="badge badge-ok public-badge" title="Aplicación abierta para uso público, educativo y científico sin fines comerciales">Acceso Público Abierto · Uso No Comercial</span>
+        <button id="btn-theme-toggle" class="btn btn-ghost btn-sm" type="button" aria-label="Cambiar tema visual">
+          Modo Oscuro
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Control Bar -->
+    <section class="control-bar" aria-label="Controles de ubicación y horizonte de predicción">
+      <div class="control-row">
+        <div class="field">
+          <label for="input-ciudad">Buscar ciudad</label>
+          <input id="input-ciudad" class="input" type="search" placeholder="Ej. Buenos Aires, Córdoba, Mendoza, Santiago..." autocomplete="off" />
+          <div id="search-results" class="search-results" role="listbox" aria-label="Sugerencias de ciudades"></div>
+        </div>
+
+        <div class="field">
+          <label for="select-region">Región del Cono Sur (GOES-19 SSA)</label>
+          <select id="select-region" class="select"></select>
+        </div>
+
+        <div class="field">
+          <label for="select-horizonte">Horizonte de predicción</label>
+          <select id="select-horizonte" class="select"></select>
+        </div>
+
+        <button id="btn-predecir" class="btn btn-primary" type="button">
+          Predecir
+        </button>
+      </div>
+
+      <div class="control-secondary">
+        <div class="toggles-group">
+          <label class="toggle-label" for="chk-satelite">
+            <input id="chk-satelite" type="checkbox" />
+            Incluir análisis satelital GOES-19 (24 bandas + mosaico)
+          </label>
+          <label class="toggle-label" for="chk-demo">
+            <input id="chk-demo" type="checkbox" />
+            Modo demo offline
+          </label>
+        </div>
+
+        <div class="coords-inline">
+          <input id="input-lat" class="input input-sm mono" type="number" step="0.01" placeholder="Lat" aria-label="Latitud personalizada" />
+          <input id="input-lon" class="input input-sm mono" type="number" step="0.01" placeholder="Lon" aria-label="Longitud personalizada" />
+          <button id="btn-usar-coords" class="btn btn-ghost btn-sm" type="button">Usar coordenadas</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status / Loading Bar -->
+    <div id="status-bar" class="status-bar" role="status" aria-live="polite">
+      <div id="status-spinner" class="spinner"></div>
+      <span id="status-text">Consultando modelos meteorológicos y ambientales...</span>
+    </div>
+
+    <!-- Section Navigation Tabs -->
+    <nav class="tabs-nav" role="tablist" aria-label="Secciones del observatorio">
+      <button id="tab-btn-tiempo" class="tab-btn active" role="tab" aria-selected="true" data-tab="tiempo">Tiempo y Pronóstico</button>
+      <button id="tab-btn-clima" class="tab-btn" role="tab" aria-selected="false" data-tab="clima">Clima y Balance Hídrico</button>
+      <button id="tab-btn-ambiente" class="tab-btn" role="tab" aria-selected="false" data-tab="ambiente">Ambiente y Calidad del Aire</button>
+      <button id="tab-btn-satelite" class="tab-btn" role="tab" aria-selected="false" data-tab="satelite">Satélite GOES-19 (24 Bandas)</button>
+      <button id="tab-btn-reportes" class="tab-btn" role="tab" aria-selected="false" data-tab="reportes">Historial y Reportes</button>
+    </nav>
+
+    <!-- TAB 1: TIEMPO Y PRONÓSTICO -->
+    <main>
+      <section id="panel-tiempo" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-tiempo">
+        <div id="alerts-container" class="alerts-list"></div>
+
+        <article class="card">
+          <div class="hero-weather">
+            <div>
+              <div id="hero-location" class="hero-location">Cargando ubicación...</div>
+              <div class="hero-temp-row">
+                <div id="hero-temp" class="hero-temp mono">--°</div>
+                <span id="hero-risk-badge" class="badge badge-info">---</span>
+              </div>
+              <div id="hero-cond" class="hero-cond">Esperando lectura...</div>
+              <div id="hero-meta" class="hero-meta"></div>
+            </div>
+
+            <div class="telemetry-strip">
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Humedad / Rocío</div>
+                <div id="tel-humedad" class="telemetry-val mono">--%</div>
+                <div id="tel-rocio" class="telemetry-sub mono">Rocío -- °C</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Viento y Ráfagas</div>
+                <div id="tel-viento" class="telemetry-val mono">-- km/h</div>
+                <div id="tel-rafagas" class="telemetry-sub mono">Ráfagas -- km/h</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Presión MSL</div>
+                <div id="tel-presion" class="telemetry-val mono">-- hPa</div>
+                <div id="tel-baro-delta" class="telemetry-sub mono">Δ12h -- hPa</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Lluvia 72h</div>
+                <div id="tel-lluvia72" class="telemetry-val mono">-- mm</div>
+                <div id="tel-prob72" class="telemetry-sub mono">Prob. máx --%</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Calidad de Aire</div>
+                <div id="tel-aqi" class="telemetry-val mono">--</div>
+                <div id="tel-aqi-cat" class="telemetry-sub">US AQI</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Peligro Incendios</div>
+                <div id="tel-fire" class="telemetry-val mono">--/100</div>
+                <div id="tel-fire-lvl" class="telemetry-sub">---</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Nowcasting 6h -->
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Nowcasting Horario (Próximas 6 Horas)</h2>
+            <span id="baro-interp" class="card-subtitle"></span>
+          </div>
+          <div id="nowcast-grid" class="nowcast-grid"></div>
+        </article>
+
+        <!-- Interactive 72h Charts -->
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Temperatura y Precipitación (72h)</h2>
+              <div class="chart-legend">
+                <span><i class="legend-dot" style="background:var(--chart-temp)"></i>Temp (°C)</span>
+                <span><i class="legend-dot" style="background:var(--chart-rain)"></i>Lluvia (mm)</span>
+                <span><i class="legend-dot" style="background:var(--chart-prob)"></i>Prob (%)</span>
+              </div>
+            </div>
+            <div class="chart-container" id="chart-temp-rain"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Presión Barométrica y Ráfagas (72h)</h2>
+              <div class="chart-legend">
+                <span><i class="legend-dot" style="background:var(--chart-pres)"></i>Presión (hPa)</span>
+                <span><i class="legend-dot" style="background:var(--chart-wind)"></i>Ráfagas (km/h)</span>
+              </div>
+            </div>
+            <div class="chart-container" id="chart-pres-wind"></div>
+          </article>
+        </div>
+
+        <!-- 7-Day Forecast Table -->
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Pronóstico Extendido Diario</h2>
+            <span id="daily-summary-meta" class="card-subtitle"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Condición</th>
+                  <th>Rango Térmico (Mín / Máx)</th>
+                  <th>Lluvia (Prob.)</th>
+                  <th>Ráfagas Máx</th>
+                  <th>UV Máx</th>
+                  <th>ET0 (mm)</th>
+                </tr>
+              </thead>
+              <tbody id="daily-table-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 2: CLIMA Y BALANCE HÍDRICO -->
+      <section id="panel-clima" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-clima">
+        <div class="grid-4">
+          <div class="kpi-tile">
+            <div class="telemetry-label">Estado Hídrico</div>
+            <div id="clima-estado" class="telemetry-val" style="font-size:1.05rem;">---</div>
+            <div id="clima-proyeccion" class="telemetry-sub"></div>
+          </div>
+          <div class="kpi-tile">
+            <div class="telemetry-label">Saldo Hídrico (P − ET0)</div>
+            <div id="clima-saldo" class="telemetry-val mono">-- mm</div>
+            <div id="clima-aridez" class="telemetry-sub mono">Relación P/ET0: --</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="telemetry-label">Humedad de Suelo (0–7 cm)</div>
+            <div id="clima-suelo" class="telemetry-val mono">--</div>
+            <div id="clima-lluvia-fut" class="telemetry-sub mono">Lluvia 7d prev.: -- mm</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="telemetry-label">Anomalía Térmica 7d</div>
+            <div id="clima-anomalia" class="telemetry-val mono">-- °C</div>
+            <div id="clima-tendencia" class="telemetry-sub"></div>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Balance Hídrico Climático (Precipitación Diaria vs Evapotranspiración ET0)</h2>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:var(--chart-rain)"></i>Lluvia diaria (mm)</span>
+              <span><i class="legend-dot" style="background:var(--chart-et0)"></i>ET0 diaria (mm)</span>
+            </div>
+          </div>
+          <div class="chart-container" id="chart-hidrico"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Diagnóstico Climático Detallado</h2>
+          </div>
+          <ul id="clima-hallazgos" class="findings-list"></ul>
+        </article>
+      </section>
+
+      <!-- TAB 3: AMBIENTE Y CALIDAD DEL AIRE -->
+      <section id="panel-ambiente" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-ambiente">
+        <div class="grid-4">
+          <div class="kpi-tile">
+            <div class="telemetry-label">Estado Ambiental</div>
+            <div id="amb-estado" class="telemetry-val" style="font-size:1.05rem;">---</div>
+            <div id="amb-dominante" class="telemetry-sub">Contaminante dominante: --</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="telemetry-label">Calidad de Aire (US AQI)</div>
+            <div id="amb-aqi" class="telemetry-val mono">--</div>
+            <div id="amb-aqi-pico" class="telemetry-sub mono">Pico 72h: --</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="telemetry-label">Material Particulado</div>
+            <div id="amb-pm" class="telemetry-val mono">-- / --</div>
+            <div class="telemetry-sub mono">PM2.5 / PM10 (µg/m³)</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="telemetry-label">Peligro de Incendios</div>
+            <div id="amb-fire-score" class="telemetry-val mono">-- / 100</div>
+            <div class="meter-track"><div id="amb-fire-bar" class="meter-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Pronóstico de Calidad del Aire (72h)</h2>
+              <div class="chart-legend">
+                <span><i class="legend-dot" style="background:var(--chart-aqi)"></i>US AQI</span>
+                <span><i class="legend-dot" style="background:var(--chart-pm25)"></i>PM2.5 (µg/m³)</span>
+              </div>
+            </div>
+            <div class="chart-container" id="chart-aqi"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Gases, Aerosoles y Recomendaciones</h2>
+            </div>
+            <div class="telemetry-strip" style="margin-bottom:16px;">
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Ozono (O₃)</div>
+                <div id="amb-o3" class="telemetry-val mono">--</div>
+                <div class="telemetry-sub">µg/m³</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">NO₂</div>
+                <div id="amb-no2" class="telemetry-val mono">--</div>
+                <div class="telemetry-sub">µg/m³</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Polvo / AOD</div>
+                <div id="amb-dust" class="telemetry-val mono">--</div>
+                <div id="amb-aod" class="telemetry-sub mono">AOD --</div>
+              </div>
+            </div>
+            <h3 style="font-size:0.86rem;margin:0 0 8px 0;color:var(--ink);">Recomendaciones sanitarias y ecológicas</h3>
+            <ul id="amb-recomendaciones" class="findings-list"></ul>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Hallazgos Ambientales Integrados (CAMS + GOES-19)</h2>
+          </div>
+          <ul id="amb-hallazgos" class="findings-list"></ul>
+        </article>
+      </section>
+
+      <!-- TAB 4: SATÉLITE GOES-19 -->
+      <section id="panel-satelite" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-satelite">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Visor Satelital en Vivo — GOES-19 (NOAA STAR / Sector SSA)</h2>
+              <span class="card-subtitle">Explora cualquiera de las 24 bandas y compuestos RGB con recuadro ROI de tu región seleccionada</span>
+            </div>
+            <button id="btn-run-full-sat" class="btn btn-primary btn-sm" type="button">
+              Ejecutar análisis multiespectral (24 bandas)
+            </button>
+          </div>
+
+          <div class="sat-controls">
+            <div class="sat-presets" id="sat-presets">
+              <button class="sat-chip active" data-band="01_GeoColor" type="button">GeoColor</button>
+              <button class="sat-chip" data-band="02_GLM_Lightning" type="button">Rayos GLM</button>
+              <button class="sat-chip" data-band="21_Band13_CleanIR" type="button">B13 IR Limpio</button>
+              <button class="sat-chip" data-band="03_AirMass" type="button">AirMass RGB</button>
+              <button class="sat-chip" data-band="04_Sandwich" type="button">Sandwich RGB</button>
+              <button class="sat-chip" data-band="07_FireTemp" type="button">Fire Temp</button>
+              <button class="sat-chip" data-band="08_Dust" type="button">Dust RGB</button>
+              <button class="sat-chip" data-band="11_Band03_Veggie" type="button">B03 Veggie</button>
+              <button class="sat-chip" data-band="13_Band05_SnowIce" type="button">B05 Nieve/Hielo</button>
+            </div>
+
+            <div class="sat-roi-controls">
+              <label class="toggle-label" for="chk-show-roi">
+                <input id="chk-show-roi" type="checkbox" checked />
+                Mostrar ROI
+              </label>
+              <select id="select-sat-band" class="select" style="height:34px;min-width:225px;font-size:0.82rem;"></select>
+            </div>
+          </div>
+
+          <div id="sat-stage" class="sat-stage">
+            <img id="sat-live-img" crossorigin="anonymous" src="https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ssa/GEOCOLOR/1800x1080.jpg" alt="Imagen satelital en vivo GOES-19 Sector SSA" />
+            <div id="sat-loading-overlay" class="sat-loading-overlay">
+              <div id="sat-loading-spinner" class="spinner"></div>
+              <span id="sat-loading-text">Cargando banda satelital GOES-19...</span>
+              <button id="btn-sat-retry" class="btn btn-ghost btn-sm" type="button" style="display:none;">Reintentar descarga</button>
+            </div>
+            <div id="sat-roi-box" class="sat-roi-box">
+              <span id="sat-roi-tag" class="sat-roi-tag mono">ROI</span>
+            </div>
+            <div id="sat-point-dot" class="sat-point-dot" aria-hidden="true"></div>
+          </div>
+          <div class="sat-caption">
+            <span id="sat-band-label">1. GeoColor (True Color / IR)</span>
+            <span id="sat-solar-info" class="mono">Elevación solar: --°</span>
+          </div>
+        </article>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Métricas Multiespectrales y Cinemática</h2>
+              <span id="sat-severity-badge" class="badge badge-info">---</span>
+            </div>
+            <div class="telemetry-strip" style="margin-bottom:14px;">
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Nubosidad</div>
+                <div id="sat-nubes" class="telemetry-val mono">--%</div>
+                <div class="telemetry-sub">GeoColor</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Celdas GLM</div>
+                <div id="sat-rayos" class="telemetry-val mono">--</div>
+                <div class="telemetry-sub">Rayos activos</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Pseudo-NDVI</div>
+                <div id="sat-ndvi" class="telemetry-val mono">--</div>
+                <div class="telemetry-sub">B03 vs B02</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Topes Fríos B13</div>
+                <div id="sat-b13" class="telemetry-val mono">--%</div>
+                <div class="telemetry-sub">Convección IR</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Focos de Calor</div>
+                <div id="sat-focos" class="telemetry-val mono">--</div>
+                <div class="telemetry-sub">Fire Temp RGB</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">Nieve / Polvo</div>
+                <div id="sat-nieve-polvo" class="telemetry-val mono">-- / --</div>
+                <div class="telemetry-sub">B05 / Dust %</div>
+              </div>
+            </div>
+            <p id="sat-cinematica" style="margin:0;font-size:0.88rem;color:var(--ink-secondary);"></p>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Arqueología Ambiental, Bioma y Auditoría</h2>
+            </div>
+            <p id="sat-bioma" style="margin:0 0 10px 0;font-size:0.9rem;font-weight:600;"></p>
+            <p id="sat-auditoria" style="margin:0 0 12px 0;font-size:0.86rem;color:var(--ink-secondary);"></p>
+            <ul id="sat-eventos" class="findings-list"></ul>
+          </article>
+        </div>
+
+        <article id="card-mosaic" class="card" style="display:none;">
+          <div class="card-header">
+            <h2 class="card-title">Mosaico Completo GOES-19 (24 Productos Generados)</h2>
+            <a id="link-mosaic-dl" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Abrir en resolución completa</a>
+          </div>
+          <img id="img-mosaic" class="mosaic-img" alt="Mosaico 24 mapas GOES-19" />
+        </article>
+      </section>
+
+      <!-- TAB 5: HISTORIAL Y REPORTES -->
+      <section id="panel-reportes" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-reportes">
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Descargas de la Predicción Actual</h2>
+            <span id="downloads-subtitle" class="card-subtitle">Reportes generados automáticamente (en navegador o en reportes_goes19/)</span>
+          </div>
+          <div id="current-downloads" class="toggles-group"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Historial de Auditoría Local</h2>
+            <button id="btn-refresh-history" class="btn btn-ghost btn-sm" type="button">Actualizar lista</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Región</th>
+                  <th>Fecha / Hora</th>
+                  <th>Riesgo</th>
+                  <th>Temp Actual</th>
+                  <th>Proyecciones Emitidas</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Reportes Recientes</h2>
+          </div>
+          <div id="files-grid" class="files-grid"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>
+        Uso público abierto no comercial (MIT) · Datos abiertos:
+        <a href="https://www.star.nesdis.noaa.gov/goes/" target="_blank" rel="noopener">NOAA STAR GOES-19</a> (dominio público) +
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (ECMWF / GFS / CAMS,
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0 NC</a>)
+      </span>
+      <span id="footer-timestamp" class="mono">Sin actualización</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
