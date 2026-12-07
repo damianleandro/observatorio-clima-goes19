@@ -304,10 +304,10 @@ def describir_codigo_wmo(codigo: int | None) -> str:
     return WMO_CODES.get(int(codigo), f"Condición WMO {codigo}")
 
 
-def latlon_a_norm_ssa(lat: float, lon: float) -> tuple[float, float]:
+def latlon_a_norm_ssa_raw(lat: float, lon: float) -> tuple[float, float, bool]:
     """
-    Proyecta coordenadas geográficas (lat, lon) a coordenadas normalizadas (x, y) en [0, 1]
-    sobre la imagen oficial GOES-19 Sector SSA usando la proyección geoestacionaria (λ0 = -75.2°).
+    Proyecta (lat, lon) a coordenadas normalizadas sin recortar (nx, ny) sobre GOES-19 Sector SSA
+    e indica si el punto cae dentro del campo visible del Sector SSA.
     """
     r_eq = 6378137.0
     r_pol = 6356752.31414
@@ -324,15 +324,91 @@ def latlon_a_norm_ssa(lat: float, lon: float) -> tuple[float, float]:
     sy = -r_c * math.cos(phi_c) * math.sin(lam - lam0)
     sz = r_c * math.sin(phi_c)
 
+    # Verificar que el punto está en el hemisferio visible por el satélite
+    visible_disco = (h_sat * (h_sat - sx) - sy**2 - (r_eq**2 / r_pol**2) * sz**2) > 0 and sx > 0
+
     gx = math.asin(-sy / math.sqrt(sx**2 + sy**2 + sz**2))
-    gy = math.atan(sz / sx)
+    gy = math.atan2(sz, sx)
 
     nx = (gx - SSA_GEOS_BOUNDS["gx_min"]) / (SSA_GEOS_BOUNDS["gx_max"] - SSA_GEOS_BOUNDS["gx_min"])
-    # Ajustar coordenada Y sobre la porción sin banner (96.2% superior)
     ny_full = (SSA_GEOS_BOUNDS["gy_top"] - gy) / (SSA_GEOS_BOUNDS["gy_top"] - SSA_GEOS_BOUNDS["gy_bot"])
     ny = ny_full / 0.962
 
+    dentro_ssa = visible_disco and (0.0 <= nx <= 1.0) and (0.0 <= ny <= 1.0)
+    return round(nx, 4), round(ny, 4), dentro_ssa
+
+
+def latlon_a_norm_ssa(lat: float, lon: float) -> tuple[float, float]:
+    """
+    Proyecta coordenadas geográficas (lat, lon) a coordenadas normalizadas (x, y) en [0, 1]
+    sobre la imagen oficial GOES-19 Sector SSA usando la proyección geoestacionaria (λ0 = -75.2°).
+    """
+    nx, ny, _ = latlon_a_norm_ssa_raw(lat, lon)
     return round(max(0.0, min(1.0, nx)), 4), round(max(0.0, min(1.0, ny)), 4)
+
+
+def norm_ssa_a_latlon(nx: float, ny: float) -> tuple[float, float] | None:
+    """
+    Proyección inversa: convierte coordenadas normalizadas (nx, ny) en [0, 1] sobre la
+    imagen GOES-19 Sector SSA (porción sin banner) a (lat, lon) geográficas.
+    """
+    r_eq = 6378137.0
+    r_pol = 6356752.31414
+    h_sat = 42164160.0
+
+    nx_c = max(0.0, min(1.0, float(nx)))
+    ny_c = max(0.0, min(1.0, float(ny)))
+    ny_full = ny_c * 0.962
+
+    gx = SSA_GEOS_BOUNDS["gx_min"] + nx_c * (SSA_GEOS_BOUNDS["gx_max"] - SSA_GEOS_BOUNDS["gx_min"])
+    gy = SSA_GEOS_BOUNDS["gy_top"] - ny_full * (SSA_GEOS_BOUNDS["gy_top"] - SSA_GEOS_BOUNDS["gy_bot"])
+
+    ux = math.cos(gx) * math.cos(gy)
+    uy = -math.sin(gx)
+    uz = math.cos(gx) * math.sin(gy)
+
+    a = ux**2 + uy**2 + ((r_eq**2) / (r_pol**2)) * (uz**2)
+    b = -2.0 * h_sat * ux
+    c = h_sat**2 - r_eq**2
+    disc = b**2 - 4.0 * a * c
+    if disc < 0:
+        return None
+
+    r_dist = (-b - math.sqrt(disc)) / (2.0 * a)
+    x = h_sat - r_dist * ux
+    y = -r_dist * uy
+    z = r_dist * uz
+
+    lam0 = math.radians(SSA_GEOS_BOUNDS["lon0_deg"])
+    lon_rad = lam0 + math.atan2(y, x)
+    lat_rad = math.atan(((r_eq**2) / (r_pol**2)) * (z / math.sqrt(x**2 + y**2)))
+    return round(math.degrees(lat_rad), 4), round(math.degrees(lon_rad), 4)
+
+
+def detectar_region_ssa(lat: float, lon: float, max_dist_deg: float = 6.2) -> str:
+    """
+    Asigna automáticamente el ID de región GOES-19 SSA correspondiente a (lat, lon):
+    - Si cae dentro del Sector SSA y a <= max_dist_deg de una región específica (2..11),
+      devuelve la región más cercana.
+    - Si cae dentro del Sector SSA pero lejos de los centros regionales, devuelve 'auto'.
+    - Si cae fuera del Sector SSA, devuelve 'outside'.
+    """
+    _, _, dentro_ssa = latlon_a_norm_ssa_raw(lat, lon)
+    if not dentro_ssa:
+        return "outside"
+
+    candidatas = []
+    for rid, info in REGIONES_INTERES.items():
+        if rid == "1":
+            continue
+        dist = math.hypot(lat - info["lat"], lon - info["lon"])
+        if dist <= max_dist_deg:
+            candidatas.append((dist, rid))
+
+    if candidatas:
+        candidatas.sort(key=lambda item: item[0])
+        return candidatas[0][1]
+    return "auto"
 
 
 def latlon_a_bbox_ssa(lat: float, lon: float, radio_norm: float = 0.065) -> tuple[float, float, float, float]:

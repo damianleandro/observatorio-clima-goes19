@@ -17,6 +17,17 @@ const OPEN_METEO_GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search
 
 const LS_HISTORY_KEY = "goes19_historial_predicciones";
 const LS_LAST_FRAME_KEY = "goes19_ultimo_frame_b13";
+const LS_FAVS_KEY = "goes19_favoritos_v1";
+
+const DEFAULT_QUICK_CITIES = [
+  { nombre: "Buenos Aires", lat: -34.6037, lon: -58.3816 },
+  { nombre: "Córdoba", lat: -31.4201, lon: -64.1888 },
+  { nombre: "Mendoza", lat: -32.8895, lon: -68.8458 },
+  { nombre: "Tucumán", lat: -26.8241, lon: -65.2226 },
+  { nombre: "Bariloche", lat: -41.1335, lon: -71.3103 },
+  { nombre: "Santiago", lat: -33.4489, lon: -70.6693 },
+  { nombre: "Montevideo", lat: -34.9011, lon: -56.1645 },
+];
 
 const SSA_GEOS_BOUNDS = {
   lon0_deg: -75.2,
@@ -30,98 +41,146 @@ const PRODUCTS_CATALOG = {
   "01_GeoColor": {
     url: `${BASE_NOAA_URL}/GEOCOLOR/${RESOLUTION}.jpg`,
     titulo: "1. GeoColor (True Color / IR)",
+    cat: "rgb",
+    tag: "RGB",
   },
   "02_GLM_Lightning": {
     url: `${GLM_NOAA_URL}/EXTENT3/${RESOLUTION}.jpg`,
     titulo: "2. GLM Rayos + GeoColor",
+    cat: "rgb",
+    tag: "GLM",
   },
   "03_AirMass": {
     url: `${BASE_NOAA_URL}/AirMass/${RESOLUTION}.jpg`,
     titulo: "3. AirMass RGB (Masas Aire)",
+    cat: "rgb",
+    tag: "RGB",
   },
   "04_Sandwich": {
     url: `${BASE_NOAA_URL}/Sandwich/${RESOLUTION}.jpg`,
     titulo: "4. Sandwich RGB (IR + Vis)",
+    cat: "rgb",
+    tag: "RGB",
   },
   "05_GLM_Energy": {
     url: `${GLM_NOAA_URL}/ENERGY/${RESOLUTION}.jpg`,
     titulo: "5. GLM Energía de Rayos",
+    cat: "rgb",
+    tag: "GLM",
   },
   "06_DayNightMicro": {
     url: `${BASE_NOAA_URL}/DayNightCloudMicroCombo/${RESOLUTION}.jpg`,
     titulo: "6. Cloud Microphysics Combo",
+    cat: "rgb",
+    tag: "RGB",
   },
   "07_FireTemp": {
     url: `${BASE_NOAA_URL}/FireTemperature/${RESOLUTION}.jpg`,
     titulo: "7. Fire Temperature RGB",
+    cat: "rgb",
+    tag: "RGB",
   },
   "08_Dust": {
     url: `${BASE_NOAA_URL}/Dust/${RESOLUTION}.jpg`,
     titulo: "8. Dust RGB (Polvo/Ceniza)",
+    cat: "rgb",
+    tag: "RGB",
   },
   "09_Band01_Blue": {
     url: `${BASE_NOAA_URL}/01/${RESOLUTION}.jpg`,
     titulo: "9. B01 Visible Azul (0.47 µm)",
+    cat: "vis",
+    tag: "VIS",
   },
   "10_Band02_Red": {
     url: `${BASE_NOAA_URL}/02/${RESOLUTION}.jpg`,
     titulo: "10. B02 Visible Rojo (0.64 µm)",
+    cat: "vis",
+    tag: "VIS",
   },
   "11_Band03_Veggie": {
     url: `${BASE_NOAA_URL}/03/${RESOLUTION}.jpg`,
     titulo: "11. B03 Veggie NIR (0.86 µm)",
+    cat: "vis",
+    tag: "NIR",
   },
   "12_Band04_Cirrus": {
     url: `${BASE_NOAA_URL}/04/${RESOLUTION}.jpg`,
     titulo: "12. B04 Cirrus (1.37 µm)",
+    cat: "vis",
+    tag: "NIR",
   },
   "13_Band05_SnowIce": {
     url: `${BASE_NOAA_URL}/05/${RESOLUTION}.jpg`,
     titulo: "13. B05 Nieve/Hielo (1.6 µm)",
+    cat: "vis",
+    tag: "NIR",
   },
   "14_Band06_Particle": {
     url: `${BASE_NOAA_URL}/06/${RESOLUTION}.jpg`,
     titulo: "14. B06 Partícula Nube (2.2 µm)",
+    cat: "vis",
+    tag: "NIR",
   },
   "15_Band07_ShortwaveIR": {
     url: `${BASE_NOAA_URL}/07/${RESOLUTION}.jpg`,
     titulo: "15. B07 IR Corto (3.9 µm)",
+    cat: "ir",
+    tag: "IR",
   },
   "16_Band08_UpperWV": {
     url: `${BASE_NOAA_URL}/08/${RESOLUTION}.jpg`,
     titulo: "16. B08 Vapor Agua Alto (6.2 µm)",
+    cat: "wv",
+    tag: "WV",
   },
   "17_Band09_MidWV": {
     url: `${BASE_NOAA_URL}/09/${RESOLUTION}.jpg`,
     titulo: "17. B09 Vapor Agua Medio (6.9 µm)",
+    cat: "wv",
+    tag: "WV",
   },
   "18_Band10_LowWV": {
     url: `${BASE_NOAA_URL}/10/${RESOLUTION}.jpg`,
     titulo: "18. B10 Vapor Agua Bajo (7.3 µm)",
+    cat: "wv",
+    tag: "WV",
   },
   "19_Band11_CloudPhase": {
     url: `${BASE_NOAA_URL}/11/${RESOLUTION}.jpg`,
     titulo: "19. B11 Fase Nubosa (8.4 µm)",
+    cat: "ir",
+    tag: "IR",
   },
   "20_Band12_Ozone": {
     url: `${BASE_NOAA_URL}/12/${RESOLUTION}.jpg`,
     titulo: "20. B12 Ozono (9.6 µm)",
+    cat: "ir",
+    tag: "IR",
   },
   "21_Band13_CleanIR": {
     url: `${BASE_NOAA_URL}/13/${RESOLUTION}.jpg`,
     titulo: "21. B13 IR Limpio (10.3 µm)",
+    cat: "ir",
+    tag: "IR",
   },
   "22_Band14_LongwaveIR": {
     url: `${BASE_NOAA_URL}/14/${RESOLUTION}.jpg`,
     titulo: "22. B14 IR Onda Larga (11.2 µm)",
+    cat: "ir",
+    tag: "IR",
   },
   "23_Band15_DirtyIR": {
     url: `${BASE_NOAA_URL}/15/${RESOLUTION}.jpg`,
     titulo: "23. B15 IR Sucio (12.3 µm)",
+    cat: "ir",
+    tag: "IR",
   },
   "24_Band16_CO2": {
     url: `${BASE_NOAA_URL}/16/${RESOLUTION}.jpg`,
     titulo: "24. B16 CO2 Onda Larga (13.3 µm)",
+    cat: "ir",
+    tag: "IR",
   },
 };
 
@@ -294,6 +353,8 @@ const DEFAULT_CONFIG = {
     .map((clave) => ({
       clave,
       titulo: PRODUCTS_CATALOG[clave].titulo,
+      cat: PRODUCTS_CATALOG[clave].cat,
+      tag: PRODUCTS_CATALOG[clave].tag,
       url_proxy: `api/satelite/imagen/${clave}`,
       url_noaa: PRODUCTS_CATALOG[clave].url,
       url_noaa_med: PRODUCTS_CATALOG[clave].url.replace(`/${RESOLUTION}.jpg`, `/${ANALYSIS_RESOLUTION}.jpg`),
@@ -304,13 +365,23 @@ const state = {
   backendAvailable: false,
   config: DEFAULT_CONFIG,
   lastData: null,
+  locationMode: "region", // "region" | "ciudad" | "coords"
   selectedCity: null,
   customCoords: null,
   activeBand: "01_GeoColor",
+  galleryCategory: "all",
   searchTimer: null,
   satAttemptStage: 0,
+  heroSatAttemptStage: 0,
   clientObjectUrls: [],
   clientReportsHistory: [],
+  timelapse: {
+    playing: false,
+    frames: [],
+    idx: 0,
+    timer: null,
+    band: "GEOCOLOR",
+  },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -381,7 +452,7 @@ function crearBlobUrl(contenido, mimeType) {
 }
 
 /* ==========================================================================
-   Inicialización, Detección Híbrida y Tema Visual
+   Inicialización, Detección Híbrida, URL State y Tema Visual
    ========================================================================== */
 function initTheme() {
   const saved = localStorage.getItem("goes19_theme") || "light";
@@ -403,18 +474,23 @@ function initTabs() {
   const panels = document.querySelectorAll(".tab-panel");
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-      buttons.forEach((b) => {
-        const active = b.dataset.tab === target;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
-      if (target === "reportes") {
-        cargarHistorialYReportes();
-      }
+      activarTab(btn.dataset.tab);
     });
   });
+}
+
+function activarTab(target) {
+  const buttons = document.querySelectorAll(".tab-btn");
+  const panels = document.querySelectorAll(".tab-panel");
+  buttons.forEach((b) => {
+    const active = b.dataset.tab === target;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", String(active));
+  });
+  panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
+  if (target === "reportes") {
+    cargarHistorialYReportes();
+  }
 }
 
 async function detectarBackend() {
@@ -427,6 +503,11 @@ async function detectarBackend() {
     if (!ct.includes("application/json")) return null;
     const data = await resp.json();
     if (data && data.regiones && data.horizontes && Array.isArray(data.productos_satelite)) {
+      data.productos_satelite = data.productos_satelite.map((p) => ({
+        ...p,
+        cat: PRODUCTS_CATALOG[p.clave]?.cat || "ir",
+        tag: PRODUCTS_CATALOG[p.clave]?.tag || "IR",
+      }));
       return data;
     }
     return null;
@@ -434,6 +515,154 @@ async function detectarBackend() {
     return null;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+function setLocationMode(mode) {
+  state.locationMode = mode;
+  document.querySelectorAll("#location-mode-tabs .mode-btn").forEach((btn) => {
+    const active = btn.dataset.mode === mode;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  $("field-region")?.classList.toggle("active-field", mode === "region");
+  $("field-ciudad")?.classList.toggle("active-field", mode === "ciudad");
+  $("field-coords")?.classList.toggle("active-field", mode === "coords");
+}
+
+function actualizarSelectorRegionAuto(lat, lon, nombreLugar, isManual = false, manualRegionId = null) {
+  const selReg = $("select-region");
+  const badge = $("region-auto-badge");
+  const ssaPill = $("ssa-coverage-pill");
+
+  let optAuto = selReg.querySelector('option[value="auto"]');
+  if (!optAuto) {
+    optAuto = document.createElement("option");
+    optAuto.value = "auto";
+    selReg.appendChild(optAuto);
+  }
+  let optOutside = selReg.querySelector('option[value="outside"]');
+  if (!optOutside) {
+    optOutside = document.createElement("option");
+    optOutside.value = "outside";
+    selReg.appendChild(optOutside);
+  }
+
+  const labelCorto = nombreLugar ? String(nombreLugar).slice(0, 32) : `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+  optAuto.textContent = `Auto: ROI centrado en ${labelCorto}`;
+  optOutside.textContent = `Fuera de GOES-19 SSA (${labelCorto})`;
+
+  const [, , dentroSsa] = latlonANormSsaRaw(lat, lon);
+  if (ssaPill) {
+    ssaPill.className = `badge ${dentroSsa ? "badge-info" : "badge-warn"}`;
+    ssaPill.textContent = dentroSsa ? "Sector GOES-19 SSA activo" : "Fuera de Sector SSA (Solo Open-Meteo)";
+  }
+
+  if (isManual && manualRegionId && state.config.regiones[manualRegionId]) {
+    optAuto.hidden = true;
+    optOutside.hidden = true;
+    selReg.value = manualRegionId;
+    badge.className = "region-mode-pill manual";
+    badge.textContent = "Selección manual";
+    return;
+  }
+
+  const detectada = detectarRegionSsa(lat, lon);
+  if (detectada === "outside") {
+    optAuto.hidden = true;
+    optOutside.hidden = false;
+    selReg.value = "outside";
+    badge.className = "region-mode-pill outside";
+    badge.textContent = "Fuera de SSA";
+  } else if (detectada === "auto") {
+    optOutside.hidden = true;
+    optAuto.hidden = false;
+    selReg.value = "auto";
+    badge.className = "region-mode-pill auto";
+    badge.textContent = "Asignada automáticamente";
+  } else {
+    optAuto.hidden = true;
+    optOutside.hidden = true;
+    selReg.value = detectada;
+    badge.className = "region-mode-pill auto";
+    badge.textContent = "Asignada automáticamente";
+  }
+}
+
+function aplicarParametrosUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const hor = params.get("horizonte");
+  if (hor && state.config.horizontes[hor]) {
+    $("select-horizonte").value = hor;
+  }
+  const band = params.get("band");
+  if (band && PRODUCTS_CATALOG[band]) {
+    state.activeBand = band;
+  }
+
+  const latParam = parseFloat(params.get("lat"));
+  const lonParam = parseFloat(params.get("lon"));
+  const ciudadParam = params.get("ciudad");
+  const regParam = params.get("region");
+  const nombreParam = params.get("nombre");
+
+  if (!Number.isNaN(latParam) && !Number.isNaN(lonParam)) {
+    setLocationMode("coords");
+    const label = nombreParam || `Punto (${latParam.toFixed(2)}, ${lonParam.toFixed(2)})`;
+    $("input-lat").value = latParam.toFixed(2);
+    $("input-lon").value = lonParam.toFixed(2);
+    $("input-ciudad").value = nombreParam || "";
+    state.selectedCity = null;
+    state.customCoords = { lat: latParam, lon: lonParam, nombre: label };
+    actualizarSelectorRegionAuto(latParam, lonParam, label, false);
+  } else if (ciudadParam && ciudadParam.trim().length >= 2) {
+    setLocationMode("ciudad");
+    $("input-ciudad").value = ciudadParam.trim();
+    state.selectedCity = ciudadParam.trim();
+    state.customCoords = null;
+  } else if (regParam && state.config.regiones[regParam]) {
+    setLocationMode("region");
+    const reg = state.config.regiones[regParam];
+    $("input-lat").value = reg.lat.toFixed(2);
+    $("input-lon").value = reg.lon.toFixed(2);
+    actualizarSelectorRegionAuto(reg.lat, reg.lon, reg.nombre, true, regParam);
+  } else {
+    const reg = state.config.regiones["2"];
+    setLocationMode("region");
+    if (reg) {
+      $("input-lat").value = reg.lat.toFixed(2);
+      $("input-lon").value = reg.lon.toFixed(2);
+      actualizarSelectorRegionAuto(reg.lat, reg.lon, reg.nombre, true, "2");
+    }
+  }
+}
+
+function construirUrlCompartible() {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.searchParams.set("horizonte", $("select-horizonte").value || "4");
+  url.searchParams.set("band", state.activeBand || "01_GeoColor");
+
+  if (state.customCoords) {
+    url.searchParams.set("lat", state.customCoords.lat.toFixed(4));
+    url.searchParams.set("lon", state.customCoords.lon.toFixed(4));
+    url.searchParams.set("nombre", state.customCoords.nombre);
+  } else if (state.selectedCity) {
+    url.searchParams.set("ciudad", state.selectedCity);
+  } else {
+    const rid = $("select-region").value;
+    if (rid && rid !== "auto" && rid !== "outside") {
+      url.searchParams.set("region", rid);
+    }
+  }
+  return url.toString();
+}
+
+function actualizarUrlSilenciosa() {
+  try {
+    window.history.replaceState(null, "", construirUrlCompartible());
+  } catch {
+    // Ignorar en entornos restringidos
   }
 }
 
@@ -452,6 +681,9 @@ async function initApp() {
   }
 
   poblarSelectores(state.config);
+  aplicarParametrosUrl();
+  renderQuickLocations();
+  renderGaleria24Bandas();
   cambiarBandaSatelital(state.activeBand);
   await ejecutarPrediccion();
 }
@@ -466,6 +698,18 @@ function poblarSelectores(cfg) {
     if (id === "2") opt.selected = true;
     selReg.appendChild(opt);
   });
+
+  const optAuto = document.createElement("option");
+  optAuto.value = "auto";
+  optAuto.hidden = true;
+  optAuto.textContent = "Auto: ROI centrado";
+  selReg.appendChild(optAuto);
+
+  const optOut = document.createElement("option");
+  optOut.value = "outside";
+  optOut.hidden = true;
+  optOut.textContent = "Fuera de GOES-19 SSA";
+  selReg.appendChild(optOut);
 
   const selHor = $("select-horizonte");
   selHor.innerHTML = "";
@@ -488,20 +732,145 @@ function poblarSelectores(cfg) {
 }
 
 /* ==========================================================================
-   Eventos de Controles y Búsqueda de Ciudades
+   Update 6: Ubicaciones Rápidas / Favoritos y Boletín Copiable
    ========================================================================== */
+function leerFavoritos() {
+  try {
+    const raw = localStorage.getItem(LS_FAVS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function guardarFavoritos(favs) {
+  try {
+    localStorage.setItem(LS_FAVS_KEY, JSON.stringify(favs.slice(0, 8)));
+  } catch {
+    // Ignorar
+  }
+}
+
+function renderQuickLocations() {
+  const container = $("quick-locations");
+  if (!container) return;
+  const favs = leerFavoritos();
+
+  const fixedHtml = DEFAULT_QUICK_CITIES.map(
+    (c) =>
+      `<button class="quick-chip" type="button" data-lat="${c.lat}" data-lon="${c.lon}" data-name="${escapeHtml(c.nombre)}">${escapeHtml(c.nombre)}</button>`
+  ).join("");
+
+  const favHtml = favs
+    .map(
+      (f, idx) =>
+        `<span class="quick-chip" data-lat="${f.lat}" data-lon="${f.lon}" data-name="${escapeHtml(f.nombre)}">` +
+        `<span>★ ${escapeHtml(f.nombre)}</span>` +
+        `<span class="quick-chip-remove" data-fav-idx="${idx}" title="Quitar favorito">×</span>` +
+        `</span>`
+    )
+    .join("");
+
+  container.innerHTML = fixedHtml + favHtml;
+}
+
+function generarBoletinTexto(data) {
+  if (!data) return "";
+  const pt = data.prediccion_tiempo || {};
+  const act = pt.actual || {};
+  const res72 = pt.resumen_72h || {};
+  const cl = data.estado_climatico || {};
+  const amb = data.estado_ambiental || {};
+  const aq = amb.calidad_aire || {};
+  const inc = amb.riesgo_incendios || {};
+  const sat = data.satelite_goes19 || {};
+  const m = sat.metricas || {};
+  const alertas = (pt.alertas || []).map((a) => `- [${a.severidad}] ${a.tipo}: ${a.detalle}`).join("\n");
+
+  return [
+    `OBSERVATORIO CLIMÁTICO Y AMBIENTAL GOES-19`,
+    `Ubicación: ${data.region} (${data.coordenadas.lat.toFixed(2)}, ${data.coordenadas.lon.toFixed(2)})`,
+    `Horizonte: ${data.horizonte?.nombre || "N/D"}`,
+    `Tiempo actual: ${act.temp_c ?? "N/D"} °C (${act.condicion || "N/D"}), ST ${act.sensacion_c ?? "N/D"} °C, HR ${act.humedad_pct ?? "N/D"}%, Viento ${act.viento_kmh ?? "N/D"} km/h ${act.viento_dir_txt || ""}, Presión ${act.presion_hpa ?? "N/D"} hPa`,
+    `Riesgo meteorológico: ${pt.indice_riesgo_meteorologico ?? "N/D"}/100 (${pt.nivel_riesgo_meteorologico || "N/D"}) · Lluvia 72h: ${res72.precipitacion_total_mm ?? "N/D"} mm (Prob. máx ${res72.prob_lluvia_max_pct ?? "N/D"}%)`,
+    `Clima (30d): ${cl.estado_hidrico || "N/D"} · Saldo hídrico: ${cl.balance_hist_mm ?? "N/D"} mm · Anomalía térmica 7d: ${cl.anomalia_termica_fut_c ?? "N/D"} °C`,
+    `Ambiente y Aire: ${amb.estado_ambiental || "N/D"} · US AQI ${aq.us_aqi_actual ?? "N/D"} (${aq.categoria_actual || "N/D"}) · Peligro incendios ${inc.indice ?? "N/D"}/100 (${inc.nivel || "N/D"})`,
+    `Satélite GOES-19: Nubosidad ${m.cobertura_nubosa_pct ?? "N/D"}% · Topes fríos B13 ${m.topes_frios_b13_pct ?? "N/D"}% · Rayos GLM ${m.celdas_electricas ?? "N/D"} · Pseudo-NDVI ${m.pseudo_ndvi_medio ?? "N/D"}`,
+    alertas ? `Alertas:\n${alertas}` : `Sin alertas severas activas en 72h.`,
+    `Enlace: ${construirUrlCompartible()}`,
+  ].join("\n");
+}
+
+/* ==========================================================================
+   Eventos de Controles, Búsqueda, Click-to-Predict y Time-Lapse
+   ========================================================================== */
+function instalarClickEnMapa(stageEl, imgEl) {
+  if (!stageEl || !imgEl) return;
+  stageEl.addEventListener("click", (evt) => {
+    if (evt.target.closest("button")) return;
+    const rect = imgEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const natW = imgEl.naturalWidth || 1800;
+    const natH = imgEl.naturalHeight || 1080;
+    const scale = Math.min(rect.width / natW, rect.height / natH);
+    const drawnW = natW * scale;
+    const drawnH = natH * scale;
+    const offX = (rect.width - drawnW) / 2;
+    const offY = (rect.height - drawnH) / 2;
+
+    const relX = (evt.clientX - rect.left - offX) / drawnW;
+    const relYFull = (evt.clientY - rect.top - offY) / drawnH;
+
+    if (relX < 0 || relX > 1 || relYFull < 0 || relYFull > 0.962) {
+      return;
+    }
+
+    const nx = relX;
+    const ny = Math.min(1.0, relYFull / 0.962);
+    const coords = normSsaALatlon(nx, ny);
+    if (!coords) return;
+
+    const [lat, lon] = coords;
+    const label = `Mapa GOES-19 (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+    setLocationMode("coords");
+    $("input-ciudad").value = "";
+    $("input-lat").value = lat.toFixed(2);
+    $("input-lon").value = lon.toFixed(2);
+    state.selectedCity = null;
+    state.customCoords = { lat, lon, nombre: label };
+    actualizarSelectorRegionAuto(lat, lon, label, false);
+    ejecutarPrediccion();
+  });
+}
+
 function bindControls() {
   $("btn-predecir").addEventListener("click", () => ejecutarPrediccion());
 
+  // Selector de modo de ubicación (Update 1)
+  document.querySelectorAll("#location-mode-tabs .mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.mode;
+      setLocationMode(mode);
+      if (mode === "ciudad") $("input-ciudad").focus();
+      if (mode === "coords") $("input-lat").focus();
+      if (mode === "region") $("select-region").focus();
+    });
+  });
+
   $("select-region").addEventListener("change", () => {
+    const val = $("select-region").value;
+    if (val === "auto" || val === "outside") return;
+    setLocationMode("region");
     state.selectedCity = null;
     state.customCoords = null;
     $("input-ciudad").value = "";
-    const reg = state.config?.regiones[$("select-region").value];
+    const reg = state.config?.regiones[val];
     if (reg) {
       $("input-lat").value = reg.lat.toFixed(2);
       $("input-lon").value = reg.lon.toFixed(2);
-      actualizarRoiOverlay(reg.bbox, reg.nombre);
+      actualizarSelectorRegionAuto(reg.lat, reg.lon, reg.nombre, true, val);
+      actualizarRoiOverlay(reg.bbox, reg.nombre, latlonANormSsa(reg.lat, reg.lon), true);
     }
     ejecutarPrediccion();
   });
@@ -515,14 +884,113 @@ function bindControls() {
       setStatus("Ingresa una latitud (-90 a 90) y longitud (-180 a 180) válidas.", true, false);
       return;
     }
+    setLocationMode("coords");
     state.selectedCity = null;
-    state.customCoords = { lat, lon, nombre: `Punto (${lat.toFixed(2)}, ${lon.toFixed(2)})` };
+    const label = `Punto (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+    state.customCoords = { lat, lon, nombre: label };
+    actualizarSelectorRegionAuto(lat, lon, label, false);
     ejecutarPrediccion();
+  });
+
+  // Geolocalización GPS del navegador (Update 1)
+  $("btn-geo").addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      setStatus("Tu navegador no admite geolocalización GPS.", true, false);
+      return;
+    }
+    setStatus("Obteniendo ubicación GPS del navegador...", false, true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = roundTo(pos.coords.latitude, 4);
+        const lon = roundTo(pos.coords.longitude, 4);
+        const label = `Mi ubicación (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+        setLocationMode("coords");
+        $("input-ciudad").value = "";
+        $("input-lat").value = lat.toFixed(2);
+        $("input-lon").value = lon.toFixed(2);
+        state.selectedCity = null;
+        state.customCoords = { lat, lon, nombre: label };
+        actualizarSelectorRegionAuto(lat, lon, label, false);
+        ejecutarPrediccion();
+      },
+      (err) => {
+        setStatus(`No se pudo obtener el GPS: ${err.message}`, true, false);
+      },
+      { enableHighAccuracy: false, timeout: 8000 }
+    );
+  });
+
+  // Accesos rápidos y favoritos (Update 6)
+  $("quick-locations").addEventListener("click", (e) => {
+    const removeBtn = e.target.closest(".quick-chip-remove");
+    if (removeBtn) {
+      e.stopPropagation();
+      const idx = Number(removeBtn.dataset.favIdx);
+      const favs = leerFavoritos();
+      favs.splice(idx, 1);
+      guardarFavoritos(favs);
+      renderQuickLocations();
+      return;
+    }
+    const chip = e.target.closest(".quick-chip");
+    if (!chip) return;
+    const lat = parseFloat(chip.dataset.lat);
+    const lon = parseFloat(chip.dataset.lon);
+    const nombre = chip.dataset.name;
+    setLocationMode("ciudad");
+    $("input-ciudad").value = nombre;
+    $("input-lat").value = lat.toFixed(2);
+    $("input-lon").value = lon.toFixed(2);
+    state.selectedCity = null;
+    state.customCoords = { lat, lon, nombre };
+    actualizarSelectorRegionAuto(lat, lon, nombre, false);
+    ejecutarPrediccion();
+  });
+
+  $("btn-save-fav").addEventListener("click", () => {
+    const data = state.lastData;
+    if (!data?.coordenadas) return;
+    const nombre = data.region.split(",")[0].slice(0, 26);
+    const favs = leerFavoritos().filter((f) => f.nombre !== nombre);
+    favs.unshift({
+      nombre,
+      lat: data.coordenadas.lat,
+      lon: data.coordenadas.lon,
+    });
+    guardarFavoritos(favs);
+    renderQuickLocations();
+    setStatus(`Ubicación "${nombre}" guardada en accesos rápidos.`, false, false);
+    setTimeout(() => setStatus(null), 2600);
+  });
+
+  $("btn-share-url").addEventListener("click", async () => {
+    const url = construirUrlCompartible();
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatus("Enlace compartible copiado al portapapeles.", false, false);
+    } catch {
+      setStatus(`Enlace listo: ${url}`, false, false);
+    }
+    setTimeout(() => setStatus(null), 3000);
+  });
+
+  $("btn-copy-bulletin").addEventListener("click", async () => {
+    const txt = generarBoletinTexto(state.lastData);
+    if (!txt) return;
+    try {
+      await navigator.clipboard.writeText(txt);
+      setStatus("Boletín meteorológico y ambiental copiado al portapapeles.", false, false);
+    } catch {
+      setStatus("No se pudo acceder al portapapeles del navegador.", true, false);
+    }
+    setTimeout(() => setStatus(null), 3000);
   });
 
   // Búsqueda de ciudades con debounce (backend o Open-Meteo Geocoding directo)
   const inputCiudad = $("input-ciudad");
   const resultsBox = $("search-results");
+
+  inputCiudad.addEventListener("focus", () => setLocationMode("ciudad"));
 
   inputCiudad.addEventListener("input", () => {
     clearTimeout(state.searchTimer);
@@ -562,6 +1030,7 @@ function bindControls() {
       resultsBox.classList.remove("open");
       const q = inputCiudad.value.trim();
       if (q.length >= 2) {
+        setLocationMode("ciudad");
         state.selectedCity = q;
         state.customCoords = null;
         ejecutarPrediccion();
@@ -575,22 +1044,38 @@ function bindControls() {
     }
   });
 
-  // Controles del visor satelital GOES-19
+  // Controles del visor satelital GOES-19 (Portada + Tab Satélite)
+  $("hero-sat-presets").addEventListener("click", (e) => {
+    const chip = e.target.closest(".sat-chip");
+    if (!chip) return;
+    detenerTimeLapse();
+    cambiarBandaSatelital(chip.dataset.band);
+  });
+
+  $("btn-goto-sat-tab").addEventListener("click", () => {
+    activarTab("satelite");
+    $("panel-satelite").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
   $("sat-presets").addEventListener("click", (e) => {
     const chip = e.target.closest(".sat-chip");
     if (!chip) return;
+    detenerTimeLapse();
     cambiarBandaSatelital(chip.dataset.band);
   });
 
   $("select-sat-band").addEventListener("change", (e) => {
+    detenerTimeLapse();
     cambiarBandaSatelital(e.target.value);
   });
 
   $("chk-show-roi").addEventListener("change", (e) => {
     const visible = e.target.checked ? "block" : "none";
     $("sat-roi-box").style.display = visible;
-    if (state.lastData?.coordenadas?.punto_ssa) {
+    $("hero-sat-roi-box").style.display = visible;
+    if (state.lastData?.coordenadas?.punto_ssa && state.lastData?.coordenadas?.dentro_ssa !== false) {
       $("sat-point-dot").style.display = visible;
+      $("hero-sat-point-dot").style.display = visible;
     }
   });
 
@@ -608,12 +1093,20 @@ function bindControls() {
     const cacheBust = Math.floor(Date.now() / 120000);
     if (state.satAttemptStage === 0 && prod?.url_noaa) {
       state.satAttemptStage = 1;
+      satImg.crossOrigin = "anonymous";
       satImg.src = `${prod.url_noaa}?t=${cacheBust}`;
       return;
     }
     if (state.satAttemptStage <= 1 && prod?.url_noaa_med) {
       state.satAttemptStage = 2;
+      satImg.crossOrigin = "anonymous";
       satImg.src = `${prod.url_noaa_med}?t=${cacheBust}`;
+      return;
+    }
+    if (state.satAttemptStage <= 2 && prod?.url_noaa) {
+      state.satAttemptStage = 3;
+      satImg.removeAttribute("crossorigin");
+      satImg.src = `${prod.url_noaa}?t=${cacheBust}`;
       return;
     }
     const stage = $("sat-stage");
@@ -622,6 +1115,87 @@ function bindControls() {
     $("sat-loading-spinner").style.display = "none";
     $("sat-loading-text").textContent = `No se pudo cargar la banda ${state.activeBand} desde NOAA STAR.`;
     $("btn-sat-retry").style.display = "inline-flex";
+  });
+
+  const heroSatImg = $("hero-sat-img");
+  heroSatImg.addEventListener("load", () => {
+    const stage = $("hero-sat-stage");
+    stage.classList.remove("loading", "error");
+  });
+  heroSatImg.addEventListener("error", () => {
+    const prod = state.config?.productos_satelite?.find((p) => p.clave === state.activeBand);
+    const cacheBust = Math.floor(Date.now() / 120000);
+    if (state.heroSatAttemptStage === 0 && prod?.url_noaa) {
+      state.heroSatAttemptStage = 1;
+      heroSatImg.src = `${prod.url_noaa}?t=${cacheBust}`;
+      return;
+    }
+    if (state.heroSatAttemptStage <= 1 && prod?.url_noaa_med) {
+      state.heroSatAttemptStage = 2;
+      heroSatImg.src = `${prod.url_noaa_med}?t=${cacheBust}`;
+      return;
+    }
+    if (state.heroSatAttemptStage <= 2 && prod?.url_noaa) {
+      state.heroSatAttemptStage = 3;
+      heroSatImg.removeAttribute("crossorigin");
+      heroSatImg.src = `${prod.url_noaa}?t=${cacheBust}`;
+      return;
+    }
+    $("hero-sat-stage").classList.remove("loading");
+  });
+
+  instalarClickEnMapa($("hero-sat-stage"), heroSatImg);
+  instalarClickEnMapa($("sat-stage"), satImg);
+
+  // Galería 24 Bandas (Update 3)
+  $("sat-gallery-filters").addEventListener("click", (e) => {
+    const chip = e.target.closest(".sat-chip");
+    if (!chip) return;
+    state.galleryCategory = chip.dataset.cat;
+    document.querySelectorAll("#sat-gallery-filters .sat-chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === state.galleryCategory));
+    renderGaleria24Bandas();
+  });
+
+  $("chk-gallery-crop-roi").addEventListener("change", () => {
+    renderGaleria24Bandas();
+  });
+
+  $("sat-live-gallery").addEventListener("click", (e) => {
+    const card = e.target.closest(".sat-gallery-card");
+    if (!card) return;
+    detenerTimeLapse();
+    cambiarBandaSatelital(card.dataset.band);
+    $("sat-stage").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  // Time-Lapse (Update 4)
+  $("btn-timelapse-toggle").addEventListener("click", () => {
+    if (state.timelapse.playing) {
+      pausarTimeLapse();
+    } else {
+      iniciarTimeLapse();
+    }
+  });
+
+  $("btn-timelapse-live").addEventListener("click", () => {
+    detenerTimeLapse();
+    cambiarBandaSatelital(state.activeBand, true);
+  });
+
+  $("select-timelapse-band").addEventListener("change", () => {
+    if (state.timelapse.frames.length || state.timelapse.playing) {
+      detenerTimeLapse();
+      iniciarTimeLapse();
+    }
+  });
+
+  $("timelapse-slider").addEventListener("input", (e) => {
+    const idx = Number(e.target.value);
+    if (state.timelapse.frames[idx]) {
+      pausarTimeLapse();
+      state.timelapse.idx = idx;
+      mostrarFrameTimeLapse(idx);
+    }
   });
 
   $("btn-run-full-sat").addEventListener("click", () => {
@@ -655,11 +1229,13 @@ function renderSearchResults(items) {
     btn.addEventListener("click", () => {
       const c = items[Number(btn.dataset.idx)];
       const label = c.pais ? `${c.nombre} (${c.pais})` : c.nombre;
+      setLocationMode("ciudad");
       $("input-ciudad").value = label;
       $("input-lat").value = c.lat.toFixed(2);
       $("input-lon").value = c.lon.toFixed(2);
       state.selectedCity = null;
       state.customCoords = { lat: c.lat, lon: c.lon, nombre: label };
+      actualizarSelectorRegionAuto(c.lat, c.lon, label, false);
       box.classList.remove("open");
       ejecutarPrediccion();
     });
@@ -688,7 +1264,8 @@ async function ejecutarPrediccion() {
   } else if (state.selectedCity) {
     payload.ciudad = state.selectedCity;
   } else {
-    payload.region_id = $("select-region").value || "2";
+    const rid = $("select-region").value;
+    payload.region_id = rid && rid !== "auto" && rid !== "outside" ? rid : "2";
   }
 
   $("btn-predecir").disabled = true;
@@ -696,20 +1273,27 @@ async function ejecutarPrediccion() {
   setStatus("Iniciando motor de predicción...", false, true);
 
   try {
+    let resultado;
     if (state.backendAvailable) {
-      const resultado = await ejecutarPrediccionServidor(payload, (pct, msg) => {
+      resultado = await ejecutarPrediccionServidor(payload, (pct, msg) => {
         setStatus(`[${pct}%] ${msg}`, false, true);
       });
-      state.lastData = resultado;
-      renderAll(resultado);
-      setStatus(null);
-      return;
+    } else {
+      resultado = await ejecutarPrediccionCliente(payload, (pct, msg) => {
+        setStatus(`[${pct}%] ${msg}`, false, true);
+      });
     }
 
-    const resultado = await ejecutarPrediccionCliente(payload, (pct, msg) => {
-      setStatus(`[${pct}%] ${msg}`, false, true);
-    });
     state.lastData = resultado;
+    const isManual = !state.customCoords && !state.selectedCity;
+    actualizarSelectorRegionAuto(
+      resultado.coordenadas.lat,
+      resultado.coordenadas.lon,
+      resultado.region,
+      isManual,
+      isManual ? $("select-region").value : null
+    );
+    actualizarUrlSilenciosa();
     renderAll(resultado);
     setStatus(null);
   } catch (err) {
@@ -767,14 +1351,14 @@ async function ejecutarPrediccionServidor(payload, onProgress) {
 }
 
 /* ==========================================================================
-   Motor Científico Completo en Navegador (GitHub Pages / Uso Público Abierto)
+   Proyección Geoestacionaria Directa / Inversa y Detección de Región GOES-19
    ========================================================================== */
 function describirCodigoWmo(codigo) {
   if (codigo === null || codigo === undefined) return "Sin dato";
   return WMO_CODES[Number(codigo)] || `Condición WMO ${codigo}`;
 }
 
-function latlonANormSsa(lat, lon) {
+function latlonANormSsaRaw(lat, lon) {
   const rEq = 6378137.0;
   const rPol = 6356752.31414;
   const hSat = 42164160.0;
@@ -790,17 +1374,74 @@ function latlonANormSsa(lat, lon) {
   const sy = -rC * Math.cos(phiC) * Math.sin(lam - lam0);
   const sz = rC * Math.sin(phiC);
 
+  const visibleDisco = hSat * (hSat - sx) - sy ** 2 - ((rEq ** 2) / (rPol ** 2)) * sz ** 2 > 0 && sx > 0;
   const gx = Math.asin(-sy / Math.sqrt(sx ** 2 + sy ** 2 + sz ** 2));
-  const gy = Math.atan(sz / sx);
+  const gy = Math.atan2(sz, sx);
 
   const nx = (gx - SSA_GEOS_BOUNDS.gx_min) / (SSA_GEOS_BOUNDS.gx_max - SSA_GEOS_BOUNDS.gx_min);
   const nyFull = (SSA_GEOS_BOUNDS.gy_top - gy) / (SSA_GEOS_BOUNDS.gy_top - SSA_GEOS_BOUNDS.gy_bot);
   const ny = nyFull / 0.962;
 
-  return [
-    roundTo(Math.max(0.0, Math.min(1.0, nx)), 4),
-    roundTo(Math.max(0.0, Math.min(1.0, ny)), 4),
-  ];
+  const dentroSsa = visibleDisco && nx >= 0.0 && nx <= 1.0 && ny >= 0.0 && ny <= 1.0;
+  return [roundTo(nx, 4), roundTo(ny, 4), dentroSsa];
+}
+
+function latlonANormSsa(lat, lon) {
+  const [nx, ny] = latlonANormSsaRaw(lat, lon);
+  return [roundTo(Math.max(0.0, Math.min(1.0, nx)), 4), roundTo(Math.max(0.0, Math.min(1.0, ny)), 4)];
+}
+
+function normSsaALatlon(nx, ny) {
+  const rEq = 6378137.0;
+  const rPol = 6356752.31414;
+  const hSat = 42164160.0;
+
+  const nxC = Math.max(0.0, Math.min(1.0, Number(nx)));
+  const nyC = Math.max(0.0, Math.min(1.0, Number(ny)));
+  const nyFull = nyC * 0.962;
+
+  const gx = SSA_GEOS_BOUNDS.gx_min + nxC * (SSA_GEOS_BOUNDS.gx_max - SSA_GEOS_BOUNDS.gx_min);
+  const gy = SSA_GEOS_BOUNDS.gy_top - nyFull * (SSA_GEOS_BOUNDS.gy_top - SSA_GEOS_BOUNDS.gy_bot);
+
+  const ux = Math.cos(gx) * Math.cos(gy);
+  const uy = -Math.sin(gx);
+  const uz = Math.cos(gx) * Math.sin(gy);
+
+  const a = ux ** 2 + uy ** 2 + ((rEq ** 2) / (rPol ** 2)) * (uz ** 2);
+  const b = -2.0 * hSat * ux;
+  const c = hSat ** 2 - rEq ** 2;
+  const disc = b ** 2 - 4.0 * a * c;
+  if (disc < 0) return null;
+
+  const rDist = (-b - Math.sqrt(disc)) / (2.0 * a);
+  const x = hSat - rDist * ux;
+  const y = -rDist * uy;
+  const z = rDist * uz;
+
+  const lam0 = (SSA_GEOS_BOUNDS.lon0_deg * Math.PI) / 180.0;
+  const lonRad = lam0 + Math.atan2(y, x);
+  const latRad = Math.atan(((rEq ** 2) / (rPol ** 2)) * (z / Math.sqrt(x ** 2 + y ** 2)));
+  return [roundTo((latRad * 180.0) / Math.PI, 4), roundTo((lonRad * 180.0) / Math.PI, 4)];
+}
+
+function detectarRegionSsa(lat, lon, maxDistDeg = 6.2) {
+  const [, , dentroSsa] = latlonANormSsaRaw(lat, lon);
+  if (!dentroSsa) return "outside";
+
+  const candidatas = [];
+  Object.entries(state.config?.regiones || REGIONES_INTERES).forEach(([rid, info]) => {
+    if (rid === "1") return;
+    const dist = Math.hypot(lat - info.lat, lon - info.lon);
+    if (dist <= maxDistDeg) {
+      candidatas.push({ dist, rid });
+    }
+  });
+
+  if (candidatas.length) {
+    candidatas.sort((a, b) => a.dist - b.dist);
+    return candidatas[0].rid;
+  }
+  return "auto";
 }
 
 function latlonABboxSsa(lat, lon, radioNorm = 0.065) {
@@ -831,6 +1472,9 @@ function calcularElevacionSolar(lat, lon, dtUtc = new Date()) {
   return roundTo((Math.asin(sinElev) * 180.0) / Math.PI, 2);
 }
 
+/* ==========================================================================
+   Motor Científico en Navegador (Open-Meteo + GOES-19)
+   ========================================================================== */
 async function fetchJsonWithTimeout(url, timeoutMs = 15000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -1007,7 +1651,7 @@ function generarDatosDemoCliente(lat = -34.6037, lon = -58.3816, diasFuturo = 7,
     const prec = frente > 0.35 ? roundTo(5.8 * frente, 2) : i % 97 === 0 ? 0.4 : 0.0;
     const wspd = roundTo(14.0 + 26.0 * frente + 4.0 * Math.abs(cicloDiurno), 1);
     const wgust = roundTo(wspd * 1.48, 1);
-    const wdir = Math.trunc((45 + 165 * frente) % 360);
+    const wdir = Math.trunc((45 + 165 * frente + i * 3) % 360);
     const cape = roundTo(Math.max(0.0, 1450.0 * frente + 120.0 * Math.max(0.0, cicloDiurno)), 1);
     const uv = roundTo(Math.max(0.0, 8.2 * Math.max(0.0, cicloDiurno) * (1.0 - 0.65 * (cloud / 100.0))), 1);
     const vpd = roundTo(Math.max(0.15, (1.0 - rh / 100.0) * 2.4), 2);
@@ -1392,7 +2036,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
 
   if (!claves.length) return metricas;
 
-  // 1. GeoColor
   if (roiImages["01_GeoColor"]) {
     const { data, width, height } = roiImages["01_GeoColor"];
     const total = width * height;
@@ -1406,7 +2049,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     metricas.cobertura_nubosa_pct = roundTo((cnt / total) * 100, 2);
   }
 
-  // 2. GLM Rayos
   if (roiImages["02_GLM_Lightning"]) {
     const { data, width, height } = roiImages["02_GLM_Lightning"];
     const total = width * height;
@@ -1424,7 +2066,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     metricas.celdas_electricas = contarNucleosConectados(mask, width, height, 10);
   }
 
-  // 3. AirMass RGB
   if (roiImages["03_AirMass"]) {
     const { data, width, height } = roiImages["03_AirMass"];
     const total = width * height;
@@ -1440,7 +2081,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     metricas.aire_humedo_pct = roundTo((humedo / total) * 100, 2);
   }
 
-  // 4. Sandwich RGB
   if (roiImages["04_Sandwich"]) {
     const { data, width, height } = roiImages["04_Sandwich"];
     const total = width * height;
@@ -1453,7 +2093,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     metricas.conveccion_sandwich_pct = roundTo((cnt / total) * 100, 2);
   }
 
-  // 5. GLM Energía
   if (roiImages["05_GLM_Energy"]) {
     const { data, width, height } = roiImages["05_GLM_Energy"];
     const total = width * height;
@@ -1466,7 +2105,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     metricas.energia_rayos_glm_pct = roundTo((cnt / total) * 100, 3);
   }
 
-  // 6. FireTemp RGB
   if (roiImages["07_FireTemp"]) {
     const { data, width, height } = roiImages["07_FireTemp"];
     const total = width * height;
@@ -1483,7 +2121,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     metricas.nucleos_calor = contarNucleosConectados(mask, width, height, 6);
   }
 
-  // 7. Dust RGB
   if (roiImages["08_Dust"]) {
     const { data, width, height } = roiImages["08_Dust"];
     const total = width * height;
@@ -1496,7 +2133,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     metricas.polvo_ceniza_pct = roundTo((cnt / total) * 100, 2);
   }
 
-  // 8. B08 Vapor de Agua Alto
   if (roiImages["16_Band08_UpperWV"]) {
     const { data, width, height } = roiImages["16_Band08_UpperWV"];
     const total = width * height;
@@ -1509,7 +2145,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     metricas.humedad_altura_b08_pct = roundTo((cnt / total) * 100, 2);
   }
 
-  // 9. B13 IR Limpio
   if (roiImages["21_Band13_CleanIR"]) {
     const { data, width, height } = roiImages["21_Band13_CleanIR"];
     const total = width * height;
@@ -1525,7 +2160,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     metricas.topes_extremos_b13_pct = roundTo((ext / total) * 100, 2);
   }
 
-  // 10. Pseudo-NDVI (B03 vs B02 - diurno)
   if (roiImages["11_Band03_Veggie"] && roiImages["10_Band02_Red"]) {
     if (esDia) {
       const b03 = roiImages["11_Band03_Veggie"];
@@ -1573,7 +2207,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     }
   }
 
-  // 11. Humo / Aerosoles finos y Nubes Tóxicas (diurno)
   if (roiImages["09_Band01_Blue"] && roiImages["10_Band02_Red"]) {
     if (esDia) {
       const b01 = roiImages["09_Band01_Blue"];
@@ -1605,7 +2238,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     }
   }
 
-  // 12. Nieve / Hielo Superficial (B05 vs B02 - diurno)
   if (roiImages["13_Band05_SnowIce"] && roiImages["10_Band02_Red"]) {
     if (esDia) {
       const b05 = roiImages["13_Band05_SnowIce"];
@@ -1624,7 +2256,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     }
   }
 
-  // 13. Ozono Estratosférico (B12)
   if (roiImages["20_Band12_Ozone"]) {
     const { data, width, height } = roiImages["20_Band12_Ozone"];
     const total = width * height;
@@ -1637,7 +2268,6 @@ function analizarMultiespectralCliente(roiImages, lat = -34.6, lon = -58.4, dtUt
     metricas.intrusion_ozono_pct = roundTo((cnt / total) * 100, 2);
   }
 
-  // 14. Nubes precipitantes B11 y Saturación B09/B10
   if (roiImages["19_Band11_CloudPhase"]) {
     const { data, width, height } = roiImages["19_Band11_CloudPhase"];
     const total = width * height;
@@ -1677,21 +2307,29 @@ function parseNoaaTimestamp(tsStr) {
   return new Date(ms);
 }
 
-async function rastrearArchivoHistoricoNoaaCliente(ventanaHoras, bboxNorm, lat = -34.6, lon = -58.4) {
+async function listarTimestampsNoaa(bandCode = "13") {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 9000);
-    const resp = await fetch(`${BASE_NOAA_URL}/13/`, { signal: ctrl.signal });
+    const resp = await fetch(`${BASE_NOAA_URL}/${bandCode}/`, { signal: ctrl.signal });
     clearTimeout(timer);
     if (!resp.ok) return [];
     const html = await resp.text();
-    const regex = new RegExp(`(\\d{11})_GOES19-ABI-ssa-13-${ANALYSIS_RESOLUTION}\\.jpg`, "g");
+    const regex = new RegExp(`(\\d{11})_GOES19-ABI-ssa-${bandCode}-${ANALYSIS_RESOLUTION}\\.jpg`, "g");
     const found = new Set();
     let m;
     while ((m = regex.exec(html)) !== null) {
       found.add(m[1]);
     }
-    const timestamps = [...found].sort();
+    return [...found].sort();
+  } catch {
+    return [];
+  }
+}
+
+async function rastrearArchivoHistoricoNoaaCliente(ventanaHoras, bboxNorm, lat = -34.6, lon = -58.4) {
+  try {
+    const timestamps = await listarTimestampsNoaa("13");
     if (!timestamps.length) return [];
 
     const limiteMs = Date.now() - ventanaHoras * 3600000;
@@ -1819,6 +2457,96 @@ async function rastrearArchivoHistoricoNoaaCliente(ventanaHoras, bboxNorm, lat =
   } catch {
     return [];
   }
+}
+
+/* ==========================================================================
+   Update 4: Reproductor Time-Lapse Histórico NOAA STAR
+   ========================================================================== */
+async function iniciarTimeLapse() {
+  const bandCode = $("select-timelapse-band").value || "GEOCOLOR";
+  const btn = $("btn-timelapse-toggle");
+  const liveBtn = $("btn-timelapse-live");
+  const slider = $("timelapse-slider");
+  const label = $("timelapse-frame-label");
+
+  btn.disabled = true;
+  label.textContent = "Cargando archivo histórico NOAA...";
+
+  const timestamps = await listarTimestampsNoaa(bandCode);
+  btn.disabled = false;
+
+  if (!timestamps.length) {
+    label.textContent = "Archivo NOAA no disponible temporalmente";
+    return;
+  }
+
+  const ultimos = timestamps.slice(-10);
+  const frames = ultimos.map((ts) => {
+    const dt = parseNoaaTimestamp(ts);
+    return {
+      ts,
+      label: dt ? dt.toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ts,
+      url: `${BASE_NOAA_URL}/${bandCode}/${ts}_GOES19-ABI-ssa-${bandCode}-${ANALYSIS_RESOLUTION}.jpg`,
+    };
+  });
+
+  // Precargar en paralelo para reproducción fluida
+  frames.forEach((f) => {
+    const im = new Image();
+    im.src = f.url;
+  });
+
+  state.timelapse.band = bandCode;
+  state.timelapse.frames = frames;
+  state.timelapse.idx = 0;
+  state.timelapse.playing = true;
+
+  slider.disabled = false;
+  slider.max = String(frames.length - 1);
+  slider.value = "0";
+  liveBtn.style.display = "inline-flex";
+  btn.textContent = "⏸ Pausar Time-Lapse";
+
+  mostrarFrameTimeLapse(0);
+  clearInterval(state.timelapse.timer);
+  state.timelapse.timer = setInterval(() => {
+    if (!state.timelapse.playing || !state.timelapse.frames.length) return;
+    state.timelapse.idx = (state.timelapse.idx + 1) % state.timelapse.frames.length;
+    mostrarFrameTimeLapse(state.timelapse.idx);
+  }, 650);
+}
+
+function mostrarFrameTimeLapse(idx) {
+  const f = state.timelapse.frames[idx];
+  if (!f) return;
+  const img = $("sat-live-img");
+  img.removeAttribute("crossorigin");
+  img.src = f.url;
+  $("timelapse-slider").value = String(idx);
+  $("timelapse-frame-label").textContent = `Time-Lapse ${state.timelapse.band} · ${idx + 1}/${state.timelapse.frames.length} · ${f.label}`;
+}
+
+function pausarTimeLapse() {
+  state.timelapse.playing = false;
+  clearInterval(state.timelapse.timer);
+  state.timelapse.timer = null;
+  if ($("btn-timelapse-toggle")) {
+    $("btn-timelapse-toggle").textContent = "▶ Reanudar Time-Lapse";
+  }
+}
+
+function detenerTimeLapse() {
+  state.timelapse.playing = false;
+  clearInterval(state.timelapse.timer);
+  state.timelapse.timer = null;
+  state.timelapse.frames = [];
+  if ($("btn-timelapse-toggle")) $("btn-timelapse-toggle").textContent = "▶ Reproducir Time-Lapse NOAA";
+  if ($("btn-timelapse-live")) $("btn-timelapse-live").style.display = "none";
+  if ($("timelapse-slider")) {
+    $("timelapse-slider").disabled = true;
+    $("timelapse-slider").value = "0";
+  }
+  if ($("timelapse-frame-label")) $("timelapse-frame-label").textContent = "Modo en vivo";
 }
 
 function reducirGrayFrame(roiB13) {
@@ -2926,6 +3654,7 @@ function construirSeriesHorarias72h(meteoRaw, idxNow) {
     pressure_msl: (hourly.pressure_msl || []).slice(idxNow, end),
     wind_speed_10m: (hourly.wind_speed_10m || []).slice(idxNow, end),
     wind_gusts_10m: (hourly.wind_gusts_10m || []).slice(idxNow, end),
+    wind_direction_10m: (hourly.wind_direction_10m || []).slice(idxNow, end),
     cape: (hourly.cape || []).slice(idxNow, end),
     relative_humidity_2m: (hourly.relative_humidity_2m || []).slice(idxNow, end),
     uv_index: (hourly.uv_index || []).slice(idxNow, end),
@@ -3076,9 +3805,8 @@ async function generarDashboardCanvas(nombreRegion, lat, lon, series72h, predTie
   const ph = 355;
   const gap = 20;
   const topY = 72;
-  const labels72 = series72h.time.map((t) => t.slice(5, 13).replace("T", " "));
+  const labels72 = series72h.time.map((t) => t.slice(5, 16).replace("T", " "));
 
-  // Panel 1: Temperatura y ST
   const temps = series72h.temperature_2m || [];
   const feels = series72h.apparent_temperature || [];
   const vT = [...temps, ...feels].filter((v) => v !== null && v !== undefined);
@@ -3087,7 +3815,6 @@ async function generarDashboardCanvas(nombreRegion, lat, lon, series72h, predTie
   drawSeriesLine(ctx, b1, temps, rT, "#ff7b72", false);
   drawSeriesLine(ctx, b1, feels, rT, "#ffa657", true);
 
-  // Panel 2: Lluvia y Probabilidad
   const rain = series72h.precipitation || [];
   const prob = series72h.precipitation_probability || [];
   const rR = { min: 0, max: Math.max(5, ...rain.map((v) => v || 0)) * 1.2 };
@@ -3096,7 +3823,6 @@ async function generarDashboardCanvas(nombreRegion, lat, lon, series72h, predTie
   drawSeriesBars(ctx, b2, rain, rR, "#58a6ff");
   drawSeriesLine(ctx, b2, prob, rP, "#3fb950", false);
 
-  // Panel 3: Presión y Ráfagas
   const pres = series72h.pressure_msl || [];
   const gusts = series72h.wind_gusts_10m || [];
   const vP = pres.filter((v) => v !== null && v !== undefined);
@@ -3106,10 +3832,9 @@ async function generarDashboardCanvas(nombreRegion, lat, lon, series72h, predTie
   drawSeriesLine(ctx, b3, pres, rPres, "#79c0ff", false);
   drawSeriesLine(ctx, b3, gusts, rGust, "#f0883e", true);
 
-  // Panel 4: Calidad del aire
   const row2Y = topY + ph + gap;
   const serieAq = amb.calidad_aire?.serie_72h || {};
-  const aqT = (serieAq.time || []).map((t) => t.slice(5, 13).replace("T", " "));
+  const aqT = (serieAq.time || []).map((t) => t.slice(5, 16).replace("T", " "));
   const aqUs = serieAq.us_aqi || [];
   const aqPm = serieAq.pm2_5 || [];
   const rAqi = { min: 0, max: Math.max(100, ...aqUs.map((v) => v || 0)) * 1.15 };
@@ -3118,7 +3843,6 @@ async function generarDashboardCanvas(nombreRegion, lat, lon, series72h, predTie
   drawSeriesLine(ctx, b4, aqUs, rAqi, "#56d364", false);
   drawSeriesLine(ctx, b4, aqPm, rPm, "#ffa657", true);
 
-  // Panel 5: Balance Hídrico 30d
   const fH = (clima.fechas_historicas || []).map((f) => f.slice(5));
   const llH = clima.lluvia_diaria_hist || [];
   const etH = clima.et0_diaria_hist || [];
@@ -3127,7 +3851,6 @@ async function generarDashboardCanvas(nombreRegion, lat, lon, series72h, predTie
   drawSeriesBars(ctx, b5, llH, rH, "#388bfd");
   drawSeriesLine(ctx, b5, etH, rH, "#f85149", false);
 
-  // Panel 6: Semáforo Integrado
   const b6X = 22 + (pw + gap) * 2;
   ctx.fillStyle = "#161b22";
   ctx.strokeStyle = "#30363d";
@@ -3400,7 +4123,9 @@ async function ejecutarPrediccionCliente(req, onProgress) {
     lon = reg.lon;
   }
 
+  const [, , dentroSsa] = latlonANormSsaRaw(lat, lon);
   const puntoSsa = latlonANormSsa(lat, lon);
+  const regionDetectadaId = detectarRegionSsa(lat, lon);
   const horizonte = HORIZONTES_TEMPORALES[String(req.horizonte_id)] || HORIZONTES_TEMPORALES["4"];
 
   let meteoRaw = null, aireRaw = null, metricasSat = {};
@@ -3548,6 +4273,8 @@ async function ejecutarPrediccionCliente(req, onProgress) {
       lon,
       bbox_ssa: bboxNorm,
       punto_ssa: puntoSsa,
+      dentro_ssa: dentroSsa,
+      region_detectada_id: regionDetectadaId,
     },
     horizonte,
     prediccion_tiempo: prediccionTiempo,
@@ -3579,7 +4306,7 @@ async function ejecutarPrediccionCliente(req, onProgress) {
 }
 
 /* ==========================================================================
-   Renderizado de Todas las Secciones
+   Renderizado de Todas las Secciones + Nuevos Updates
    ========================================================================== */
 function renderAll(data) {
   $("input-lat").value = data.coordenadas.lat.toFixed(2);
@@ -3587,9 +4314,11 @@ function renderAll(data) {
   $("footer-timestamp").textContent = `Actualizado: ${new Date(data.generado_en).toLocaleString("es-AR")}`;
 
   renderTiempo(data);
+  renderAgroSolar(data);
   renderClima(data);
   renderAmbiente(data);
   renderSatelite(data);
+  renderGaleria24Bandas();
   renderDescargasActuales(data);
 }
 
@@ -3601,7 +4330,6 @@ function renderTiempo(data) {
   const aq = data.estado_ambiental?.calidad_aire || {};
   const inc = data.estado_ambiental?.riesgo_incendios || {};
 
-  // Alertas
   const alertsEl = $("alerts-container");
   const alertas = pt.alertas || [];
   if (alertas.length) {
@@ -3622,7 +4350,6 @@ function renderTiempo(data) {
       </div>`;
   }
 
-  // Hero
   $("hero-location").textContent = `${data.region} · ${data.coordenadas.lat.toFixed(2)}, ${data.coordenadas.lon.toFixed(2)} · Fuente: ${pt.fuente}`;
   $("hero-temp").textContent = act.temp_c !== undefined && act.temp_c !== null ? `${act.temp_c}°` : "--°";
   $("hero-cond").textContent = act.condicion || "Sin lectura";
@@ -3632,7 +4359,6 @@ function renderTiempo(data) {
   riskBadge.className = `badge ${riskBadgeClass(pt.nivel_riesgo_meteorologico)}`;
   riskBadge.textContent = `${pt.nivel_riesgo_meteorologico} (${pt.indice_riesgo_meteorologico}/100)`;
 
-  // Telemetría
   $("tel-humedad").textContent = fmt(act.humedad_pct, "%");
   $("tel-rocio").textContent = `Rocío ${fmt(act.punto_rocio_c, " °C")}`;
   $("tel-viento").textContent = `${fmt(act.viento_kmh, " km/h")} ${act.viento_dir_txt || ""}`;
@@ -3648,7 +4374,6 @@ function renderTiempo(data) {
 
   $("baro-interp").textContent = baro.interpretacion || "";
 
-  // Nowcasting 6h
   const nowGrid = $("nowcast-grid");
   const now6 = pt.nowcasting_6h || [];
   if (now6.length) {
@@ -3668,7 +4393,6 @@ function renderTiempo(data) {
     nowGrid.innerHTML = `<div style="color:var(--ink-muted)">Sin datos horarios disponibles.</div>`;
   }
 
-  // Pronóstico diario
   const daily = pt.pronostico_diario || [];
   $("daily-summary-meta").textContent = `Resumen 72h: Lluvia ${fmt(res72.precipitacion_total_mm, " mm")} · Ráfagas máx ${fmt(res72.rafaga_max_kmh, " km/h")} · UV máx ${fmt(res72.uv_max)}`;
 
@@ -3707,6 +4431,143 @@ function renderTiempo(data) {
 
   renderTempRainChart("chart-temp-rain", data.series_horarias_72h);
   renderPresWindChart("chart-pres-wind", data.series_horarias_72h);
+  renderWindRoseChart("chart-wind-rose", data.series_horarias_72h);
+}
+
+/* ==========================================================================
+   Update 5: Rosa de Vientos Polar SVG y Ventana Agro-Ambiental / Solar
+   ========================================================================== */
+function renderWindRoseChart(containerId, h72) {
+  const container = $(containerId);
+  const meta = $("wind-rose-meta");
+  if (!container) return;
+
+  const dirs = h72?.wind_direction_10m || [];
+  const spds = h72?.wind_speed_10m || [];
+  const gusts = h72?.wind_gusts_10m || [];
+  const validPairs = [];
+  for (let i = 0; i < dirs.length; i++) {
+    if (dirs[i] !== null && dirs[i] !== undefined) {
+      validPairs.push({
+        deg: Number(dirs[i]),
+        spd: Number(spds[i] ?? 0),
+        gust: Number(gusts[i] ?? 0),
+      });
+    }
+  }
+
+  if (!validPairs.length) {
+    if (meta) meta.textContent = "Dirección dominante: N/D";
+    container.innerHTML = `<div style="color:var(--ink-muted);font-size:0.86rem;">Sin serie direccional de viento disponible.</div>`;
+    return;
+  }
+
+  const nombres = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+  const bins = Array.from({ length: 8 }, (_, idx) => ({
+    label: nombres[idx],
+    count: 0,
+    sumSpd: 0,
+    maxGust: 0,
+  }));
+
+  validPairs.forEach((p) => {
+    const bIdx = Math.floor(((p.deg + 22.5) % 360) / 45);
+    bins[bIdx].count += 1;
+    bins[bIdx].sumSpd += p.spd;
+    if (p.gust > bins[bIdx].maxGust) bins[bIdx].maxGust = p.gust;
+  });
+
+  const maxCount = Math.max(1, ...bins.map((b) => b.count));
+  const domBin = bins.reduce((best, cur) => (cur.count > best.count ? cur : best), bins[0]);
+  const domPct = Math.round((domBin.count / validPairs.length) * 100);
+  const maxGustAll = Math.max(...validPairs.map((p) => p.gust));
+  if (meta) {
+    meta.textContent = `Dominante: ${domBin.label} (${domPct}%) · Ráfaga pico ${maxGustAll.toFixed(0)} km/h`;
+  }
+
+  const size = 240;
+  const cx = size / 2;
+  const cy = size / 2;
+  const maxR = 82;
+
+  let rings = "";
+  [0.33, 0.66, 1.0].forEach((f) => {
+    rings += `<circle cx="${cx}" cy="${cy}" r="${(maxR * f).toFixed(1)}" fill="none" stroke="var(--chart-grid)" stroke-dasharray="3,3" />`;
+  });
+  for (let i = 0; i < 4; i++) {
+    const ang = (i * Math.PI) / 4;
+    const x1 = cx + Math.cos(ang) * maxR;
+    const y1 = cy + Math.sin(ang) * maxR;
+    const x2 = cx - Math.cos(ang) * maxR;
+    const y2 = cy - Math.sin(ang) * maxR;
+    rings += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--chart-grid)" />`;
+  }
+
+  let wedges = "";
+  let labelsSvg = "";
+  bins.forEach((b, idx) => {
+    const centerAng = (-90 + idx * 45) * (Math.PI / 180);
+    const lx = cx + Math.cos(centerAng) * (maxR + 16);
+    const ly = cy + Math.sin(centerAng) * (maxR + 16) + 4;
+    labelsSvg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--chart-text)" class="mono">${b.label}</text>`;
+
+    if (b.count === 0) return;
+    const r = Math.max(12, (b.count / maxCount) * maxR);
+    const avgSpd = b.sumSpd / b.count;
+    const halfSpread = (16 * Math.PI) / 180;
+    const a1 = centerAng - halfSpread;
+    const a2 = centerAng + halfSpread;
+    const x1 = cx + Math.cos(a1) * r;
+    const y1 = cy + Math.sin(a1) * r;
+    const x2 = cx + Math.cos(a2) * r;
+    const y2 = cy + Math.sin(a2) * r;
+
+    const color = avgSpd >= 30 ? "var(--danger)" : avgSpd >= 18 ? "var(--warn)" : "var(--accent)";
+    const pct = Math.round((b.count / validPairs.length) * 100);
+    wedges += `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${color}" fill-opacity="0.72" stroke="${color}" stroke-width="1.3"><title>${b.label}: ${pct}% · Vel. media ${avgSpd.toFixed(1)} km/h · Ráfaga máx ${b.maxGust.toFixed(0)} km/h</title></path>`;
+  });
+
+  container.innerHTML = `
+    <svg width="240" height="240" viewBox="0 0 ${size} ${size}" role="img" aria-label="Rosa de vientos 72h">
+      ${rings}
+      ${wedges}
+      <circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ink)" />
+      ${labelsSvg}
+    </svg>`;
+}
+
+function renderAgroSolar(data) {
+  const act = data.prediccion_tiempo?.actual || {};
+  const hoy = data.prediccion_tiempo?.pronostico_diario?.[0] || {};
+  const satM = data.satelite_goes19?.metricas || {};
+  const vpd = act.vpd_kpa;
+  const soil = act.humedad_suelo_m3;
+  const elev = satM.elevacion_solar_deg ?? calcularElevacionSolar(data.coordenadas.lat, data.coordenadas.lon);
+
+  $("agro-vpd").textContent = vpd !== null && vpd !== undefined ? `${vpd} kPa` : "N/D";
+  $("agro-soil").textContent = soil !== null && soil !== undefined ? `${soil} m³/m³` : "N/D";
+  $("agro-sun-uv").textContent = `${fmt(hoy.horas_sol, "h")} / UV ${fmt(hoy.uv_max)}`;
+  $("agro-solar-elev").textContent = `Elevación ${fmt(elev, "°")} (${elev >= 8 ? "Diurno" : "Nocturno"})`;
+
+  const badge = $("agro-status-badge");
+  let advice = "Condiciones atmosféricas equilibradas para tareas rurales, riego y actividad solar.";
+  if (vpd !== null && vpd !== undefined && vpd >= 2.0) {
+    badge.className = "badge badge-warn";
+    badge.textContent = "DEMANDA EVAPORATIVA ALTA";
+    advice = `VPD elevado (${vpd} kPa): alta evapotranspiración y estrés hídrico foliar; evitar pulverizaciones en horas pico de calor.`;
+  } else if (soil !== null && soil !== undefined && soil < 0.16) {
+    badge.className = "badge badge-warn";
+    badge.textContent = "SUELO SECO";
+    advice = `Humedad superficial baja (${soil} m³/m³): déficit en la capa radicular superior (0–7 cm).`;
+  } else if ((act.viento_kmh || 0) <= 18 && (vpd ?? 0.8) <= 1.5 && (act.lluvia_actual_mm || 0) === 0) {
+    badge.className = "badge badge-ok";
+    badge.textContent = "VENTANA OPERATIVA ÓPTIMA";
+    advice = `Viento calmo/moderado (${fmt(act.viento_kmh, " km/h")}) y VPD favorable (${fmt(vpd, " kPa")}): ventana apta para labores agrícolas de precisión.`;
+  } else {
+    badge.className = "badge badge-info";
+    badge.textContent = "CONDICIÓN VARIABLE";
+  }
+  $("agro-advice").textContent = advice;
 }
 
 function renderClima(data) {
@@ -3760,13 +4621,20 @@ function renderSatelite(data) {
   const v = sat.valoracion || {};
   const t = sat.tendencia || {};
   const arq = sat.arqueologia || {};
+  const dentroSsa = data.coordenadas?.dentro_ssa !== false;
 
-  actualizarRoiOverlay(data.coordenadas.bbox_ssa, data.region, data.coordenadas.punto_ssa);
+  actualizarRoiOverlay(data.coordenadas.bbox_ssa, data.region, data.coordenadas.punto_ssa, dentroSsa);
   $("sat-solar-info").textContent = `Elevación solar: ${fmt(m.elevacion_solar_deg, "°")} (${m.iluminacion_diurna ? "Diurno" : "Nocturno"}) · Productos: ${m.productos_disponibles || 0}/24`;
 
   const badge = $("sat-severity-badge");
   badge.className = `badge ${riskBadgeClass(v.nivel_alerta)}`;
   badge.textContent = `${v.nivel_alerta || "N/D"} (${fmt(v.indice_severidad)}/100)`;
+
+  const heroBadge = $("hero-sat-badge");
+  if (heroBadge) {
+    heroBadge.className = badge.className;
+    heroBadge.textContent = badge.textContent;
+  }
 
   $("sat-nubes").textContent = fmt(m.cobertura_nubosa_pct, "%");
   $("sat-rayos").textContent = fmt(m.celdas_electricas);
@@ -3774,6 +4642,19 @@ function renderSatelite(data) {
   $("sat-b13").textContent = fmt(m.topes_frios_b13_pct, "%");
   $("sat-focos").textContent = fmt(m.nucleos_calor);
   $("sat-nieve-polvo").textContent = `${fmt(m.nieve_hielo_pct)} / ${fmt(m.polvo_ceniza_pct)}`;
+
+  // Panel satélite en portada (Update 2)
+  if ($("hero-sat-nubes")) {
+    $("hero-sat-nubes").textContent = fmt(m.cobertura_nubosa_pct, "%");
+    $("hero-sat-b13").textContent = fmt(m.topes_frios_b13_pct, "%");
+    $("hero-sat-rayos").textContent = fmt(m.celdas_electricas);
+    $("hero-sat-ndvi").textContent = fmt(m.pseudo_ndvi_medio);
+    $("hero-sat-focos").textContent = fmt(m.nucleos_calor);
+    $("hero-sat-solar").textContent = fmt(m.elevacion_solar_deg, "°");
+    $("hero-sat-ssa-status").textContent = dentroSsa
+      ? `Sector SSA activo · ${m.productos_disponibles || 0}/24 bandas analizadas`
+      : "Ubicación fuera de Sector GOES-19 SSA (vista panorámica Cono Sur)";
+  }
 
   const proyTxt = Object.entries(t.proyecciones || {})
     .map(([k, val]) => `${k}: ${val}/100`)
@@ -3804,12 +4685,21 @@ function renderSatelite(data) {
 function cambiarBandaSatelital(clave, forzar = false) {
   state.activeBand = clave;
   state.satAttemptStage = 0;
+  state.heroSatAttemptStage = 0;
+
   const prod = state.config?.productos_satelite?.find((p) => p.clave === clave);
   const titulo = prod ? prod.titulo : clave;
 
   $("select-sat-band").value = clave;
-  document.querySelectorAll(".sat-chip").forEach((c) => c.classList.toggle("active", c.dataset.band === clave));
+  document.querySelectorAll("#sat-presets .sat-chip, #hero-sat-presets .sat-chip").forEach((c) => {
+    c.classList.toggle("active", c.dataset.band === clave);
+  });
+  document.querySelectorAll("#sat-live-gallery .sat-gallery-card").forEach((card) => {
+    card.classList.toggle("active", card.dataset.band === clave);
+  });
+
   $("sat-band-label").textContent = titulo;
+  if ($("hero-sat-band-label")) $("hero-sat-band-label").textContent = titulo;
 
   const stage = $("sat-stage");
   stage.classList.remove("error");
@@ -3818,42 +4708,154 @@ function cambiarBandaSatelital(clave, forzar = false) {
   $("btn-sat-retry").style.display = "none";
   $("sat-loading-text").textContent = `Descargando ${titulo}...`;
 
+  const heroStage = $("hero-sat-stage");
+  if (heroStage) heroStage.classList.add("loading");
+
   const img = $("sat-live-img");
+  const heroImg = $("hero-sat-img");
+  const zoomImg = $("hero-roi-zoom-img");
   const cacheBust = forzar ? Date.now() : Math.floor(Date.now() / 120000);
 
+  let targetUrl;
   if (state.backendAvailable && prod?.url_proxy) {
     const base = prod.url_proxy.startsWith("/") ? prod.url_proxy : `/${prod.url_proxy}`;
-    img.src = `${base}?t=${cacheBust}`;
+    targetUrl = `${base}?t=${cacheBust}`;
   } else if (prod?.url_noaa) {
     state.satAttemptStage = 1;
-    img.src = `${prod.url_noaa}?t=${cacheBust}`;
+    state.heroSatAttemptStage = 1;
+    targetUrl = `${prod.url_noaa}?t=${cacheBust}`;
   } else {
-    img.src = `${PRODUCTS_CATALOG[clave].url}?t=${cacheBust}`;
+    targetUrl = `${PRODUCTS_CATALOG[clave].url}?t=${cacheBust}`;
+  }
+
+  img.crossOrigin = "anonymous";
+  img.src = targetUrl;
+  if (heroImg) {
+    heroImg.crossOrigin = "anonymous";
+    heroImg.src = targetUrl;
+  }
+  if (zoomImg) {
+    zoomImg.src = prod?.url_noaa_med ? `${prod.url_noaa_med}?t=${cacheBust}` : targetUrl;
   }
 }
 
-function actualizarRoiOverlay(bbox, nombre, puntoSsa = null) {
-  const box = $("sat-roi-box");
-  const dot = $("sat-point-dot");
+function aplicarRecorteZoomRoi(imgEl, bbox) {
+  if (!imgEl || !bbox || bbox.length !== 4) return;
+  const [x1, y1, x2, y2] = bbox;
+  const wFrac = Math.max(0.05, x2 - x1);
+  const hFrac = Math.max(0.05, y2 - y1) * 0.962;
+  imgEl.style.width = `${(100 / wFrac).toFixed(2)}%`;
+  imgEl.style.height = `${(100 / hFrac).toFixed(2)}%`;
+  imgEl.style.left = `${(-x1 * 100 / wFrac).toFixed(2)}%`;
+  imgEl.style.top = `${(-(y1 * 0.962) * 100 / hFrac).toFixed(2)}%`;
+}
+
+function actualizarRoiOverlay(bbox, nombre, puntoSsa = null, dentroSsa = true) {
   if (!bbox || bbox.length !== 4) return;
   const [x1, y1, x2, y2] = bbox;
   const yScale = 0.962;
-  const mostrar = $("chk-show-roi").checked;
+  const mostrar = $("chk-show-roi").checked && dentroSsa;
 
-  box.style.display = mostrar ? "block" : "none";
-  box.style.left = `${(x1 * 100).toFixed(2)}%`;
-  box.style.top = `${(y1 * yScale * 100).toFixed(2)}%`;
-  box.style.width = `${((x2 - x1) * 100).toFixed(2)}%`;
-  box.style.height = `${((y2 - y1) * yScale * 100).toFixed(2)}%`;
-  $("sat-roi-tag").textContent = `ROI · ${nombre}`;
+  const boxPairs = [
+    [$("sat-roi-box"), $("sat-roi-tag"), $("sat-point-dot")],
+    [$("hero-sat-roi-box"), $("hero-sat-roi-tag"), $("hero-sat-point-dot")],
+  ];
 
-  if (puntoSsa && puntoSsa.length === 2) {
-    dot.style.display = mostrar ? "block" : "none";
-    dot.style.left = `${(puntoSsa[0] * 100).toFixed(2)}%`;
-    dot.style.top = `${(puntoSsa[1] * yScale * 100).toFixed(2)}%`;
-  } else {
-    dot.style.display = "none";
+  boxPairs.forEach(([box, tag, dot]) => {
+    if (!box) return;
+    box.style.display = mostrar ? "block" : "none";
+    box.style.left = `${(x1 * 100).toFixed(2)}%`;
+    box.style.top = `${(y1 * yScale * 100).toFixed(2)}%`;
+    box.style.width = `${((x2 - x1) * 100).toFixed(2)}%`;
+    box.style.height = `${((y2 - y1) * yScale * 100).toFixed(2)}%`;
+    if (tag) tag.textContent = `ROI · ${nombre}`;
+
+    if (dot) {
+      if (puntoSsa && puntoSsa.length === 2 && dentroSsa && mostrar) {
+        dot.style.display = "block";
+        dot.style.left = `${(puntoSsa[0] * 100).toFixed(2)}%`;
+        dot.style.top = `${(puntoSsa[1] * yScale * 100).toFixed(2)}%`;
+      } else {
+        dot.style.display = "none";
+      }
+    }
+  });
+
+  // Zoom en vivo del recorte ROI en Portada (Update 2)
+  const zoomImg = $("hero-roi-zoom-img");
+  const zoomDot = $("hero-roi-zoom-dot");
+  if (zoomImg) {
+    const zoomBox = dentroSsa ? bbox : [0.0, 0.0, 1.0, 1.0];
+    aplicarRecorteZoomRoi(zoomImg, zoomBox);
+    if (zoomDot) {
+      if (puntoSsa && puntoSsa.length === 2 && dentroSsa) {
+        const relX = (puntoSsa[0] - zoomBox[0]) / Math.max(0.05, zoomBox[2] - zoomBox[0]);
+        const relY = (puntoSsa[1] - zoomBox[1]) / Math.max(0.05, zoomBox[3] - zoomBox[1]);
+        zoomDot.style.display = "block";
+        zoomDot.style.left = `${Math.max(0, Math.min(100, relX * 100)).toFixed(2)}%`;
+        zoomDot.style.top = `${Math.max(0, Math.min(100, relY * 100)).toFixed(2)}%`;
+      } else {
+        zoomDot.style.display = "none";
+      }
+    }
   }
+}
+
+/* ==========================================================================
+   Update 3: Galería Interactiva en Vivo de las 24 Bandas GOES-19
+   ========================================================================== */
+function renderGaleria24Bandas() {
+  const grid = $("sat-live-gallery");
+  if (!grid) return;
+
+  const productos = state.config?.productos_satelite || DEFAULT_CONFIG.productos_satelite;
+  const cat = state.galleryCategory || "all";
+  const filtrados = cat === "all" ? productos : productos.filter((p) => p.cat === cat);
+
+  const cropRoi = Boolean($("chk-gallery-crop-roi")?.checked);
+  const dentroSsa = state.lastData?.coordenadas?.dentro_ssa !== false;
+  const bbox = state.lastData?.coordenadas?.bbox_ssa || REGIONES_INTERES["2"].bbox;
+  const cacheBust = Math.floor(Date.now() / 180000);
+
+  grid.innerHTML = filtrados
+    .map((prod) => {
+      const thumbUrl = prod.url_noaa_med ? `${prod.url_noaa_med}?t=${cacheBust}` : `${prod.url_noaa}?t=${cacheBust}`;
+      const isActive = prod.clave === state.activeBand;
+      let imgStyle = "";
+      let roiBoxHtml = "";
+
+      if (cropRoi && dentroSsa) {
+        const [x1, y1, x2, y2] = bbox;
+        const wFrac = Math.max(0.05, x2 - x1);
+        const hFrac = Math.max(0.05, y2 - y1) * 0.962;
+        imgStyle = `style="width:${(100 / wFrac).toFixed(2)}%;height:${(100 / hFrac).toFixed(2)}%;left:${(-x1 * 100 / wFrac).toFixed(2)}%;top:${(-(y1 * 0.962) * 100 / hFrac).toFixed(2)}%;"`;
+      } else if (dentroSsa) {
+        const [x1, y1, x2, y2] = bbox;
+        roiBoxHtml = `<span class="sat-gallery-roi" style="left:${(x1 * 100).toFixed(1)}%;top:${(y1 * 96.2).toFixed(1)}%;width:${((x2 - x1) * 100).toFixed(1)}%;height:${((y2 - y1) * 96.2).toFixed(1)}%;"></span>`;
+      }
+
+      return `
+        <button class="sat-gallery-card ${isActive ? "active" : ""}" type="button" data-band="${escapeHtml(prod.clave)}" title="Ampliar ${escapeHtml(prod.titulo)}">
+          <div class="sat-gallery-thumb ${cropRoi && dentroSsa ? "cropped" : ""}">
+            <img src="${escapeHtml(thumbUrl)}" data-fallback="${escapeHtml(prod.url_noaa)}?t=${cacheBust}" alt="${escapeHtml(prod.titulo)}" loading="lazy" ${imgStyle} />
+            ${roiBoxHtml}
+          </div>
+          <div class="sat-gallery-info">
+            <span class="sat-gallery-title">${escapeHtml(prod.titulo)}</span>
+            <span class="badge badge-info mono">${escapeHtml(prod.tag || "GOES")}</span>
+          </div>
+        </button>`;
+    })
+    .join("");
+
+  grid.querySelectorAll("img").forEach((im) => {
+    im.addEventListener("error", () => {
+      if (!im.dataset.retried && im.dataset.fallback) {
+        im.dataset.retried = "1";
+        im.src = im.dataset.fallback;
+      }
+    });
+  });
 }
 
 function renderDescargasActuales(data) {

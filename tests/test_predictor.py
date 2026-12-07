@@ -13,7 +13,10 @@ from predictor_clima.config import (
     HORIZONTES_TEMPORALES,
     REGIONES_INTERES,
     describir_codigo_wmo,
+    detectar_region_ssa,
     latlon_a_bbox_ssa,
+    latlon_a_norm_ssa,
+    norm_ssa_a_latlon,
 )
 from predictor_clima.modelos_numericos import generar_datos_demo
 from predictor_clima.motor_prediccion import (
@@ -45,6 +48,16 @@ class TestPredictorClima(unittest.TestCase):
         self.assertEqual(len(bbox), 4)
         self.assertTrue(0.0 <= bbox[0] < bbox[2] <= 1.0)
         self.assertTrue(0.0 <= bbox[1] < bbox[3] <= 1.0)
+
+        nx, ny = latlon_a_norm_ssa(-34.6037, -58.3816)
+        inv = norm_ssa_a_latlon(nx, ny)
+        self.assertIsNotNone(inv)
+        self.assertAlmostEqual(inv[0], -34.6037, delta=0.08)
+        self.assertAlmostEqual(inv[1], -58.3816, delta=0.08)
+
+        self.assertEqual(detectar_region_ssa(-34.6037, -58.3816), "2")
+        self.assertEqual(detectar_region_ssa(-26.8241, -65.2226), "7")
+        self.assertEqual(detectar_region_ssa(40.4168, -3.7038), "outside")
 
     def test_elevacion_solar_dia_y_noche(self):
         # Mediodía solar en Buenos Aires (~15:50 UTC) -> elevación claramente positiva
@@ -189,6 +202,8 @@ class TestWebAPI(unittest.TestCase):
         self.assertIn("estado_climatico", data)
         self.assertIn("estado_ambiental", data)
         self.assertIn("series_horarias_72h", data)
+        self.assertIn("wind_direction_10m", data["series_horarias_72h"])
+        self.assertEqual(data["coordenadas"]["region_detectada_id"], "2")
 
 
 if __name__ == "__main__":

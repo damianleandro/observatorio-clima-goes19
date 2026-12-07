@@ -38,8 +38,10 @@ from predictor_clima.config import (
     PRODUCTS,
     REGIONES_INTERES,
     RESOLUTION,
+    detectar_region_ssa,
     latlon_a_bbox_ssa,
     latlon_a_norm_ssa,
+    latlon_a_norm_ssa_raw,
 )
 from predictor_clima.modelos_numericos import (
     buscar_ciudad,
@@ -123,6 +125,7 @@ def _construir_series_horarias_72h(meteo_raw: dict | None, idx_now: int) -> dict
         "pressure_msl": hourly.get("pressure_msl", [])[s72],
         "wind_speed_10m": hourly.get("wind_speed_10m", [])[s72],
         "wind_gusts_10m": hourly.get("wind_gusts_10m", [])[s72],
+        "wind_direction_10m": hourly.get("wind_direction_10m", [])[s72],
         "cape": hourly.get("cape", [])[s72],
         "relative_humidity_2m": hourly.get("relative_humidity_2m", [])[s72],
         "uv_index": hourly.get("uv_index", [])[s72],
@@ -144,6 +147,7 @@ def _ejecutar_prediccion_sync(
         lat, lon = float(req.lat), float(req.lon)
         nombre_region = req.nombre or f"Punto ({lat:.2f}, {lon:.2f})"
         bbox_norm = latlon_a_bbox_ssa(lat, lon)
+        region_detectada_id = detectar_region_ssa(lat, lon)
     elif req.ciudad:
         res_c = buscar_ciudad(req.ciudad, limite=1)
         if not res_c:
@@ -153,10 +157,14 @@ def _ejecutar_prediccion_sync(
         admin = f", {c['admin1']}" if c.get("admin1") else ""
         nombre_region = f"{c['nombre']}{admin} ({c['pais']})" if c.get("pais") else c["nombre"]
         bbox_norm = latlon_a_bbox_ssa(lat, lon)
+        region_detectada_id = detectar_region_ssa(lat, lon)
     else:
-        reg = REGIONES_INTERES.get(str(req.region_id or "2"), REGIONES_INTERES["2"])
+        rid = str(req.region_id or "2")
+        reg = REGIONES_INTERES.get(rid, REGIONES_INTERES["2"])
         nombre_region, bbox_norm, lat, lon = reg["nombre"], reg["bbox"], reg["lat"], reg["lon"]
+        region_detectada_id = rid if rid in REGIONES_INTERES else "2"
 
+    _, _, dentro_ssa = latlon_a_norm_ssa_raw(lat, lon)
     punto_ssa = latlon_a_norm_ssa(lat, lon)
     horizonte = HORIZONTES_TEMPORALES.get(str(req.horizonte_id), HORIZONTES_TEMPORALES["4"])
 
@@ -303,6 +311,8 @@ def _ejecutar_prediccion_sync(
             "lon": lon,
             "bbox_ssa": list(bbox_norm),
             "punto_ssa": list(punto_ssa),
+            "dentro_ssa": dentro_ssa,
+            "region_detectada_id": region_detectada_id,
         },
         "horizonte": horizonte,
         "prediccion_tiempo": prediccion_tiempo,

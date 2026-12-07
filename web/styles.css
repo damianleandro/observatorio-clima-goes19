@@ -181,7 +181,8 @@ body {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* ==========================================================================
@@ -1062,13 +1063,373 @@ tbody tr:hover {
 }
 
 /* ==========================================================================
+   Update 1 & 6: Location Mode Tabs, Auto Region Pill & Quick Locations
+   ========================================================================== */
+.control-mode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mode-switcher {
+  display: inline-flex;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 3px;
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mode-btn:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.mode-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .mode-btn.active {
+  color: #07131e;
+}
+
+.mode-actions-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.region-mode-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.region-mode-pill.manual {
+  background: var(--surface-hover);
+  color: var(--ink-muted);
+}
+
+.region-mode-pill.auto {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.region-mode-pill.outside {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.field.active-field .input,
+.field.active-field .select,
+.coords-inline.active-field .input {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.quick-locations-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-secondary);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.quick-chip:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.quick-chip-remove {
+  font-size: 0.85rem;
+  line-height: 1;
+  opacity: 0.65;
+  padding-left: 2px;
+}
+
+.quick-chip-remove:hover {
+  opacity: 1;
+  color: var(--danger);
+}
+
+/* ==========================================================================
+   Update 2: Live GOES-19 Satellite Hero Panel & ROI Zoom
+   ========================================================================== */
+.hero-sat-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.sat-stage-interactive {
+  cursor: crosshair;
+}
+
+.sat-click-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(8, 13, 20, 0.78);
+  color: #e2e8f0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hero-roi-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.roi-zoom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.roi-zoom-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #080d14;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+
+.roi-zoom-stage img {
+  position: absolute;
+  max-width: none;
+  display: block;
+  pointer-events: none;
+}
+
+.roi-mini-metrics {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.roi-mini-metrics .telemetry-cell {
+  padding: 9px 10px;
+}
+
+.roi-mini-metrics .telemetry-val {
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   Update 3 & 4: 24-Band Live Gallery & Time-Lapse Player
+   ========================================================================== */
+.timelapse-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.timelapse-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.select-xs {
+  height: 32px;
+  width: auto;
+  min-width: 170px;
+  font-size: 0.78rem;
+}
+
+.timelapse-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.timelapse-scrubber input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+#timelapse-frame-label {
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.sat-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.sat-gallery-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.sat-gallery-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.sat-gallery-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.sat-gallery-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #080d14;
+  overflow: hidden;
+}
+
+.sat-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sat-gallery-thumb.cropped img {
+  position: absolute;
+  object-fit: fill;
+  max-width: none;
+}
+
+.sat-gallery-roi {
+  position: absolute;
+  border: 1.5px dashed #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+  pointer-events: none;
+}
+
+.sat-gallery-info {
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.sat-gallery-title {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* ==========================================================================
+   Update 5: Wind Rose & Agro-Solar Grid
+   ========================================================================== */
+.wind-rose-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 235px;
+}
+
+.agro-metrics-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1040px) {
   .control-row {
     grid-template-columns: 1fr 1fr;
   }
-  .hero-weather {
+  .hero-weather,
+  .hero-sat-layout {
     grid-template-columns: 1fr;
   }
   .grid-2 {
@@ -1080,6 +1441,9 @@ tbody tr:hover {
   .nowcast-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+  .sat-gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 @media (max-width: 640px) {
@@ -1089,7 +1453,8 @@ tbody tr:hover {
   .control-row {
     grid-template-columns: 1fr;
   }
-  .telemetry-strip {
+  .telemetry-strip,
+  .agro-metrics-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .nowcast-grid {
@@ -1097,6 +1462,9 @@ tbody tr:hover {
   }
   .grid-4 {
     grid-template-columns: 1fr;
+  }
+  .sat-gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
   .hero-temp {
     font-size: 2.75rem;
