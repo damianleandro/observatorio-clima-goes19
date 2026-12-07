@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Observatorio GOES-19">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b6e99"/>
+      <stop offset="100%" stop-color="#082f49"/>
+    </linearGradient>
+    <linearGradient id="orbit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#4ade80"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#e0f2fe" stroke-width="4.5"/>
+  <ellipse cx="64" cy="64" rx="50" ry="18" transform="rotate(-24 64 64)" fill="none" stroke="url(#orbit)" stroke-width="4.5"/>
+  <path d="M32 54h64M32 74h64" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M64 30c-11 10-11 58 0 68M64 30c11 10 11 58 0 68" fill="none" stroke="#bae6fd" stroke-width="2.5" opacity="0.8"/>
+  <circle cx="101" cy="48" r="7" fill="#facc15" stroke="#082f49" stroke-width="2.5"/>
+</svg>

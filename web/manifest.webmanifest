@@ -1,0 +1,19 @@
+{
+  "name": "Observatorio Climático y Ambiental GOES-19",
+  "short_name": "Obs. GOES-19",
+  "description": "Aplicación pública abierta no comercial de predicción meteorológica (1h–7d), balance hídrico 30d, calidad del aire CAMS y monitoreo satelital GOES-19.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1219",
+  "theme_color": "#0b6e99",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

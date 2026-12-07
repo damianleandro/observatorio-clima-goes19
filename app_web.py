@@ -556,6 +556,33 @@ async def app_js():
     return FileResponse(str(js_path), media_type="application/javascript")
 
 
+@app.get("/manifest.webmanifest")
+async def manifest_webmanifest():
+    """Sirve el manifiesto PWA."""
+    p = WEB_DIR / "manifest.webmanifest"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="manifest.webmanifest no encontrado")
+    return FileResponse(str(p), media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+async def service_worker():
+    """Sirve el Service Worker PWA."""
+    p = WEB_DIR / "sw.js"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="sw.js no encontrado")
+    return FileResponse(str(p), media_type="application/javascript")
+
+
+@app.get("/icon.svg")
+async def icon_svg():
+    """Sirve el icono vectorial PWA."""
+    p = WEB_DIR / "icon.svg"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="icon.svg no encontrado")
+    return FileResponse(str(p), media_type="image/svg+xml")
+
+
 @app.get("/")
 async def index():
     """Sirve la aplicación web principal."""

@@ -205,6 +205,10 @@ class TestWebAPI(unittest.TestCase):
         self.assertIn("wind_direction_10m", data["series_horarias_72h"])
         self.assertEqual(data["coordenadas"]["region_detectada_id"], "2")
 
+        self.assertTrue(os.path.exists(asyncio.run(app_web.manifest_webmanifest()).path))
+        self.assertTrue(os.path.exists(asyncio.run(app_web.service_worker()).path))
+        self.assertTrue(os.path.exists(asyncio.run(app_web.icon_svg()).path))
+
 
 if __name__ == "__main__":
     unittest.main()

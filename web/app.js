@@ -18,6 +18,11 @@ const OPEN_METEO_GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search
 const LS_HISTORY_KEY = "goes19_historial_predicciones";
 const LS_LAST_FRAME_KEY = "goes19_ultimo_frame_b13";
 const LS_FAVS_KEY = "goes19_favoritos_v1";
+const LS_LAST_PRED_CACHE = "goes19_ultima_prediccion_cache";
+
+const _NOAA_IMG_CACHE = new Map();
+const NOAA_IMG_CACHE_TTL_MS = 180000;
+const _SAT_PROBE_CANVASES = new WeakMap();
 
 const DEFAULT_QUICK_CITIES = [
   { nombre: "Buenos Aires", lat: -34.6037, lon: -58.3816 },
@@ -370,6 +375,13 @@ const state = {
   customCoords: null,
   activeBand: "01_GeoColor",
   galleryCategory: "all",
+  galleryRendered: false,
+  activeTab: "tiempo",
+  activeRunToken: 0,
+  showGeo: true,
+  compareEnabled: false,
+  compareBand: "21_Band13_CleanIR",
+  comparePct: 50,
   searchTimer: null,
   satAttemptStage: 0,
   heroSatAttemptStage: 0,
@@ -480,6 +492,7 @@ function initTabs() {
 }
 
 function activarTab(target) {
+  state.activeTab = target;
   const buttons = document.querySelectorAll(".tab-btn");
   const panels = document.querySelectorAll(".tab-panel");
   buttons.forEach((b) => {
@@ -488,6 +501,14 @@ function activarTab(target) {
     b.setAttribute("aria-selected", String(active));
   });
   panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
+  if (target === "satelite") {
+    if (!state.galleryRendered) {
+      renderGaleria24Bandas();
+      state.galleryRendered = true;
+    }
+    actualizarComparadorAB();
+    renderGeoOverlay("sat-geo-svg", state.lastData);
+  }
   if (target === "reportes") {
     cargarHistorialYReportes();
   }
@@ -670,6 +691,8 @@ async function initApp() {
   initTheme();
   initTabs();
   bindControls();
+  bindUpdatesControls();
+  registrarServiceWorker();
 
   const serverConfig = await detectarBackend();
   if (serverConfig) {
@@ -681,10 +704,11 @@ async function initApp() {
   }
 
   poblarSelectores(state.config);
+  poblarSelectComparador(state.config);
   aplicarParametrosUrl();
   renderQuickLocations();
-  renderGaleria24Bandas();
   cambiarBandaSatelital(state.activeBand);
+  renderGeoOverlay("hero-sat-geo-svg", null);
   await ejecutarPrediccion();
 }
 
@@ -1272,17 +1296,51 @@ async function ejecutarPrediccion() {
   $("btn-run-full-sat").disabled = true;
   setStatus("Iniciando motor de predicción...", false, true);
 
+  const runToken = ++state.activeRunToken;
   try {
     let resultado;
     if (state.backendAvailable) {
       resultado = await ejecutarPrediccionServidor(payload, (pct, msg) => {
-        setStatus(`[${pct}%] ${msg}`, false, true);
+        if (runToken === state.activeRunToken) {
+          setStatus(`[${pct}%] ${msg}`, false, true);
+        }
       });
     } else {
-      resultado = await ejecutarPrediccionCliente(payload, (pct, msg) => {
-        setStatus(`[${pct}%] ${msg}`, false, true);
-      });
+      resultado = await ejecutarPrediccionCliente(
+        payload,
+        (pct, msg) => {
+          if (runToken === state.activeRunToken) {
+            setStatus(`[${pct}%] ${msg}`, false, true);
+          }
+        },
+        {
+          twoPhase: true,
+          runToken,
+          onPhase2Complete: (resultadoCompleto) => {
+            if (runToken !== state.activeRunToken || !resultadoCompleto) return;
+            state.lastData = resultadoCompleto;
+            guardarCacheOffline(resultadoCompleto);
+            renderAll(resultadoCompleto);
+            renderUpdatesVisuales(resultadoCompleto);
+            if (!state.galleryRendered && state.activeTab === "satelite") {
+              renderGaleria24Bandas();
+              state.galleryRendered = true;
+            }
+            setStatus(null);
+          },
+          onPhase2Error: () => {
+            if (runToken !== state.activeRunToken) return;
+            setStatus(
+              "Telemetría NWP activa. NOAA GOES-19 en vivo visible; análisis multiespectral completo omitido por latencia.",
+              false,
+              false
+            );
+          },
+        }
+      );
     }
+
+    if (runToken !== state.activeRunToken) return;
 
     state.lastData = resultado;
     const isManual = !state.customCoords && !state.selectedCity;
@@ -1294,13 +1352,35 @@ async function ejecutarPrediccion() {
       isManual ? $("select-region").value : null
     );
     actualizarUrlSilenciosa();
+    guardarCacheOffline(resultado);
     renderAll(resultado);
-    setStatus(null);
+    renderUpdatesVisuales(resultado);
+
+    if (resultado && resultado._fase2Pendiente) {
+      setStatus("Telemetría NWP y clima listos. Sincronizando 24 bandas GOES-19 en segundo plano...", false, true);
+    } else {
+      setStatus(null);
+    }
   } catch (err) {
-    setStatus(`Error al ejecutar la predicción: ${err.message}`, true, false);
+    if (runToken !== state.activeRunToken) return;
+    const cachedOffline = cargarCacheOffline();
+    if (cachedOffline) {
+      state.lastData = cachedOffline;
+      renderAll(cachedOffline);
+      renderUpdatesVisuales(cachedOffline);
+      setStatus(
+        `Sin conexión (${err.message}). Mostrando última predicción guardada (${cachedOffline.region || "caché local"}).`,
+        true,
+        false
+      );
+    } else {
+      setStatus(`Error al ejecutar la predicción: ${err.message}`, true, false);
+    }
   } finally {
-    $("btn-predecir").disabled = false;
-    $("btn-run-full-sat").disabled = false;
+    if (runToken === state.activeRunToken) {
+      $("btn-predecir").disabled = false;
+      $("btn-run-full-sat").disabled = false;
+    }
   }
 }
 
@@ -4095,75 +4175,28 @@ function generarReporteHtmlCliente({
 </html>`;
 }
 
-async function ejecutarPrediccionCliente(req, onProgress) {
-  onProgress(5, "Resolviendo ubicación y proyección GOES-19...");
-
-  let lat, lon, nombreRegion, bboxNorm;
-  if (req.lat !== undefined && req.lat !== null && req.lon !== undefined && req.lon !== null) {
-    lat = Number(req.lat);
-    lon = Number(req.lon);
-    nombreRegion = req.nombre || `Punto (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
-    bboxNorm = latlonABboxSsa(lat, lon);
-  } else if (req.ciudad) {
-    const resC = await buscarCiudadOpenMeteo(req.ciudad, 1);
-    if (!resC.length) {
-      throw new Error(`No se encontró la ciudad '${req.ciudad}'.`);
-    }
-    const c = resC[0];
-    lat = c.lat;
-    lon = c.lon;
-    const admin = c.admin1 ? `, ${c.admin1}` : "";
-    nombreRegion = c.pais ? `${c.nombre}${admin} (${c.pais})` : c.nombre;
-    bboxNorm = latlonABboxSsa(lat, lon);
-  } else {
-    const reg = REGIONES_INTERES[String(req.region_id || "2")] || REGIONES_INTERES["2"];
-    nombreRegion = reg.nombre;
-    bboxNorm = reg.bbox;
-    lat = reg.lat;
-    lon = reg.lon;
-  }
-
-  const [, , dentroSsa] = latlonANormSsaRaw(lat, lon);
-  const puntoSsa = latlonANormSsa(lat, lon);
-  const regionDetectadaId = detectarRegionSsa(lat, lon);
-  const horizonte = HORIZONTES_TEMPORALES[String(req.horizonte_id)] || HORIZONTES_TEMPORALES["4"];
-
-  let meteoRaw = null, aireRaw = null, metricasSat = {};
-  let fullImages = {}, roiImages = {}, bboxPixeles = [0, 0, 100, 100];
-  let usarArchivoNoaa = false;
-
-  if (req.modo_demo) {
-    onProgress(35, `Generando escenario demo offline para ${nombreRegion}...`);
-    const demo = generarDatosDemoCliente(lat, lon, horizonte.dias_pronostico, horizonte.dias_pasados);
-    meteoRaw = demo.meteoRaw;
-    aireRaw = demo.aireRaw;
-    metricasSat = demo.metricasSat;
-  } else {
-    onProgress(18, `Consultando Open-Meteo (ECMWF/GFS + 30d clima + CAMS aire) para ${nombreRegion}...`);
-    [meteoRaw, aireRaw] = await Promise.all([
-      obtenerPronosticoMeteorologicoCliente(lat, lon, horizonte.dias_pronostico, horizonte.dias_pasados),
-      obtenerCalidadAireCliente(lat, lon, Math.min(5, horizonte.dias_pronostico)),
-    ]);
-
-    if (req.incluir_satelite) {
-      onProgress(42, "Descargando los 24 productos satelitales GOES-19 (NOAA STAR)...");
-      const satRes = await descargarTodosLosProductosCliente(bboxNorm, onProgress);
-      fullImages = satRes.fullImages;
-      roiImages = satRes.roiImages;
-      bboxPixeles = satRes.bboxPixeles;
-      const nProds = Object.keys(fullImages).length;
-      onProgress(64, `Analizando ${nProds}/24 bandas multiespectrales GOES-19...`);
-      metricasSat = analizarMultiespectralCliente(roiImages, lat, lon);
-      usarArchivoNoaa = nProds > 0;
-    } else {
-      metricasSat = analizarMultiespectralCliente({}, lat, lon);
-    }
-
-    if (!meteoRaw && !Object.keys(fullImages).length) {
-      throw new Error("No se pudo conectar con Open-Meteo ni con NOAA STAR. Activa el Modo Demo para probar offline.");
-    }
-  }
-
+async function _construirRespuestaCliente({
+  req,
+  nombreRegion,
+  bboxNorm,
+  puntoSsa,
+  dentroSsa,
+  regionDetectadaId,
+  lat,
+  lon,
+  horizonte,
+  meteoRaw,
+  aireRaw,
+  metricasSat,
+  fullImages,
+  roiImages,
+  bboxPixeles,
+  usarArchivoNoaa,
+  guardarHistorial,
+  generarArchivos,
+  isPhase2Pending,
+  onProgress,
+}) {
   onProgress(74, "Fusionando pronóstico meteorológico, balance hídrico, AQI e histórico NOAA...");
   const valoracionSat = valorarSituacionSatelitalCliente(metricasSat);
   const prediccionTiempo = predecirTiempoCliente(meteoRaw, metricasSat, valoracionSat);
@@ -4179,7 +4212,7 @@ async function ejecutarPrediccionCliente(req, onProgress) {
     prediccionTiempo,
     roiB13: roiImages["21_Band13_CleanIR"],
     usarArchivoNoaa,
-    guardarHistorial: !req.modo_demo,
+    guardarHistorial,
   });
   const arqueologia = analizarArqueologiaAmbientalCliente(nombreRegion, metricasSat, prediccionSat.serie_temporal);
   const series72h = construirSeriesHorarias72h(meteoRaw, prediccionTiempo.idx_actual_horario || 0);
@@ -4200,7 +4233,7 @@ async function ejecutarPrediccionCliente(req, onProgress) {
   let mosaicDataUrl = null;
   const reportesSesion = [];
 
-  if (req.generar_archivos) {
+  if (generarArchivos) {
     onProgress(88, "Generando dashboard gráfico, mosaico GOES-19 y reporte HTML en navegador...");
     const dashOut = await generarDashboardCanvas(
       nombreRegion,
@@ -4289,9 +4322,10 @@ async function ejecutarPrediccionCliente(req, onProgress) {
       arqueologia,
     },
     archivos: archivosUrls,
+    _fase2Pendiente: Boolean(isPhase2Pending),
   };
 
-  if (req.generar_archivos) {
+  if (generarArchivos) {
     const jsonTxt = JSON.stringify(respuesta, null, 2);
     const jsonInfo = crearBlobUrl(jsonTxt, "application/json;charset=utf-8");
     const jsonFname = `prediccion_integral_${timestampStr}.json`;
@@ -4303,6 +4337,198 @@ async function ejecutarPrediccionCliente(req, onProgress) {
 
   onProgress(100, "Predicción completada.");
   return respuesta;
+}
+
+async function ejecutarPrediccionCliente(req, onProgress = () => {}, opts = {}) {
+  let lat, lon, nombreRegion, bboxNorm;
+  if (req.lat !== undefined && req.lat !== null && req.lon !== undefined && req.lon !== null) {
+    lat = Number(req.lat);
+    lon = Number(req.lon);
+    nombreRegion = req.nombre || `Punto (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+    bboxNorm = latlonABboxSsa(lat, lon);
+  } else if (req.ciudad) {
+    const resC = await buscarCiudadOpenMeteo(req.ciudad, 1);
+    if (!resC.length) {
+      throw new Error(`No se encontró la ciudad '${req.ciudad}'.`);
+    }
+    const c = resC[0];
+    lat = c.lat;
+    lon = c.lon;
+    const admin = c.admin1 ? `, ${c.admin1}` : "";
+    nombreRegion = c.pais ? `${c.nombre}${admin} (${c.pais})` : c.nombre;
+    bboxNorm = latlonABboxSsa(lat, lon);
+  } else {
+    const reg = REGIONES_INTERES[String(req.region_id || "2")] || REGIONES_INTERES["2"];
+    nombreRegion = reg.nombre;
+    bboxNorm = reg.bbox;
+    lat = reg.lat;
+    lon = reg.lon;
+  }
+
+  const [, , dentroSsa] = latlonANormSsaRaw(lat, lon);
+  const puntoSsa = latlonANormSsa(lat, lon);
+  const regionDetectadaId = detectarRegionSsa(lat, lon);
+  const horizonte = HORIZONTES_TEMPORALES[String(req.horizonte_id)] || HORIZONTES_TEMPORALES["4"];
+  const runToken = opts.runToken || state.activeRunToken;
+  const twoPhase = Boolean(opts.twoPhase);
+
+  if (req.modo_demo) {
+    onProgress(35, `Generando escenario demo offline para ${nombreRegion}...`);
+    const demo = generarDatosDemoCliente(lat, lon, horizonte.dias_pronostico, horizonte.dias_pasados);
+    return _construirRespuestaCliente({
+      req,
+      nombreRegion,
+      bboxNorm,
+      puntoSsa,
+      dentroSsa,
+      regionDetectadaId,
+      lat,
+      lon,
+      horizonte,
+      meteoRaw: demo.meteoRaw,
+      aireRaw: demo.aireRaw,
+      metricasSat: demo.metricasSat,
+      fullImages: {},
+      roiImages: {},
+      bboxPixeles: [0, 0, 100, 100],
+      usarArchivoNoaa: false,
+      guardarHistorial: false,
+      generarArchivos: Boolean(req.generar_archivos),
+      isPhase2Pending: false,
+      onProgress,
+    });
+  }
+
+  onProgress(18, `Consultando Open-Meteo (ECMWF/GFS + 30d clima + CAMS aire) para ${nombreRegion}...`);
+  const [meteoRaw, aireRaw] = await Promise.all([
+    obtenerPronosticoMeteorologicoCliente(lat, lon, horizonte.dias_pronostico, horizonte.dias_pasados),
+    obtenerCalidadAireCliente(lat, lon, Math.min(5, horizonte.dias_pronostico)),
+  ]);
+
+  if (runToken && runToken !== state.activeRunToken) {
+    throw new Error("Consulta reemplazada por una más reciente.");
+  }
+
+  // Modo rápido de Fase 1: entregar telemetría/gráficos NWP al instante y descargar GOES-19 en segundo plano
+  if (req.incluir_satelite && twoPhase && meteoRaw) {
+    const metricasBase = analizarMultiespectralCliente({}, lat, lon);
+    const respuestaFase1 = await _construirRespuestaCliente({
+      req,
+      nombreRegion,
+      bboxNorm,
+      puntoSsa,
+      dentroSsa,
+      regionDetectadaId,
+      lat,
+      lon,
+      horizonte,
+      meteoRaw,
+      aireRaw,
+      metricasSat: metricasBase,
+      fullImages: {},
+      roiImages: {},
+      bboxPixeles: [0, 0, 100, 100],
+      usarArchivoNoaa: false,
+      guardarHistorial: false,
+      generarArchivos: false,
+      isPhase2Pending: true,
+      onProgress,
+    });
+
+    // Lanzar Fase 2 en segundo plano sin bloquear la UI
+    (async () => {
+      try {
+        const satRes = await descargarProductosNoaaConCacheCliente(bboxNorm, () => {}, runToken);
+        if (runToken && runToken !== state.activeRunToken) return;
+        const fullImages = satRes.fullImages || {};
+        const roiImages = satRes.roiImages || {};
+        const bboxPixeles = satRes.bboxPixeles || [0, 0, 100, 100];
+        const nProds = Object.keys(fullImages).length;
+        const metricasSat = analizarMultiespectralCliente(roiImages, lat, lon);
+        const usarArchivoNoaa = nProds > 0;
+
+        const respuestaFase2 = await _construirRespuestaCliente({
+          req,
+          nombreRegion,
+          bboxNorm,
+          puntoSsa,
+          dentroSsa,
+          regionDetectadaId,
+          lat,
+          lon,
+          horizonte,
+          meteoRaw,
+          aireRaw,
+          metricasSat,
+          fullImages,
+          roiImages,
+          bboxPixeles,
+          usarArchivoNoaa,
+          guardarHistorial: true,
+          generarArchivos: Boolean(req.generar_archivos),
+          isPhase2Pending: false,
+          onProgress: () => {},
+        });
+        if (runToken && runToken !== state.activeRunToken) return;
+        opts.onPhase2Complete?.(respuestaFase2);
+      } catch (err2) {
+        if (!runToken || runToken === state.activeRunToken) {
+          opts.onPhase2Error?.(err2);
+        }
+      }
+    })();
+
+    return respuestaFase1;
+  }
+
+  // Camino de 1 sola pasada (sin satélite, modo síncrono, o cuando Open-Meteo falló)
+  let metricasSat = analizarMultiespectralCliente({}, lat, lon);
+  let fullImages = {};
+  let roiImages = {};
+  let bboxPixeles = [0, 0, 100, 100];
+  let usarArchivoNoaa = false;
+
+  if (req.incluir_satelite) {
+    onProgress(42, "Descargando los 24 productos satelitales GOES-19 (NOAA STAR)...");
+    const satRes = await descargarProductosNoaaConCacheCliente(bboxNorm, onProgress, runToken);
+    if (runToken && runToken !== state.activeRunToken) {
+      throw new Error("Consulta reemplazada por una más reciente.");
+    }
+    fullImages = satRes.fullImages;
+    roiImages = satRes.roiImages;
+    bboxPixeles = satRes.bboxPixeles;
+    const nProds = Object.keys(fullImages).length;
+    onProgress(64, `Analizando ${nProds}/24 bandas multiespectrales GOES-19...`);
+    metricasSat = analizarMultiespectralCliente(roiImages, lat, lon);
+    usarArchivoNoaa = nProds > 0;
+  }
+
+  if (!meteoRaw && !Object.keys(fullImages).length) {
+    throw new Error("No se pudo conectar con Open-Meteo ni con NOAA STAR. Activa el Modo Demo para probar offline.");
+  }
+
+  return _construirRespuestaCliente({
+    req,
+    nombreRegion,
+    bboxNorm,
+    puntoSsa,
+    dentroSsa,
+    regionDetectadaId,
+    lat,
+    lon,
+    horizonte,
+    meteoRaw,
+    aireRaw,
+    metricasSat,
+    fullImages,
+    roiImages,
+    bboxPixeles,
+    usarArchivoNoaa,
+    guardarHistorial: !req.modo_demo,
+    generarArchivos: Boolean(req.generar_archivos),
+    isPhase2Pending: false,
+    onProgress,
+  });
 }
 
 /* ==========================================================================
@@ -5144,6 +5370,583 @@ function renderAqiChart(id, serie) {
       `US AQI: ${fmt(aqi[i])}<br>` +
       `PM2.5: ${fmt(pm25[i], " µg/m³")}`,
   });
+}
+
+/* ==========================================================================
+   Caché Unificada NOAA HTTP/1.1 + Updates 7–12
+   ========================================================================== */
+function cargarImagenCorsCached(url, timeoutMs = 11000) {
+  const now = Date.now();
+  const entry = _NOAA_IMG_CACHE.get(url);
+  if (entry && now - entry.ts < NOAA_IMG_CACHE_TTL_MS) {
+    return entry.promise;
+  }
+
+  const promise = new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      _NOAA_IMG_CACHE.delete(url);
+      resolve(null);
+    }, timeoutMs);
+
+    img.onload = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(img);
+    };
+    img.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      _NOAA_IMG_CACHE.delete(url);
+      resolve(null);
+    };
+    img.src = url;
+  });
+
+  _NOAA_IMG_CACHE.set(url, { ts: now, promise });
+  return promise;
+}
+
+function _extraerRoiConRespaldo(img, bboxNorm) {
+  if (!img || !img.naturalWidth || !img.naturalHeight) return null;
+  if (typeof extraerRoiDesdeImagen === "function") {
+    try {
+      const res = extraerRoiDesdeImagen(img, bboxNorm);
+      if (res && res.roi && res.bboxPixeles) return res;
+      if (res && res.data && res.width && res.height) {
+        return {
+          roi: res,
+          bboxPixeles: res.coords || [0, 0, res.width, res.height],
+        };
+      }
+    } catch {
+      // Continuar con recorte directo de respaldo
+    }
+  }
+
+  const fullW = img.naturalWidth;
+  const fullH = img.naturalHeight;
+  const utilH = Math.floor(fullH * 0.962);
+  const [x1N, y1N, x2N, y2N] = bboxNorm || [0.3, 0.3, 0.6, 0.6];
+  const px1 = Math.max(0, Math.min(fullW - 2, Math.floor(x1N * fullW)));
+  const py1 = Math.max(0, Math.min(utilH - 2, Math.floor(y1N * utilH)));
+  const px2 = Math.max(px1 + 2, Math.min(fullW, Math.ceil(x2N * fullW)));
+  const py2 = Math.max(py1 + 2, Math.min(utilH, Math.ceil(y2N * utilH)));
+  const w = px2 - px1;
+  const h = py2 - py1;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, px1, py1, w, h, 0, 0, w, h);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  return {
+    roi: {
+      data: imgData.data,
+      width: w,
+      height: h,
+      fullWidth: fullW,
+      fullHeight: utilH,
+      coords: [px1, py1, px2, py2],
+    },
+    bboxPixeles: [px1, py1, px2, py2],
+  };
+}
+
+async function descargarProductosNoaaConCacheCliente(bboxNorm, onProgress = () => {}, runToken = 0) {
+  const priorityOrder = [
+    "01_GeoColor",
+    "21_Band13_CleanIR",
+    "02_GLM_Lightning",
+    "07_FireTemp",
+    "11_Band03_Veggie",
+    "13_Band05_SnowIce",
+  ];
+  const allKeys = Object.keys(PRODUCTS_CATALOG).sort();
+  const orderedKeys = [
+    ...priorityOrder.filter((k) => PRODUCTS_CATALOG[k]),
+    ...allKeys.filter((k) => !priorityOrder.includes(k)),
+  ];
+
+  const fullImages = {};
+  const roiImages = {};
+  let bboxPixeles = [0, 0, 100, 100];
+  const batchSize = 6;
+
+  for (let i = 0; i < orderedKeys.length; i += batchSize) {
+    if (runToken && runToken !== state.activeRunToken) break;
+    const chunk = orderedKeys.slice(i, i + batchSize);
+    await Promise.all(
+      chunk.map(async (clave) => {
+        const meta = PRODUCTS_CATALOG[clave];
+        if (!meta?.url) return;
+        const url900 = meta.url.replace(/(?:900x540|1800x1080)\.jpg$/, "900x540.jpg");
+        const url1800 = meta.url.replace(/(?:900x540|1800x1080)\.jpg$/, "1800x1080.jpg");
+        let img = await cargarImagenCorsCached(url900, 11000);
+        if (!img && (!runToken || runToken === state.activeRunToken) && url1800 !== url900) {
+          img = await cargarImagenCorsCached(url1800, 11000);
+        }
+        if (runToken && runToken !== state.activeRunToken) return;
+        if (img) {
+          const extracted = _extraerRoiConRespaldo(img, bboxNorm);
+          if (extracted?.roi) {
+            fullImages[clave] = img;
+            roiImages[clave] = extracted.roi;
+            bboxPixeles = extracted.bboxPixeles;
+          }
+        }
+      })
+    );
+    const doneCount = Math.min(orderedKeys.length, i + chunk.length);
+    const pct = 42 + Math.round((doneCount / orderedKeys.length) * 20);
+    onProgress(pct, `Sincronizando bandas GOES-19 (${doneCount}/${orderedKeys.length})...`);
+  }
+
+  return { fullImages, roiImages, bboxPixeles };
+}
+
+function registrarServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  const doRegister = () => navigator.serviceWorker.register("./sw.js").catch(() => {});
+  if (document.readyState === "complete") {
+    doRegister();
+  } else {
+    window.addEventListener("load", doRegister, { once: true });
+  }
+}
+
+function guardarCacheOffline(data) {
+  if (!data) return;
+  try {
+    const copia = {
+      ...data,
+      archivos: {
+        dashboard_png: null,
+        mosaico_goes19_png: null,
+        reporte_html: null,
+        prediccion_json: null,
+        nombres: {},
+      },
+      _fase2Pendiente: false,
+      _cached_at: Date.now(),
+    };
+    localStorage.setItem(LS_LAST_PRED_CACHE, JSON.stringify(copia));
+  } catch {
+    // Ignorar errores de cuota de almacenamiento
+  }
+}
+
+function cargarCacheOffline() {
+  try {
+    const raw = localStorage.getItem(LS_LAST_PRED_CACHE);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function poblarSelectComparador(config) {
+  const sel = $("select-sat-compare-band");
+  if (!sel) return;
+  const catalog = config?.productos && Object.keys(config.productos).length ? config.productos : PRODUCTS_CATALOG;
+  const entries = Object.entries(catalog).sort(([a], [b]) => a.localeCompare(b));
+  sel.innerHTML = entries
+    .map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v.titulo || k)}</option>`)
+    .join("");
+  if (catalog[state.compareBand]) {
+    sel.value = state.compareBand;
+  } else if (entries.length) {
+    state.compareBand = entries[0][0];
+    sel.value = state.compareBand;
+  }
+}
+
+function bindUpdatesControls() {
+  const chkGeo = $("chk-show-geo");
+  if (chkGeo) {
+    state.showGeo = Boolean(chkGeo.checked);
+    chkGeo.addEventListener("change", (e) => {
+      state.showGeo = Boolean(e.target.checked);
+      renderGeoOverlay("hero-sat-geo-svg", state.lastData);
+      renderGeoOverlay("sat-geo-svg", state.lastData);
+    });
+  }
+
+  const chkCompare = $("chk-sat-compare");
+  if (chkCompare) {
+    state.compareEnabled = Boolean(chkCompare.checked);
+    chkCompare.addEventListener("change", (e) => {
+      state.compareEnabled = Boolean(e.target.checked);
+      actualizarComparadorAB();
+    });
+  }
+
+  const selCompare = $("select-sat-compare-band");
+  if (selCompare) {
+    selCompare.addEventListener("change", (e) => {
+      state.compareBand = e.target.value || "21_Band13_CleanIR";
+      actualizarComparadorAB();
+    });
+  }
+
+  const sliderCompare = $("sat-compare-slider");
+  if (sliderCompare) {
+    state.comparePct = Number(sliderCompare.value) || 50;
+    sliderCompare.addEventListener("input", (e) => {
+      state.comparePct = Number(e.target.value) || 50;
+      actualizarComparadorAB();
+    });
+  }
+
+  const selCrop = $("select-crop-kc");
+  if (selCrop) {
+    selCrop.addEventListener("change", () => renderSimuladorCultivo(state.lastData));
+  }
+
+  const inpIrrig = $("input-sim-irrigation");
+  if (inpIrrig) {
+    inpIrrig.addEventListener("input", () => renderSimuladorCultivo(state.lastData));
+    inpIrrig.addEventListener("change", () => renderSimuladorCultivo(state.lastData));
+  }
+
+  ["hero-sat-img", "sat-live-img", "sat-compare-img"].forEach((imgId) => {
+    const el = $(imgId);
+    if (el) {
+      el.addEventListener("load", () => _SAT_PROBE_CANVASES.delete(el));
+    }
+  });
+
+  instalarSondaCursor($("hero-sat-stage"), $("hero-sat-img"), $("hero-sat-cursor-probe"));
+  instalarSondaCursor($("sat-stage"), $("sat-live-img"), $("sat-cursor-probe"));
+}
+
+function renderUpdatesVisuales(data) {
+  renderGeoOverlay("hero-sat-geo-svg", data);
+  renderGeoOverlay("sat-geo-svg", data);
+  actualizarComparadorAB();
+  renderCapeUvChart("chart-cape-uv", data?.series_horarias_72h);
+  renderSimuladorCultivo(data);
+}
+
+function renderGeoOverlay(svgId, data) {
+  const svg = $(svgId);
+  if (!svg) return;
+  if (!state.showGeo) {
+    svg.classList.add("hidden");
+    svg.style.display = "none";
+    svg.innerHTML = "";
+    return;
+  }
+  svg.classList.remove("hidden");
+  svg.style.display = "block";
+
+  const paralelos = [-15, -25, -35, -45, -55];
+  const meridianos = [-80, -70, -60, -50, -40];
+  let linesSvg = "";
+  let labelsSvg = "";
+
+  paralelos.forEach((lat) => {
+    const pts = [];
+    let firstPt = null;
+    for (let lon = -85; lon <= -35; lon += 2.5) {
+      const [nx, ny, dentro] = latlonANormSsaRaw(lat, lon);
+      if (dentro && ny * 0.962 <= 0.96) {
+        const x = roundTo(nx * 1000, 1);
+        const y = roundTo(ny * 0.962 * 1000, 1);
+        pts.push(`${x},${y}`);
+        if (!firstPt) firstPt = [x, y];
+      }
+    }
+    if (pts.length > 1) {
+      linesSvg += `<polyline fill="none" stroke="rgba(148,163,184,0.34)" stroke-width="1" stroke-dasharray="4,4" points="${pts.join(" ")}" />`;
+      if (firstPt) {
+        labelsSvg += `<text x="${Math.max(12, firstPt[0] + 6)}" y="${Math.max(18, firstPt[1] - 4)}" fill="rgba(226,232,240,0.72)" font-size="11" font-family="monospace">${Math.abs(lat)}°S</text>`;
+      }
+    }
+  });
+
+  meridianos.forEach((lon) => {
+    const pts = [];
+    let topPt = null;
+    for (let lat = -58; lat <= -12; lat += 2.5) {
+      const [nx, ny, dentro] = latlonANormSsaRaw(lat, lon);
+      if (dentro && ny * 0.962 <= 0.96) {
+        const x = roundTo(nx * 1000, 1);
+        const y = roundTo(ny * 0.962 * 1000, 1);
+        pts.push(`${x},${y}`);
+        topPt = [x, y];
+      }
+    }
+    if (pts.length > 1) {
+      linesSvg += `<polyline fill="none" stroke="rgba(148,163,184,0.34)" stroke-width="1" stroke-dasharray="4,4" points="${pts.join(" ")}" />`;
+      if (topPt) {
+        labelsSvg += `<text x="${Math.min(955, topPt[0] + 4)}" y="${Math.max(22, topPt[1] + 12)}" fill="rgba(226,232,240,0.72)" font-size="11" font-family="monospace">${Math.abs(lon)}°W</text>`;
+      }
+    }
+  });
+
+  const ciudades = [
+    { nombre: "Buenos Aires", lat: -34.6037, lon: -58.3816 },
+    { nombre: "Córdoba", lat: -31.4201, lon: -64.1888 },
+    { nombre: "Mendoza", lat: -32.8895, lon: -68.8458 },
+    { nombre: "Tucumán", lat: -26.8083, lon: -65.2176 },
+    { nombre: "Neuquén", lat: -38.9516, lon: -68.0591 },
+    { nombre: "Bariloche", lat: -41.1335, lon: -71.3103 },
+    { nombre: "Ushuaia", lat: -54.8019, lon: -68.303 },
+    { nombre: "Santiago", lat: -33.4489, lon: -70.6693 },
+    { nombre: "Montevideo", lat: -34.9011, lon: -56.1645 },
+    { nombre: "Asunción", lat: -25.2637, lon: -57.5759 },
+    { nombre: "São Paulo", lat: -23.5505, lon: -46.6333 },
+    { nombre: "La Paz", lat: -16.4897, lon: -68.1193 },
+  ];
+
+  let citiesSvg = "";
+  ciudades.forEach((c) => {
+    const [nx, ny, dentro] = latlonANormSsaRaw(c.lat, c.lon);
+    if (!dentro) return;
+    const x = roundTo(nx * 1000, 1);
+    const y = roundTo(ny * 0.962 * 1000, 1);
+    if (y > 955) return;
+    citiesSvg +=
+      `<circle cx="${x}" cy="${y}" r="3.2" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4" />` +
+      `<text x="${Math.min(930, x + 6)}" y="${Math.max(16, y - 4)}" fill="#f8fafc" stroke="rgba(15,23,42,0.88)" stroke-width="3" paint-order="stroke" font-size="12" font-weight="600">${escapeHtml(c.nombre)}</text>`;
+  });
+
+  if (data?.coordenadas?.dentro_ssa) {
+    const [nxA, nyA] = latlonANormSsaRaw(data.coordenadas.lat, data.coordenadas.lon);
+    const ax = roundTo(nxA * 1000, 1);
+    const ay = roundTo(nyA * 0.962 * 1000, 1);
+    if (ay <= 955) {
+      citiesSvg += `<circle cx="${ax}" cy="${ay}" r="7" fill="none" stroke="#38bdf8" stroke-width="2" />`;
+    }
+  }
+
+  svg.innerHTML = `<g>${linesSvg}${labelsSvg}${citiesSvg}</g>`;
+}
+
+function actualizarComparadorAB() {
+  const compareImg = $("sat-compare-img");
+  const divider = $("sat-compare-divider");
+  const controls = $("sat-compare-controls");
+  const selBand = $("select-sat-compare-band");
+  const pctEl = $("sat-compare-pct");
+  const tagEl = $("sat-compare-tag");
+  if (!compareImg || !divider || !controls || !selBand) return;
+
+  const active = Boolean(state.compareEnabled);
+  selBand.style.display = active ? "block" : "none";
+  controls.style.display = active ? "flex" : "none";
+  compareImg.style.display = active ? "block" : "none";
+  divider.style.display = active ? "block" : "none";
+
+  if (!active) return;
+
+  const bandKey = selBand.value || state.compareBand || "21_Band13_CleanIR";
+  state.compareBand = bandKey;
+  const meta = PRODUCTS_CATALOG[bandKey] || PRODUCTS_CATALOG["21_Band13_CleanIR"];
+  const urlHi = meta.url.replace(/(?:900x540|1800x1080)\.jpg$/, "1800x1080.jpg");
+  const urlLo = meta.url.replace(/(?:900x540|1800x1080)\.jpg$/, "900x540.jpg");
+
+  if (compareImg.dataset.band !== bandKey) {
+    compareImg.dataset.band = bandKey;
+    compareImg.onerror = () => {
+      if (compareImg.src !== urlLo) {
+        compareImg.onerror = null;
+        compareImg.src = urlLo;
+      }
+    };
+    compareImg.src = urlHi;
+  }
+
+  const pct = Math.max(5, Math.min(95, Number(state.comparePct) || 50));
+  compareImg.style.clipPath = `inset(0 0 0 ${pct}%)`;
+  divider.style.left = `${pct}%`;
+  if (pctEl) pctEl.textContent = `${pct}%`;
+  if (tagEl) {
+    const shortName = (meta.titulo || bandKey).replace(/^\d+\.\s*/, "").slice(0, 22);
+    tagEl.textContent = `B: ${shortName}`;
+  }
+}
+
+function _leerPixelSondaImagen(imgEl, relX, relYFull) {
+  if (!imgEl || !imgEl.complete || !imgEl.naturalWidth || !imgEl.naturalHeight) return null;
+  const srcActual = imgEl.currentSrc || imgEl.src;
+  let entry = _SAT_PROBE_CANVASES.get(imgEl);
+  if (!entry || entry.src !== srcActual) {
+    try {
+      const maxW = 900;
+      const scale = Math.min(1, maxW / imgEl.naturalWidth);
+      const cw = Math.max(1, Math.round(imgEl.naturalWidth * scale));
+      const ch = Math.max(1, Math.round(imgEl.naturalHeight * scale));
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(imgEl, 0, 0, cw, ch);
+      ctx.getImageData(0, 0, 1, 1);
+      entry = { src: srcActual, ctx, cw, ch };
+      _SAT_PROBE_CANVASES.set(imgEl, entry);
+    } catch {
+      _SAT_PROBE_CANVASES.delete(imgEl);
+      return null;
+    }
+  }
+  const px = Math.max(0, Math.min(entry.cw - 1, Math.floor(relX * entry.cw)));
+  const py = Math.max(0, Math.min(entry.ch - 1, Math.floor(relYFull * entry.ch)));
+  const d = entry.ctx.getImageData(px, py, 1, 1).data;
+  return [d[0], d[1], d[2]];
+}
+
+function _interpretarPixelSatelital(rgb) {
+  if (!rgb) return "Píxel CORS pendiente";
+  const [r, g, b] = rgb;
+  const lum = (r + g + b) / 3.0;
+  if (r - Math.max(g, b) > 55 && r > 150) return "Anomalía cálida / foco o realce convectivo";
+  if (b > 145 && g > 125 && r < 115) return "Actividad eléctrica / nube fría intensa";
+  if (lum >= 185) return "Tope nuboso frío / convección espesa";
+  if (lum >= 115) return "Nubosidad media / bruma";
+  if (b > r + 15 && lum < 115) return "Superficie despejada / océano";
+  return "Superficie despejada / baja reflectancia";
+}
+
+function instalarSondaCursor(stageEl, imgEl, probeEl) {
+  if (!stageEl || !imgEl || !probeEl || stageEl.dataset.sondaBound) return;
+  stageEl.dataset.sondaBound = "1";
+  const defaultTxt = probeEl.textContent;
+
+  stageEl.addEventListener("mousemove", (evt) => {
+    const rect = imgEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const relX = (evt.clientX - rect.left) / rect.width;
+    const relYFull = (evt.clientY - rect.top) / rect.height;
+    if (relX < 0 || relX > 1 || relYFull < 0 || relYFull > 1) return;
+    if (relYFull > 0.962) {
+      probeEl.textContent = "Barra informativa GOES-19 NOAA STAR (Sector SSA)";
+      return;
+    }
+
+    const nySsa = relYFull / 0.962;
+    const latlon = normSsaALatlon(relX, nySsa);
+    if (!latlon) {
+      probeEl.textContent = "Fuera del limbo terrestre GOES-19";
+      return;
+    }
+
+    const [lat, lon] = latlon;
+    const elev = calcularElevacionSolar(lat, lon, new Date());
+    const usarB = stageEl.id === "sat-stage" && state.compareEnabled && relX * 100 >= state.comparePct;
+    const targetImg = usarB ? $("sat-compare-img") : imgEl;
+    const tagBanda = usarB ? `B:${state.compareBand}` : state.activeBand;
+    const rgb = _leerPixelSondaImagen(targetImg, relX, relYFull);
+    const clase = _interpretarPixelSatelital(rgb);
+    const rgbTxt = rgb ? `RGB(${rgb[0]},${rgb[1]},${rgb[2]})` : "RGB(--)";
+
+    probeEl.textContent =
+      `[${tagBanda}] Lat ${lat.toFixed(2)}° · Lon ${lon.toFixed(2)}° · Sol ${elev.toFixed(1)}° · ${rgbTxt} — ${clase}`;
+  });
+
+  stageEl.addEventListener("mouseleave", () => {
+    probeEl.textContent = defaultTxt;
+  });
+}
+
+function renderCapeUvChart(id, h72) {
+  if (!h72 || !h72.time || !h72.time.length) {
+    buildSvgChart(id, { labels: [] });
+    return;
+  }
+  const cape = (h72.cape || []).map((v) => (v === null || v === undefined ? 0 : Number(v)));
+  const rh = (h72.relative_humidity_2m || []).map((v) => (v === null || v === undefined ? null : Number(v)));
+  const uv = (h72.uv_index || []).map((v) => (v === null || v === undefined ? null : Number(v)));
+  const maxCape = Math.max(600, Math.ceil((Math.max(0, ...cape) * 1.15) / 100) * 100);
+
+  buildSvgChart(id, {
+    labels: h72.time.map((t) => t.slice(5, 16).replace("T", " ")),
+    yLeft: { min: 0, max: maxCape, decimals: 0 },
+    yRight: { min: 0, max: 120, decimals: 0 },
+    series: [
+      { type: "bar", axis: "left", color: "var(--chart-prob)", data: cape },
+      { type: "line", axis: "right", color: "var(--chart-pres)", data: rh, width: 2.0 },
+      {
+        type: "line",
+        axis: "right",
+        color: "var(--chart-wind)",
+        data: uv.map((v) => (v === null ? null : Math.min(120, v * 10))),
+        width: 1.8,
+        dash: "4,3",
+      },
+    ],
+    tooltipFormatter: (i) =>
+      `<strong>${escapeHtml(h72.time[i].slice(5, 16).replace("T", " "))}</strong><br>` +
+      `CAPE: ${fmt(cape[i], " J/kg")}<br>` +
+      `Humedad Relativa: ${fmt(rh[i], "%")}<br>` +
+      `Índice UV: ${uv[i] !== null && uv[i] !== undefined ? uv[i].toFixed(1) : "--"}`,
+  });
+}
+
+function renderSimuladorCultivo(data) {
+  const etcEl = $("sim-etc-7d");
+  const balEl = $("sim-balance-adj");
+  const regEl = $("sim-irrigation-needed");
+  const autEl = $("sim-soil-autonomy");
+  const badgeEl = $("sim-status-badge");
+  const advEl = $("sim-advice");
+  if (!etcEl || !balEl || !regEl || !autEl || !badgeEl || !advEl) return;
+
+  const cl = data?.estado_climatico;
+  if (!cl || !cl.disponible) {
+    etcEl.textContent = "-- mm";
+    balEl.textContent = "-- mm";
+    regEl.textContent = "-- mm";
+    autEl.textContent = "-- días";
+    badgeEl.className = "badge badge-info";
+    badgeEl.textContent = "SIN DATOS NWP";
+    advEl.textContent = "Ejecuta una predicción con telemetría NWP disponible para simular la demanda del cultivo.";
+    return;
+  }
+
+  const kc = parseFloat($("select-crop-kc")?.value || "1.15") || 1.15;
+  const riego = Math.max(0, parseFloat($("input-sim-irrigation")?.value || "0") || 0);
+  const et07d = Number(cl.et0_fut_7d_mm ?? 0);
+  const lluvia7d = Number(cl.lluvia_fut_7d_mm ?? 0);
+  const humedadSuelo = Number(cl.humedad_suelo_m3 ?? data?.prediccion_tiempo?.actual?.humedad_suelo_m3 ?? 0.22);
+
+  const etc7d = roundTo(et07d * kc, 1);
+  const balanceAdj = roundTo(lluvia7d + riego - etc7d, 1);
+  const riegoSugerido = roundTo(Math.max(0, etc7d - lluvia7d - riego), 1);
+  const autonomiaDias = roundTo(Math.max(0, (humedadSuelo - 0.11) * 280) / Math.max(1.2, etc7d / 7), 1);
+
+  etcEl.textContent = `${etc7d.toFixed(1)} mm`;
+  balEl.textContent = `${balanceAdj >= 0 ? "+" : ""}${balanceAdj.toFixed(1)} mm`;
+  regEl.textContent = `${riegoSugerido.toFixed(1)} mm`;
+  autEl.textContent = `${autonomiaDias.toFixed(1)} días`;
+
+  if (balanceAdj >= 5) {
+    badgeEl.className = "badge badge-ok";
+    badgeEl.textContent = "SUPERÁVIT";
+    advEl.textContent = `Balance positivo (+${balanceAdj.toFixed(1)} mm) con Kc=${kc.toFixed(2)}. No se requiere riego suplementario esta semana.`;
+  } else if (balanceAdj >= -8) {
+    badgeEl.className = "badge badge-info";
+    badgeEl.textContent = "EQUILIBRIO";
+    advEl.textContent = `Demanda ajustada (ETc=${etc7d.toFixed(1)} mm) prácticamente cubierta por lluvias y aporte simulado (${riego} mm).`;
+  } else if (balanceAdj >= -20) {
+    badgeEl.className = "badge badge-warn";
+    badgeEl.textContent = "DÉFICIT MODERADO";
+    advEl.textContent = `Se sugiere planificar ${riegoSugerido.toFixed(1)} mm de riego en los próximos días (autonomía actual ~${autonomiaDias.toFixed(1)} días).`;
+  } else {
+    badgeEl.className = "badge badge-danger";
+    badgeEl.textContent = "ESTRÉS HÍDRICO";
+    advEl.textContent = `Déficit severo (${balanceAdj.toFixed(1)} mm). Se recomienda aplicar lámina de ${riegoSugerido.toFixed(1)} mm para evitar merma hídrica.`;
+  }
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

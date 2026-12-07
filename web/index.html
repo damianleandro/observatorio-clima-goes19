@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b6e99" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -193,19 +196,26 @@
             </button>
           </div>
 
-          <div class="sat-presets" id="hero-sat-presets" style="margin-bottom:12px;">
-            <button class="sat-chip active" data-band="01_GeoColor" type="button">GeoColor</button>
-            <button class="sat-chip" data-band="02_GLM_Lightning" type="button">Rayos GLM</button>
-            <button class="sat-chip" data-band="21_Band13_CleanIR" type="button">B13 IR Limpio</button>
-            <button class="sat-chip" data-band="03_AirMass" type="button">AirMass RGB</button>
-            <button class="sat-chip" data-band="07_FireTemp" type="button">Fire Temp</button>
-            <button class="sat-chip" data-band="11_Band03_Veggie" type="button">B03 Veggie</button>
+          <div class="sat-controls" style="margin-bottom:12px;">
+            <div class="sat-presets" id="hero-sat-presets">
+              <button class="sat-chip active" data-band="01_GeoColor" type="button">GeoColor</button>
+              <button class="sat-chip" data-band="02_GLM_Lightning" type="button">Rayos GLM</button>
+              <button class="sat-chip" data-band="21_Band13_CleanIR" type="button">B13 IR Limpio</button>
+              <button class="sat-chip" data-band="03_AirMass" type="button">AirMass RGB</button>
+              <button class="sat-chip" data-band="07_FireTemp" type="button">Fire Temp</button>
+              <button class="sat-chip" data-band="11_Band03_Veggie" type="button">B03 Veggie</button>
+            </div>
+            <label class="toggle-label" for="chk-show-geo">
+              <input id="chk-show-geo" type="checkbox" checked />
+              Ciudades y Grilla Geo
+            </label>
           </div>
 
           <div class="hero-sat-layout">
             <div>
               <div id="hero-sat-stage" class="sat-stage sat-stage-interactive" title="Haz clic en cualquier parte del mapa para consultar ese punto">
                 <img id="hero-sat-img" crossorigin="anonymous" src="https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ssa/GEOCOLOR/1800x1080.jpg" alt="Mapa satelital en vivo GOES-19 Sector SSA" />
+                <svg id="hero-sat-geo-svg" class="sat-geo-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
                 <div id="hero-sat-loading" class="sat-loading-overlay">
                   <div class="spinner"></div>
                   <span>Cargando vista satelital GOES-19...</span>
@@ -216,6 +226,7 @@
                 <div id="hero-sat-point-dot" class="sat-point-dot" aria-hidden="true"></div>
                 <span class="sat-click-badge">Clic en mapa = Predecir punto</span>
               </div>
+              <div id="hero-sat-cursor-probe" class="sat-probe-bar mono">Mueve el cursor sobre el mapa GOES-19 para leer Lat/Lon, elevación solar y píxel</div>
               <div class="sat-caption">
                 <span id="hero-sat-band-label">1. GeoColor (True Color / IR)</span>
                 <span id="hero-sat-ssa-status" class="mono">Sector SSA activo</span>
@@ -332,6 +343,19 @@
           </article>
         </div>
 
+        <!-- Update 10: Meteograma CAPE, Humedad Relativa y UV 72h -->
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Potencial Convectivo (CAPE), Humedad Relativa y Radiación UV (72h)</h2>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:var(--chart-prob)"></i>CAPE (J/kg)</span>
+              <span><i class="legend-dot" style="background:var(--chart-pres)"></i>Humedad (%)</span>
+              <span><i class="legend-dot" style="background:var(--chart-wind)"></i>Índice UV</span>
+            </div>
+          </div>
+          <div class="chart-container" id="chart-cape-uv"></div>
+        </article>
+
         <!-- 7-Day Forecast Table -->
         <article class="card">
           <div class="card-header">
@@ -391,6 +415,60 @@
             </div>
           </div>
           <div class="chart-container" id="chart-hidrico"></div>
+        </article>
+
+        <!-- Update 11: Simulador Agronómico de Balance Hídrico y Riego por Cultivo Kc -->
+        <article class="card" id="card-crop-simulator">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Simulador de Demanda Hídrica por Cultivo / Bioma y Riego (ETc = ET0 × Kc)</h2>
+              <span class="card-subtitle">Calcula la necesidad real de agua a 7 días y el aporte de riego para tu cobertura vegetal</span>
+            </div>
+            <span id="sim-status-badge" class="badge badge-info">---</span>
+          </div>
+
+          <div class="sim-controls-row">
+            <div class="field">
+              <label for="select-crop-kc">Cultivo o cobertura vegetal (Kc)</label>
+              <select id="select-crop-kc" class="select">
+                <option value="1.00">Referencia Pastura (Kc = 1.00)</option>
+                <option value="1.15" selected>Soja / Maíz en floración (Kc = 1.15)</option>
+                <option value="1.05">Trigo / Cebada (Kc = 1.05)</option>
+                <option value="0.75">Viñedo / Frutales Cuyo (Kc = 0.75)</option>
+                <option value="1.20">Caña de Azúcar NOA (Kc = 1.20)</option>
+                <option value="0.85">Bosque Nativo / Monte (Kc = 0.85)</option>
+                <option value="0.40">Suelo en Barbecho (Kc = 0.40)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="input-sim-irrigation">Riego o lluvia simulada (mm / 7d)</label>
+              <input id="input-sim-irrigation" class="input mono" type="number" min="0" max="200" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-top:14px;margin-bottom:10px;">
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Demanda Cultivo (ETc 7d)</div>
+              <div id="sim-etc-7d" class="telemetry-val mono">-- mm</div>
+              <div class="telemetry-sub">ET0 × Kc proyectada</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Balance Ajustado 7d</div>
+              <div id="sim-balance-adj" class="telemetry-val mono">-- mm</div>
+              <div class="telemetry-sub">Lluvia 7d + Riego − ETc</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Riego Sugerido</div>
+              <div id="sim-irrigation-needed" class="telemetry-val mono">-- mm</div>
+              <div class="telemetry-sub">Lámina para equilibrar</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Autonomía Hídrica</div>
+              <div id="sim-soil-autonomy" class="telemetry-val mono">-- días</div>
+              <div class="telemetry-sub">Reserva útil estimada</div>
+            </div>
+          </div>
+          <p id="sim-advice" style="margin:0;font-size:0.88rem;color:var(--ink-secondary);"></p>
         </article>
 
         <article class="card">
@@ -503,12 +581,22 @@
                 <input id="chk-show-roi" type="checkbox" checked />
                 Mostrar ROI
               </label>
-              <select id="select-sat-band" class="select" style="height:34px;min-width:225px;font-size:0.82rem;"></select>
+              <label class="toggle-label" for="chk-sat-compare">
+                <input id="chk-sat-compare" type="checkbox" />
+                Comparar A/B
+              </label>
+              <select id="select-sat-band" class="select" style="height:34px;min-width:210px;font-size:0.82rem;"></select>
+              <select id="select-sat-compare-band" class="select" style="height:34px;min-width:210px;font-size:0.82rem;display:none;" aria-label="Banda B para comparación"></select>
             </div>
           </div>
 
           <div id="sat-stage" class="sat-stage sat-stage-interactive" title="Haz clic en cualquier punto para consultar esa ubicación">
             <img id="sat-live-img" crossorigin="anonymous" src="https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ssa/GEOCOLOR/1800x1080.jpg" alt="Imagen satelital en vivo GOES-19 Sector SSA" />
+            <img id="sat-compare-img" crossorigin="anonymous" alt="Banda B de comparación GOES-19" style="display:none;" />
+            <div id="sat-compare-divider" class="sat-compare-divider" style="display:none;">
+              <span id="sat-compare-tag" class="sat-compare-label mono">Banda B</span>
+            </div>
+            <svg id="sat-geo-svg" class="sat-geo-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
             <div id="sat-loading-overlay" class="sat-loading-overlay">
               <div id="sat-loading-spinner" class="spinner"></div>
               <span id="sat-loading-text">Cargando banda satelital GOES-19...</span>
@@ -520,6 +608,14 @@
             <div id="sat-point-dot" class="sat-point-dot" aria-hidden="true"></div>
             <span class="sat-click-badge">Clic en mapa = Predecir punto</span>
           </div>
+
+          <div id="sat-compare-controls" class="compare-bar" style="display:none;">
+            <span class="mono" style="font-size:0.78rem;font-weight:700;">Cortina A / B:</span>
+            <input id="sat-compare-slider" type="range" min="5" max="95" value="50" aria-label="Posición de cortina comparadora A/B" />
+            <span id="sat-compare-pct" class="mono" style="font-size:0.78rem;">50%</span>
+          </div>
+
+          <div id="sat-cursor-probe" class="sat-probe-bar mono">Mueve el cursor sobre el mapa para leer Lat/Lon, elevación solar y píxel</div>
 
           <!-- Update 4: Reproductor Time-Lapse Histórico NOAA STAR -->
           <div class="timelapse-bar" id="timelapse-bar">
