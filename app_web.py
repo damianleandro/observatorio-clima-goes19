@@ -556,6 +556,15 @@ async def app_js():
     return FileResponse(str(js_path), media_type="application/javascript")
 
 
+@app.get("/inteligencia.js")
+async def inteligencia_js():
+    """Sirve el módulo de lenguaje común, nuevas fuentes y síntesis interrelacionada."""
+    js_path = WEB_DIR / "inteligencia.js"
+    if not js_path.exists():
+        raise HTTPException(status_code=404, detail="inteligencia.js no encontrado")
+    return FileResponse(str(js_path), media_type="application/javascript")
+
+
 @app.get("/manifest.webmanifest")
 async def manifest_webmanifest():
     """Sirve el manifiesto PWA."""

@@ -208,6 +208,7 @@ class TestWebAPI(unittest.TestCase):
         self.assertTrue(os.path.exists(asyncio.run(app_web.manifest_webmanifest()).path))
         self.assertTrue(os.path.exists(asyncio.run(app_web.service_worker()).path))
         self.assertTrue(os.path.exists(asyncio.run(app_web.icon_svg()).path))
+        self.assertTrue(os.path.exists(asyncio.run(app_web.inteligencia_js()).path))
 
 
 if __name__ == "__main__":

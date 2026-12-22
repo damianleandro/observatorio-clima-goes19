@@ -34,6 +34,12 @@
       </div>
       <div class="topbar-actions">
         <span id="public-license-badge" class="badge badge-ok public-badge" title="Aplicación abierta para uso público, educativo y científico sin fines comerciales">Acceso Público Abierto · Uso No Comercial</span>
+        <button id="btn-plain-lang" class="btn btn-ghost btn-sm btn-plain-active" type="button" title="Alternar entre explicaciones en lenguaje cotidiano y etiquetas técnicas">
+          Lenguaje Claro: ON
+        </button>
+        <button id="btn-voice-brief" class="btn btn-ghost btn-sm" type="button" title="Escuchar el resumen del día en voz alta">
+          🔊 Escuchar parte
+        </button>
         <button id="btn-share-url" class="btn btn-ghost btn-sm" type="button" title="Copiar enlace directo a esta ubicación y horizonte">
           Compartir enlace
         </button>
@@ -126,6 +132,7 @@
     <!-- Section Navigation Tabs -->
     <nav class="tabs-nav" role="tablist" aria-label="Secciones del observatorio">
       <button id="tab-btn-tiempo" class="tab-btn active" role="tab" aria-selected="true" data-tab="tiempo">Tiempo y Pronóstico</button>
+      <button id="tab-btn-intel" class="tab-btn tab-btn-intel" role="tab" aria-selected="false" data-tab="intel">✨ Análisis Integral</button>
       <button id="tab-btn-clima" class="tab-btn" role="tab" aria-selected="false" data-tab="clima">Clima y Balance Hídrico</button>
       <button id="tab-btn-ambiente" class="tab-btn" role="tab" aria-selected="false" data-tab="ambiente">Ambiente y Calidad del Aire</button>
       <button id="tab-btn-satelite" class="tab-btn" role="tab" aria-selected="false" data-tab="satelite">Satélite GOES-19 (24 Bandas)</button>
@@ -180,6 +187,26 @@
                 <div id="tel-fire" class="telemetry-val mono">--/100</div>
                 <div id="tel-fire-lvl" class="telemetry-sub">---</div>
               </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Nuevo: Resumen en Palabras Simples + Bienestar + Decisiones del Día -->
+        <article class="card plain-spotlight-card" id="card-plain-spotlight">
+          <div class="plain-spotlight-grid">
+            <div class="wellness-box" id="hero-wellness-gauge"></div>
+            <div class="plain-spotlight-body">
+              <div class="card-header" style="margin-bottom:8px;">
+                <div>
+                  <h2 class="card-title">En Palabras Simples — ¿Cómo está el día y cómo se conecta todo?</h2>
+                  <span class="card-subtitle">Tocá el ícono <strong>?</strong> de cualquier indicador para entender qué significa en tu vida diaria</span>
+                </div>
+                <button id="btn-goto-intel-tab" class="btn btn-primary btn-sm" type="button">
+                  Ver mapa de conexiones y preguntar →
+                </button>
+              </div>
+              <p id="hero-plain-summary" class="plain-summary-text">Calculando síntesis en lenguaje cotidiano...</p>
+              <div id="hero-decisions-mini" class="decisions-grid decisions-mini"></div>
             </div>
           </div>
         </article>
@@ -378,6 +405,122 @@
               <tbody id="daily-table-body"></tbody>
             </table>
           </div>
+        </article>
+      </section>
+
+      <!-- TAB NUEVA: ANÁLISIS INTEGRAL (LENGUAJE CLARO + 7 FUENTES + GRAFO + ASISTENTE) -->
+      <section id="panel-intel" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-intel">
+        <!-- Síntesis Narrativa + Bienestar -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Síntesis Interrelacionada en Lenguaje Simple</h2>
+              <span class="card-subtitle">Conecta atmósfera, satélite GOES-19, ríos, mar, relieve, suelo, aire, sismos, NASA y clima espacial</span>
+            </div>
+            <button id="btn-voice-brief-2" class="btn btn-primary btn-sm" type="button">
+              🔊 Escuchar en voz alta
+            </button>
+          </div>
+          <div class="intel-hero-grid">
+            <div class="wellness-box" id="intel-wellness-gauge"></div>
+            <div id="intel-narrative" class="narrative-grid"></div>
+          </div>
+        </article>
+
+        <!-- Grafo Vivo de Causa y Efecto -->
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Mapa Vivo de Causa y Efecto</h2>
+                <span class="card-subtitle">Tocá cualquier dominio para ver cómo influye en los demás</span>
+              </div>
+            </div>
+            <div class="causal-graph-wrap">
+              <svg id="causal-graph-svg" viewBox="0 0 600 450" role="img" aria-label="Grafo interactivo de relaciones entre variables"></svg>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Detalle de la Conexión</h2>
+            </div>
+            <div id="causal-node-detail" class="causal-detail-box">
+              <p style="color:var(--ink-muted);">Seleccioná un nodo en el mapa para explorar sus relaciones.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Asesor de Decisiones Diarias -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">¿Puedo... hoy? — Recomendaciones para la Vida Real</h2>
+              <span class="card-subtitle">Traducimos todos los índices en respuestas directas de 0 a 100</span>
+            </div>
+          </div>
+          <div id="intel-decisions-grid" class="decisions-grid"></div>
+        </article>
+
+        <!-- 7 Nuevas Fuentes Abiertas -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Nuevas Fuentes Abiertas Conectadas (Sin API Key)</h2>
+              <span id="extra-sources-status" class="card-subtitle">Esperando primera consulta...</span>
+            </div>
+          </div>
+          <div id="extra-sources-grid" class="sources-grid"></div>
+        </article>
+
+        <!-- Asistente Conversacional + LLM Opcional -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Preguntale al Observatorio</h2>
+              <span class="card-subtitle">Funciona 100% gratis al instante; opcionalmente podés conectar tu propio modelo de lenguaje (LLM)</span>
+            </div>
+          </div>
+          <div class="chat-chips">
+            <button class="sat-chip chat-chip" type="button" data-q="¿Va a llover?">¿Va a llover?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Hay riesgo de tormenta?">¿Hay riesgo de tormenta?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Conviene regar las plantas?">¿Conviene regar?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Cómo está el aire y el sol?">¿Cómo está el aire y el sol?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Qué dice el satélite?">¿Qué dice el satélite?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Hubo sismos o eventos NASA cerca?">¿Sismos o eventos NASA?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Qué tan seguro es el pronóstico?">¿Qué tan seguro es?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Hay chance de auroras?">¿Auroras / clima espacial?</button>
+          </div>
+          <div id="intel-chat-messages" class="chat-messages">
+            <div class="chat-msg chat-bot">¡Hola! Preguntame lo que necesites en lenguaje común sobre el clima, el aire, los ríos, el mar, el satélite o los sismos de tu lugar.</div>
+          </div>
+          <form id="intel-chat-form" class="chat-form">
+            <input id="intel-chat-input" class="input" type="text" placeholder="Ej.: ¿Qué ropa conviene llevar hoy? ¿Puedo regar?" />
+            <button class="btn btn-primary" type="submit">Preguntar</button>
+          </form>
+
+          <details class="llm-details">
+            <summary>Conectar modelo de lenguaje externo opcional (OpenAI-compatible / Ollama local)</summary>
+            <p class="llm-note">Tus datos se guardan solo en tu navegador (<code>localStorage</code>). Si dejás estos campos vacíos, se usa el explicador inteligente integrado sin costo ni claves.</p>
+            <div class="llm-grid">
+              <input id="input-llm-endpoint" class="input input-sm" type="url" placeholder="Endpoint (ej. http://localhost:11434/v1/chat/completions)" />
+              <input id="input-llm-model" class="input input-sm" type="text" placeholder="Modelo (ej. llama3.2 o gpt-4o-mini)" />
+              <input id="input-llm-key" class="input input-sm" type="password" placeholder="API Key (opcional si es local)" />
+              <button id="btn-llm-save" class="btn btn-ghost btn-sm" type="button">Guardar configuración</button>
+            </div>
+            <div id="llm-status" class="card-subtitle" style="margin-top:6px;"></div>
+          </details>
+        </article>
+
+        <!-- Diccionario Vivo en Lenguaje Común -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Diccionario Vivo — Todos los Valores en Palabras Simples</h2>
+              <span class="card-subtitle">Tocá cualquier tarjeta para ver analogías cotidianas y en qué nivel está tu ciudad ahora</span>
+            </div>
+          </div>
+          <div id="glossary-grid" class="glossary-grid"></div>
         </article>
       </section>
 
@@ -772,15 +915,45 @@
 
     <footer class="app-footer">
       <span>
-        Uso público abierto no comercial (MIT) · Datos abiertos:
-        <a href="https://www.star.nesdis.noaa.gov/goes/" target="_blank" rel="noopener">NOAA STAR GOES-19</a> (dominio público) +
-        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (ECMWF / GFS / CAMS,
-        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0 NC</a>)
+        Uso público abierto no comercial (MIT) · Fuentes abiertas:
+        <a href="https://www.star.nesdis.noaa.gov/goes/" target="_blank" rel="noopener">NOAA STAR GOES-19</a> +
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Tiempo, Aire, Elevación, Ríos GloFAS, Mar y Ensemble) +
+        <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> +
+        <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> +
+        <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>
       </span>
       <span id="footer-timestamp" class="mono">Sin actualización</span>
     </footer>
   </div>
 
+  <!-- Modal Diccionario Vivo en Lenguaje Común -->
+  <div id="modal-glosario" class="glos-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-glos-title">
+    <div class="glos-modal-card">
+      <div class="glos-modal-head">
+        <div>
+          <h3 id="modal-glos-title">Indicador</h3>
+          <div id="modal-glos-tech" class="card-subtitle"></div>
+        </div>
+        <button id="modal-glos-close" class="btn btn-ghost btn-sm" type="button" aria-label="Cerrar explicación">✕</button>
+      </div>
+      <div class="glos-modal-now">
+        <span id="modal-glos-val" class="mono glos-now-val">--</span>
+        <span id="modal-glos-badge" class="badge badge-info">---</span>
+      </div>
+      <div class="meter-track" style="margin:10px 0 6px;"><div id="modal-glos-bar" class="meter-fill" style="width:0%"></div></div>
+      <p id="modal-glos-frase" style="margin:0 0 14px 0;font-weight:600;"></p>
+      <div class="glos-modal-section">
+        <div class="telemetry-label">En palabras simples</div>
+        <p id="modal-glos-analogia"></p>
+      </div>
+      <div class="glos-modal-section">
+        <div class="telemetry-label">¿Qué conviene hacer?</div>
+        <p id="modal-glos-accion"></p>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
+  <script src="inteligencia.js"></script>
 </body>
 </html>

@@ -4546,6 +4546,9 @@ function renderAll(data) {
   renderSatelite(data);
   renderGaleria24Bandas();
   renderDescargasActuales(data);
+  if (typeof window.onObservatorioRendered === "function") {
+    window.onObservatorioRendered(data);
+  }
 }
 
 function renderTiempo(data) {
