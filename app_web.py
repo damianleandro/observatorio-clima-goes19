@@ -565,6 +565,15 @@ async def inteligencia_js():
     return FileResponse(str(js_path), media_type="application/javascript")
 
 
+@app.get("/experiencia.js")
+async def experiencia_js():
+    """Sirve el módulo de histórico comparativo, Luna, horóscopo lunar, cámaras en vivo y formación."""
+    js_path = WEB_DIR / "experiencia.js"
+    if not js_path.exists():
+        raise HTTPException(status_code=404, detail="experiencia.js no encontrado")
+    return FileResponse(str(js_path), media_type="application/javascript")
+
+
 @app.get("/manifest.webmanifest")
 async def manifest_webmanifest():
     """Sirve el manifiesto PWA."""

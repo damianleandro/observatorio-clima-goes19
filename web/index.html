@@ -28,12 +28,12 @@
           </svg>
         </div>
         <div>
-          <h1>Observatorio Climático y Ambiental GOES-19</h1>
-          <div class="brand-sub">Predicción meteorológica (1h–7d), balance hídrico 30d, calidad del aire CAMS y 24 bandas satelitales</div>
+          <h1>Observatorio Climático y Ambiental</h1>
+          <div class="brand-sub">Tu meteorólogo personal en lenguaje simple: hoy, la semana, los meses, satélite en vivo, histórico y Luna</div>
         </div>
       </div>
       <div class="topbar-actions">
-        <span id="public-license-badge" class="badge badge-ok public-badge" title="Aplicación abierta para uso público, educativo y científico sin fines comerciales">Acceso Público Abierto · Uso No Comercial</span>
+        <span id="public-license-badge" class="badge badge-ok public-badge" title="Aplicación abierta para uso público, educativo y científico sin fines comerciales">Acceso Público Abierto</span>
         <button id="btn-plain-lang" class="btn btn-ghost btn-sm btn-plain-active" type="button" title="Alternar entre explicaciones en lenguaje cotidiano y etiquetas técnicas">
           Lenguaje Claro: ON
         </button>
@@ -54,7 +54,7 @@
 
     <!-- Main Control Bar -->
     <section class="control-bar" aria-label="Controles de ubicación y horizonte de predicción">
-      <!-- Update 1 & 6: Selector de Modo de Ubicación + Accesos Rápidos -->
+      <!-- Update 1 & 6: Selector de Modo de Ubicación + GPS Privado -->
       <div class="control-mode-header">
         <div class="mode-switcher" id="location-mode-tabs" role="tablist" aria-label="Modo de selección de ubicación">
           <button class="mode-btn active" data-mode="region" type="button" role="tab" aria-selected="true">Región Cono Sur</button>
@@ -62,35 +62,35 @@
           <button class="mode-btn" data-mode="coords" type="button" role="tab" aria-selected="false">Coordenadas / GPS</button>
         </div>
         <div class="mode-actions-inline">
-          <button id="btn-geo" class="btn btn-ghost btn-sm" type="button" title="Usar ubicación GPS del navegador">
-            Mi ubicación (GPS)
+          <button id="btn-geo" class="btn btn-gps btn-sm" type="button" title="Usa tu GPS solo en este momento para no escribir; nunca se guarda ni se almacena">
+            📍 Usar mi ubicación (GPS privado · no se guarda)
           </button>
-          <span id="ssa-coverage-pill" class="badge badge-info">Sector GOES-19 SSA activo</span>
+          <span id="ssa-coverage-pill" class="badge badge-info">Sector GOES-19 activo</span>
         </div>
       </div>
 
       <div class="control-row">
         <div class="field" id="field-ciudad">
           <label for="input-ciudad">Buscar ciudad</label>
-          <input id="input-ciudad" class="input" type="search" placeholder="Ej. Buenos Aires, Córdoba, Mendoza, Santiago..." autocomplete="off" />
+          <input id="input-ciudad" class="input" type="search" placeholder="Ej. Buenos Aires, Córdoba, Mendoza, Madrid, Santiago..." autocomplete="off" />
           <div id="search-results" class="search-results" role="listbox" aria-label="Sugerencias de ciudades"></div>
         </div>
 
         <div class="field active-field" id="field-region">
           <div class="field-label-row">
-            <label for="select-region">Región GOES-19 SSA</label>
+            <label for="select-region">Región de monitoreo</label>
             <span id="region-auto-badge" class="region-mode-pill manual">Selección manual</span>
           </div>
           <select id="select-region" class="select"></select>
         </div>
 
         <div class="field" id="field-horizonte">
-          <label for="select-horizonte">Horizonte de predicción</label>
+          <label for="select-horizonte">¿Cuánto hacia adelante ver?</label>
           <select id="select-horizonte" class="select"></select>
         </div>
 
         <button id="btn-predecir" class="btn btn-primary" type="button">
-          Predecir
+          Actualizar tiempo
         </button>
       </div>
 
@@ -107,11 +107,11 @@
         <div class="toggles-group">
           <label class="toggle-label" for="chk-satelite">
             <input id="chk-satelite" type="checkbox" checked />
-            Incluir análisis satelital GOES-19 (24 bandas + mosaico)
+            Incluir imágenes satelitales GOES-19
           </label>
           <label class="toggle-label" for="chk-demo">
             <input id="chk-demo" type="checkbox" />
-            Modo demo offline
+            Modo demostrativo sin conexión
           </label>
         </div>
 
@@ -126,17 +126,19 @@
     <!-- Status / Loading Bar -->
     <div id="status-bar" class="status-bar" role="status" aria-live="polite">
       <div id="status-spinner" class="spinner"></div>
-      <span id="status-text">Consultando modelos meteorológicos y ambientales...</span>
+      <span id="status-text">Consultando fuentes meteorológicas y ambientales...</span>
     </div>
 
     <!-- Section Navigation Tabs -->
     <nav class="tabs-nav" role="tablist" aria-label="Secciones del observatorio">
-      <button id="tab-btn-tiempo" class="tab-btn active" role="tab" aria-selected="true" data-tab="tiempo">Tiempo y Pronóstico</button>
-      <button id="tab-btn-intel" class="tab-btn tab-btn-intel" role="tab" aria-selected="false" data-tab="intel">✨ Análisis Integral</button>
-      <button id="tab-btn-clima" class="tab-btn" role="tab" aria-selected="false" data-tab="clima">Clima y Balance Hídrico</button>
-      <button id="tab-btn-ambiente" class="tab-btn" role="tab" aria-selected="false" data-tab="ambiente">Ambiente y Calidad del Aire</button>
-      <button id="tab-btn-satelite" class="tab-btn" role="tab" aria-selected="false" data-tab="satelite">Satélite GOES-19 (24 Bandas)</button>
-      <button id="tab-btn-reportes" class="tab-btn" role="tab" aria-selected="false" data-tab="reportes">Historial y Reportes</button>
+      <button id="tab-btn-tiempo" class="tab-btn active" role="tab" aria-selected="true" data-tab="tiempo">🌤️ Hoy</button>
+      <button id="tab-btn-intel" class="tab-btn tab-btn-intel" role="tab" aria-selected="false" data-tab="intel">🧭 Tu Meteorólogo</button>
+      <button id="tab-btn-satelite" class="tab-btn" role="tab" aria-selected="false" data-tab="satelite">🛰️ Satélite y Cámaras</button>
+      <button id="tab-btn-historico" class="tab-btn" role="tab" aria-selected="false" data-tab="historico">📊 Histórico</button>
+      <button id="tab-btn-luna" class="tab-btn" role="tab" aria-selected="false" data-tab="luna">🌙 Luna</button>
+      <button id="tab-btn-clima" class="tab-btn" role="tab" aria-selected="false" data-tab="clima">💧 Clima y Agua</button>
+      <button id="tab-btn-ambiente" class="tab-btn" role="tab" aria-selected="false" data-tab="ambiente">🌬️ Aire</button>
+      <button id="tab-btn-reportes" class="tab-btn" role="tab" aria-selected="false" data-tab="reportes">📄 Reportes</button>
     </nav>
 
     <!-- TAB 1: TIEMPO Y PRONÓSTICO -->
@@ -408,14 +410,71 @@
         </article>
       </section>
 
-      <!-- TAB NUEVA: ANÁLISIS INTEGRAL (LENGUAJE CLARO + 7 FUENTES + GRAFO + ASISTENTE) -->
+      <!-- TAB NUEVA: TU METEORÓLOGO ESPECIALISTA (CHAT DESTACADO + CONEXIONES + FORMACIÓN) -->
       <section id="panel-intel" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-intel">
+        <!-- Chat Protagonista Resaltado + Perfil de Formación -->
+        <article class="card chat-hero-card" id="card-meteorologist-chat">
+          <div class="card-header">
+            <div class="agent-header-row">
+              <div class="agent-avatar" aria-hidden="true">🧭</div>
+              <div>
+                <h2 class="card-title">Tu Meteorólogo Especialista — Preguntá en Lenguaje Común</h2>
+                <span class="card-subtitle">Diseñado para cualquier persona sin conocimientos previos: te explica cómo influye el tiempo del día, la semana y los meses</span>
+              </div>
+            </div>
+            <div class="agent-profile-controls">
+              <select id="select-agent-role" class="select select-xs" aria-label="¿Para qué usás el pronóstico?">
+                <option value="cotidiano">Perfil: Vida cotidiana</option>
+                <option value="huerta">Perfil: Huerta y jardín</option>
+                <option value="deporte">Perfil: Deporte al aire libre</option>
+                <option value="viajes">Perfil: Viajes y rutas</option>
+                <option value="aprender">Perfil: Quiero aprender clima</option>
+              </select>
+              <select id="select-agent-level" class="select select-xs" aria-label="Nivel de detalle">
+                <option value="simple">Nivel: Muy simple</option>
+                <option value="intermedio">Nivel: Intermedio</option>
+                <option value="detallado">Nivel: Completo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="chat-chips">
+            <button class="sat-chip chat-chip" type="button" data-q="¿Va a llover y qué ropa conviene llevar?">☔ ¿Llueve / qué ropa llevo?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Hay riesgo de tormenta?">⛈️ ¿Hay tormentas?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Conviene regar las plantas?">🌱 ¿Conviene regar?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Cómo está el clima comparado con años pasados?">📊 ¿Es normal para esta época?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿En qué fase está la Luna hoy y cómo influye?">🌙 ¿Qué pasa con la Luna?</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Dónde puedo ver cámaras y mapas en vivo?">🎥 Cámaras y mapas en vivo</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Cómo está el aire y el sol?">🌬️ Aire y sol</button>
+            <button class="sat-chip chat-chip" type="button" data-q="¿Qué tan seguro es el pronóstico?">🎯 ¿Qué tan seguro es?</button>
+          </div>
+          <div id="intel-chat-messages" class="chat-messages chat-messages-hero">
+            <div class="chat-msg chat-bot">¡Hola! Soy tu meteorólogo personal. Elegí tu perfil arriba y preguntame en palabras simples sobre el tiempo de hoy, la semana, los meses, la Luna, los ríos, las cámaras en vivo o qué conviene hacer.</div>
+          </div>
+          <form id="intel-chat-form" class="chat-form">
+            <input id="intel-chat-input" class="input" type="text" placeholder="Escribí tu pregunta... Ej.: ¿Cómo viene la semana? ¿Es normal este calor?" />
+            <button class="btn btn-primary" type="submit">Preguntar al Meteorólogo</button>
+          </form>
+
+          <details class="llm-details">
+            <summary>Conectar un asistente de lenguaje externo opcional (Ollama local o servicio compatible)</summary>
+            <p class="llm-note">Se guarda únicamente en tu navegador. Si dejás estos campos vacíos, funciona con el meteorólogo inteligente integrado de forma inmediata.</p>
+            <div class="llm-grid">
+              <input id="input-llm-endpoint" class="input input-sm" type="url" placeholder="Dirección del modelo (ej. http://localhost:11434/v1/chat/completions)" />
+              <input id="input-llm-model" class="input input-sm" type="text" placeholder="Nombre del modelo (ej. llama3.2)" />
+              <input id="input-llm-key" class="input input-sm" type="password" placeholder="Clave opcional (vacío si es local)" />
+              <button id="btn-llm-save" class="btn btn-ghost btn-sm" type="button">Guardar conexión</button>
+            </div>
+            <div id="llm-status" class="card-subtitle" style="margin-top:6px;"></div>
+          </details>
+        </article>
+
         <!-- Síntesis Narrativa + Bienestar -->
         <article class="card">
           <div class="card-header">
             <div>
               <h2 class="card-title">Síntesis Interrelacionada en Lenguaje Simple</h2>
-              <span class="card-subtitle">Conecta atmósfera, satélite GOES-19, ríos, mar, relieve, suelo, aire, sismos, NASA y clima espacial</span>
+              <span class="card-subtitle">Conectamos atmósfera, satélite GOES-19, ríos, mar, relieve, suelo, aire, sismos, NASA y actividad solar</span>
             </div>
             <button id="btn-voice-brief-2" class="btn btn-primary btn-sm" type="button">
               🔊 Escuchar en voz alta
@@ -456,60 +515,33 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">¿Puedo... hoy? — Recomendaciones para la Vida Real</h2>
-              <span class="card-subtitle">Traducimos todos los índices en respuestas directas de 0 a 100</span>
+              <span class="card-subtitle">Traducimos todos los indicadores en respuestas directas de 0 a 100</span>
             </div>
           </div>
           <div id="intel-decisions-grid" class="decisions-grid"></div>
         </article>
 
-        <!-- 7 Nuevas Fuentes Abiertas -->
+        <!-- Formación del Meteorólogo en 1 Minuto -->
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Nuevas Fuentes Abiertas Conectadas (Sin API Key)</h2>
+              <h2 class="card-title">Escuela del Tiempo en 1 Minuto</h2>
+              <span class="card-subtitle">Mini guías claras para entender el cielo, las estaciones y los pronósticos sin ser experto</span>
+            </div>
+            <span id="meteo-academy-progress" class="badge badge-info mono">0/5 conceptos aprendidos</span>
+          </div>
+          <div id="meteo-academy-list" class="academy-grid"></div>
+        </article>
+
+        <!-- Fuentes Científicas Abiertas Conectadas -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Fuentes Científicas Públicas Conectadas</h2>
               <span id="extra-sources-status" class="card-subtitle">Esperando primera consulta...</span>
             </div>
           </div>
           <div id="extra-sources-grid" class="sources-grid"></div>
-        </article>
-
-        <!-- Asistente Conversacional + LLM Opcional -->
-        <article class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Preguntale al Observatorio</h2>
-              <span class="card-subtitle">Funciona 100% gratis al instante; opcionalmente podés conectar tu propio modelo de lenguaje (LLM)</span>
-            </div>
-          </div>
-          <div class="chat-chips">
-            <button class="sat-chip chat-chip" type="button" data-q="¿Va a llover?">¿Va a llover?</button>
-            <button class="sat-chip chat-chip" type="button" data-q="¿Hay riesgo de tormenta?">¿Hay riesgo de tormenta?</button>
-            <button class="sat-chip chat-chip" type="button" data-q="¿Conviene regar las plantas?">¿Conviene regar?</button>
-            <button class="sat-chip chat-chip" type="button" data-q="¿Cómo está el aire y el sol?">¿Cómo está el aire y el sol?</button>
-            <button class="sat-chip chat-chip" type="button" data-q="¿Qué dice el satélite?">¿Qué dice el satélite?</button>
-            <button class="sat-chip chat-chip" type="button" data-q="¿Hubo sismos o eventos NASA cerca?">¿Sismos o eventos NASA?</button>
-            <button class="sat-chip chat-chip" type="button" data-q="¿Qué tan seguro es el pronóstico?">¿Qué tan seguro es?</button>
-            <button class="sat-chip chat-chip" type="button" data-q="¿Hay chance de auroras?">¿Auroras / clima espacial?</button>
-          </div>
-          <div id="intel-chat-messages" class="chat-messages">
-            <div class="chat-msg chat-bot">¡Hola! Preguntame lo que necesites en lenguaje común sobre el clima, el aire, los ríos, el mar, el satélite o los sismos de tu lugar.</div>
-          </div>
-          <form id="intel-chat-form" class="chat-form">
-            <input id="intel-chat-input" class="input" type="text" placeholder="Ej.: ¿Qué ropa conviene llevar hoy? ¿Puedo regar?" />
-            <button class="btn btn-primary" type="submit">Preguntar</button>
-          </form>
-
-          <details class="llm-details">
-            <summary>Conectar modelo de lenguaje externo opcional (OpenAI-compatible / Ollama local)</summary>
-            <p class="llm-note">Tus datos se guardan solo en tu navegador (<code>localStorage</code>). Si dejás estos campos vacíos, se usa el explicador inteligente integrado sin costo ni claves.</p>
-            <div class="llm-grid">
-              <input id="input-llm-endpoint" class="input input-sm" type="url" placeholder="Endpoint (ej. http://localhost:11434/v1/chat/completions)" />
-              <input id="input-llm-model" class="input input-sm" type="text" placeholder="Modelo (ej. llama3.2 o gpt-4o-mini)" />
-              <input id="input-llm-key" class="input input-sm" type="password" placeholder="API Key (opcional si es local)" />
-              <button id="btn-llm-save" class="btn btn-ghost btn-sm" type="button">Guardar configuración</button>
-            </div>
-            <div id="llm-status" class="card-subtitle" style="margin-top:6px;"></div>
-          </details>
         </article>
 
         <!-- Diccionario Vivo en Lenguaje Común -->
@@ -521,6 +553,168 @@
             </div>
           </div>
           <div id="glossary-grid" class="glossary-grid"></div>
+        </article>
+      </section>
+
+      <!-- TAB NUEVA: HISTÓRICO COMPARATIVO (ERA5 COPERNICUS) -->
+      <section id="panel-historico" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-historico">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Histórico Comparativo — ¿Es normal este tiempo para esta época?</h2>
+              <span id="hist-status" class="card-subtitle">Comparando esta misma semana contra hace 1, 5, 10 y 20 años con registros climáticos abiertos (Copernicus ERA5)</span>
+            </div>
+            <span class="badge badge-info">Fuente: Open-Meteo Archive (ERA5)</span>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:16px;">
+            <div class="kpi-tile">
+              <div class="telemetry-label">Diferencia de Temperatura</div>
+              <div id="hist-kpi-temp" class="telemetry-val mono">-- °C</div>
+              <div id="hist-kpi-temp-sub" class="telemetry-sub">Respecto a años anteriores</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="telemetry-label">Diferencia de Lluvia</div>
+              <div id="hist-kpi-rain" class="telemetry-val mono">-- mm</div>
+              <div id="hist-kpi-rain-sub" class="telemetry-sub">Comparado con su promedio</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="telemetry-label">Año Más Cálido (misma semana)</div>
+              <div id="hist-kpi-hot" class="telemetry-val mono">----</div>
+              <div id="hist-kpi-hot-sub" class="telemetry-sub">Temperatura media</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="telemetry-label">Año Más Lluvioso (misma semana)</div>
+              <div id="hist-kpi-wet" class="telemetry-val mono">----</div>
+              <div id="hist-kpi-wet-sub" class="telemetry-sub">Lluvia acumulada</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="hist-chart-card">
+              <h3>Temperatura media (misma semana del calendario)</h3>
+              <div id="chart-historico-temp"></div>
+            </div>
+            <div class="hist-chart-card">
+              <h3>Lluvia acumulada (misma semana del calendario)</h3>
+              <div id="chart-historico-lluvia"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Cómo influye el tiempo: Día, Semana y Meses</h2>
+              <span class="card-subtitle">Entendé las tres escalas temporales en un vistazo</span>
+            </div>
+          </div>
+          <div class="decisions-grid">
+            <div class="decision-card decision-ok">
+              <div class="decision-top"><span class="decision-icon">☀️</span><span class="badge badge-ok">Hoy</span></div>
+              <div class="decision-title">Escala del Día</div>
+              <p id="hist-scale-day" class="decision-reason">Cargando lectura diaria...</p>
+            </div>
+            <div class="decision-card decision-info">
+              <div class="decision-top"><span class="decision-icon">📅</span><span class="badge badge-info">7 días</span></div>
+              <div class="decision-title">Escala de la Semana</div>
+              <p id="hist-scale-week" class="decision-reason">Cargando lectura semanal...</p>
+            </div>
+            <div class="decision-card decision-warn">
+              <div class="decision-top"><span class="decision-icon">🗓️</span><span class="badge badge-warn">Estación / Meses</span></div>
+              <div class="decision-title">Escala Mensual y Estacional</div>
+              <p id="hist-scale-month" class="decision-reason">Cargando lectura mensual...</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB NUEVA: LUNA, CONEXIONES Y HORÓSCOPO LUNAR -->
+      <section id="panel-luna" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-luna">
+        <article class="card moon-hero-card">
+          <div class="moon-hero-grid">
+            <div id="moon-phase-svg" class="moon-svg-wrap"></div>
+            <div>
+              <div class="card-header" style="margin-bottom:10px;">
+                <div>
+                  <h2 id="moon-phase-name" class="card-title">🌙 Fase Lunar Actual</h2>
+                  <span class="card-subtitle">Cálculo astronómico en tiempo real conectado con el cielo de tu ciudad</span>
+                </div>
+                <span id="moon-sign-now" class="badge badge-info">Luna en --</span>
+              </div>
+              <div class="telemetry-strip" style="margin-bottom:14px;">
+                <div class="telemetry-cell">
+                  <div class="telemetry-label">Iluminación</div>
+                  <div id="moon-illum" class="telemetry-val mono">--%</div>
+                  <div class="telemetry-sub">Cara visible iluminada</div>
+                </div>
+                <div class="telemetry-cell">
+                  <div class="telemetry-label">Edad del Ciclo</div>
+                  <div id="moon-age" class="telemetry-val mono">--</div>
+                  <div class="telemetry-sub">Ciclo lunar completo</div>
+                </div>
+                <div class="telemetry-cell">
+                  <div class="telemetry-label">Distancia Tierra–Luna</div>
+                  <div id="moon-dist" class="telemetry-val mono">-- km</div>
+                  <div id="moon-dist-sub" class="telemetry-sub">--</div>
+                </div>
+              </div>
+              <div id="moon-next-phases" class="moon-next-grid"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Conexiones con la naturaleza y el clima -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Conexiones de la Luna con el Clima y la Naturaleza</h2>
+              <span class="card-subtitle">Cómo interactúa la fase lunar de hoy con mareas, visibilidad nocturna y jardín</span>
+            </div>
+          </div>
+          <div class="decisions-grid">
+            <div class="decision-card decision-info">
+              <div class="decision-top"><span class="decision-icon">🌊</span><span class="badge badge-info">Astronomía</span></div>
+              <div class="decision-title">Mareas y Costas</div>
+              <p id="moon-conn-tides" class="decision-reason">--</p>
+            </div>
+            <div class="decision-card decision-ok">
+              <div class="decision-top"><span class="decision-icon">🔭</span><span class="badge badge-ok">Cielo de Hoy</span></div>
+              <div class="decision-title">Visibilidad Nocturna</div>
+              <p id="moon-conn-sky" class="decision-reason">--</p>
+            </div>
+            <div class="decision-card decision-warn">
+              <div class="decision-top"><span class="decision-icon">🌿</span><span class="badge badge-warn">Tradición agrícola</span></div>
+              <div class="decision-title">Calendario de Huerta y Jardín</div>
+              <p id="moon-conn-garden" class="decision-reason">--</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Horóscopo Lunar -->
+        <article class="card horo-card" id="card-horoscopo-lunar">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">✨ Horóscopo Lunar del Día</h2>
+              <span class="card-subtitle">Lectura simbólica y cultural combinando tu signo con el tránsito lunar actual y el clima de hoy</span>
+            </div>
+            <div class="horo-picker">
+              <label for="select-user-sign" class="telemetry-label" style="margin:0;">Tu signo:</label>
+              <select id="select-user-sign" class="select select-xs"></select>
+            </div>
+          </div>
+          <div class="horo-body">
+            <div class="horo-head-row">
+              <h3 id="horo-title" style="margin:0;font-size:1.05rem;">--</h3>
+              <span id="horo-afinidad" class="badge badge-ok">Afinidad: --</span>
+            </div>
+            <p id="horo-text" class="plain-summary-text" style="margin-top:8px;"></p>
+            <div class="horo-clima-box">
+              <strong>🌦️ Consejo combinado con el tiempo de hoy:</strong>
+              <span id="horo-clima"></span>
+            </div>
+            <p class="horo-disclaimer">Nota transparente: los datos de fase, iluminación, distancia y mareas son cálculos astronómicos; el horóscopo lunar es una lectura simbólica y cultural de entretenimiento.</p>
+          </div>
         </article>
       </section>
 
@@ -693,8 +887,31 @@
         </article>
       </section>
 
-      <!-- TAB 4: SATÉLITE GOES-19 -->
+      <!-- TAB 4: SATÉLITE GOES-19 Y CÁMARAS EN VIVO -->
       <section id="panel-satelite" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-satelite">
+        <!-- Nuevo: Mapa Interactivo Global (Satélite / Radar) + Cámaras Públicas en Vivo -->
+        <article class="card" id="card-live-cams-map">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Mapa Satelital/Radar en Vivo y Cámaras del Lugar</h2>
+              <span class="card-subtitle">Centrado automáticamente en tu ciudad · Respetando fuentes públicas oficiales (Windy uso no comercial, RainViewer y SkylineWebcams)</span>
+            </div>
+            <div class="sat-presets" id="live-map-layers">
+              <button class="sat-chip active" data-layer="satellite" type="button">🛰️ Satélite</button>
+              <button class="sat-chip" data-layer="radar" type="button">🌧️ Radar lluvia</button>
+              <button class="sat-chip" data-layer="wind" type="button">💨 Viento</button>
+              <button class="sat-chip" data-layer="temp" type="button">🌡️ Temperatura</button>
+            </div>
+          </div>
+
+          <div class="live-map-frame-wrap">
+            <iframe id="live-global-map-iframe" class="live-map-iframe" title="Mapa interactivo de satélite y radar en vivo" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+
+          <h3 style="margin:16px 0 10px 0;font-size:0.94rem;">Cámaras y radares en vivo cercanos (fuentes abiertas)</h3>
+          <div id="live-webcams-grid" class="webcams-grid"></div>
+        </article>
+
         <article class="card">
           <div class="card-header">
             <div>
@@ -916,15 +1133,51 @@
     <footer class="app-footer">
       <span>
         Uso público abierto no comercial (MIT) · Fuentes abiertas:
-        <a href="https://www.star.nesdis.noaa.gov/goes/" target="_blank" rel="noopener">NOAA STAR GOES-19</a> +
-        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Tiempo, Aire, Elevación, Ríos GloFAS, Mar y Ensemble) +
-        <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> +
-        <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> +
-        <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>
+        <a href="https://www.star.nesdis.noaa.gov/goes/" target="_blank" rel="noopener">NOAA GOES-19</a> ·
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo (ERA5 / GloFAS / Marine)</a> ·
+        <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> ·
+        <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> ·
+        <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a> ·
+        <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a> ·
+        <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> ·
+        <a href="https://www.skylinewebcams.com/" target="_blank" rel="noopener">SkylineWebcams</a>
       </span>
       <span id="footer-timestamp" class="mono">Sin actualización</span>
     </footer>
   </div>
+
+  <!-- Botón flotante destacado para preguntar al Meteorólogo -->
+  <button id="fab-chat" class="fab-chat" type="button" title="Abrir el chat de tu Meteorólogo Especialista">
+    💬 Preguntá al Meteorólogo
+  </button>
+
+  <!-- Barra Horizontal Inferior de Secciones -->
+  <nav id="bottom-nav" class="bottom-nav-bar" aria-label="Navegación principal inferior">
+    <button class="bottom-nav-btn active" type="button" data-tab="tiempo" aria-current="page">
+      <span class="bnav-ico">🌤️</span><span class="bnav-lbl">Hoy</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-tab="intel">
+      <span class="bnav-ico">🧭</span><span class="bnav-lbl">Meteorólogo</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-tab="satelite">
+      <span class="bnav-ico">🛰️</span><span class="bnav-lbl">En Vivo</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-tab="historico">
+      <span class="bnav-ico">📊</span><span class="bnav-lbl">Histórico</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-tab="luna">
+      <span class="bnav-ico">🌙</span><span class="bnav-lbl">Luna</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-tab="clima">
+      <span class="bnav-ico">💧</span><span class="bnav-lbl">Clima</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-tab="ambiente">
+      <span class="bnav-ico">🌬️</span><span class="bnav-lbl">Aire</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-tab="reportes">
+      <span class="bnav-ico">📄</span><span class="bnav-lbl">Reportes</span>
+    </button>
+  </nav>
 
   <!-- Modal Diccionario Vivo en Lenguaje Común -->
   <div id="modal-glosario" class="glos-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-glos-title">
@@ -955,5 +1208,6 @@
 
   <script src="app.js"></script>
   <script src="inteligencia.js"></script>
+  <script src="experiencia.js"></script>
 </body>
 </html>

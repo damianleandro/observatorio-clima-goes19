@@ -373,6 +373,7 @@ const state = {
   locationMode: "region", // "region" | "ciudad" | "coords"
   selectedCity: null,
   customCoords: null,
+  isEphemeralGps: false,
   activeBand: "01_GeoColor",
   galleryCategory: "all",
   galleryRendered: false,
@@ -512,6 +513,7 @@ function activarTab(target) {
   if (target === "reportes") {
     cargarHistorialYReportes();
   }
+  window.dispatchEvent(new CustomEvent("observatorio:tab", { detail: target }));
 }
 
 async function detectarBackend() {
@@ -910,29 +912,31 @@ function bindControls() {
     }
     setLocationMode("coords");
     state.selectedCity = null;
+    state.isEphemeralGps = false;
     const label = `Punto (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
     state.customCoords = { lat, lon, nombre: label };
     actualizarSelectorRegionAuto(lat, lon, label, false);
     ejecutarPrediccion();
   });
 
-  // Geolocalización GPS del navegador (Update 1)
+  // Geolocalización GPS privada del navegador (efímera: no se guarda ni almacena)
   $("btn-geo").addEventListener("click", () => {
     if (!navigator.geolocation) {
       setStatus("Tu navegador no admite geolocalización GPS.", true, false);
       return;
     }
-    setStatus("Obteniendo ubicación GPS del navegador...", false, true);
+    setStatus("Buscando tu ubicación actual (privada, no se guarda)...", false, true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const lat = roundTo(pos.coords.latitude, 4);
         const lon = roundTo(pos.coords.longitude, 4);
-        const label = `Mi ubicación (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+        const label = "Tu ubicación actual (GPS privado)";
         setLocationMode("coords");
         $("input-ciudad").value = "";
         $("input-lat").value = lat.toFixed(2);
         $("input-lon").value = lon.toFixed(2);
         state.selectedCity = null;
+        state.isEphemeralGps = true;
         state.customCoords = { lat, lon, nombre: label };
         actualizarSelectorRegionAuto(lat, lon, label, false);
         ejecutarPrediccion();
@@ -966,6 +970,7 @@ function bindControls() {
     $("input-lat").value = lat.toFixed(2);
     $("input-lon").value = lon.toFixed(2);
     state.selectedCity = null;
+    state.isEphemeralGps = false;
     state.customCoords = { lat, lon, nombre };
     actualizarSelectorRegionAuto(lat, lon, nombre, false);
     ejecutarPrediccion();
@@ -1351,13 +1356,15 @@ async function ejecutarPrediccion() {
       isManual,
       isManual ? $("select-region").value : null
     );
-    actualizarUrlSilenciosa();
-    guardarCacheOffline(resultado);
+    if (!state.isEphemeralGps) {
+      actualizarUrlSilenciosa();
+      guardarCacheOffline(resultado);
+    }
     renderAll(resultado);
     renderUpdatesVisuales(resultado);
 
     if (resultado && resultado._fase2Pendiente) {
-      setStatus("Telemetría NWP y clima listos. Sincronizando 24 bandas GOES-19 en segundo plano...", false, true);
+      setStatus("Datos principales listos. Sincronizando imágenes satelitales GOES-19 en segundo plano...", false, true);
     } else {
       setStatus(null);
     }
@@ -4548,6 +4555,9 @@ function renderAll(data) {
   renderDescargasActuales(data);
   if (typeof window.onObservatorioRendered === "function") {
     window.onObservatorioRendered(data);
+  }
+  if (typeof window.onObservatorioExperiencia === "function") {
+    window.onObservatorioExperiencia(data);
   }
 }
 

@@ -1196,16 +1196,46 @@
     if (q.includes("satel") || q.includes("satél") || q.includes("goes") || q.includes("banda")) {
       return `GOES-19 está monitoreando el sector con ${met.productos_disponibles ?? 0}/24 bandas analizadas. Nubosidad estimada: ${met.cobertura_nubosa_pct ?? "--"}%, topes fríos (tormenta): ${met.topes_extremos_b13_pct ?? "--"}%, focos de calor: ${met.nucleos_calor ?? 0}.`;
     }
+    if (q.includes("luna") || q.includes("fase") || q.includes("marea") || q.includes("horosc") || q.includes("horósc") || q.includes("signo")) {
+      const m = window.ObservatorioExperiencia?.getMoon?.();
+      if (m) {
+        return `Hoy estamos en ${m.faseIcono} ${m.faseNombre} (${m.iluminacionPct}% iluminada, día ${m.edadDias} del ciclo), con la Luna transitando por ${m.signoLunar.simbolo} ${m.signoLunar.nombre}. Mareas: ${m.faseMarea} Huerta: ${m.faseHuerta} Podés ver tu Horóscopo Lunar completo en la sección 🌙 Luna.`;
+      }
+      return "Podés consultar la fase lunar actual, las próximas fechas clave y el Horóscopo Lunar en la sección 🌙 Luna de la barra inferior.";
+    }
+    if (q.includes("hist") || q.includes("pasad") || q.includes("antes") || q.includes("años") || q.includes("normal") || q.includes("mes")) {
+      const hist = window.ObservatorioExperiencia?.getHistorico?.();
+      if (Array.isArray(hist) && hist.length >= 2) {
+        const hoyH = hist[hist.length - 1];
+        const ant = hist.slice(0, -1);
+        const prom = round1(ant.reduce((s, x) => s + x.tempMedia, 0) / ant.length);
+        const diff = round1(hoyH.tempMedia - prom);
+        return `Comparando esta misma semana con hace 1, 5, 10 y 20 años: hoy promediamos ${hoyH.tempMedia} °C frente a un histórico de ${prom} °C (${diff >= 0 ? "+" : ""}${diff} °C). En 30 días el balance de agua fue ${(cl.balance_hist_mm ?? 0) >= 0 ? "+" : ""}${cl.balance_hist_mm ?? 0} mm. Abrí la sección 📊 Histórico para ver el gráfico completo.`;
+      }
+      return `En los últimos ${cl.dias_historicos || 30} días el saldo hídrico fue ${(cl.balance_hist_mm ?? 0) >= 0 ? "+" : ""}${cl.balance_hist_mm ?? 0} mm. Abrí la sección 📊 Histórico para comparar esta semana con hace 1, 5, 10 y 20 años.`;
+    }
+    if (q.includes("camar") || q.includes("cámar") || q.includes("mapa") || q.includes("vivo")) {
+      return `En la sección 🛰️ En Vivo tenés las imágenes satelitales GOES-19, un mapa global interactivo de satélite y radar, y acceso directo a cámaras públicas en vivo cercanas a ${data?.region || "tu ubicación"} con sus fuentes oficiales.`;
+    }
     if (q.includes("ropa") || q.includes("abrigo") || q.includes("salir") || q.includes("vestir")) {
       const t = Number(act.sensacion_c ?? act.temp_c ?? 20);
       const abrigo = t < 10 ? "abrigo fuerte" : t < 17 ? "buzo o campera liviana" : t < 26 ? "ropa cómoda y fresca" : "ropa muy liviana, gorra y agua";
       return `Con sensación de ${t.toFixed(1)} °C, viento de ${Math.round(act.viento_kmh ?? 0)} km/h y lluvia prevista de ${res72.precipitacion_total_mm ?? 0} mm en 72h, te conviene ${abrigo}.`;
     }
+    const prof = window.ObservatorioExperiencia?.getProfile?.() || { rol: "cotidiano", nivel: "simple" };
+    const notaPerfil =
+      prof.rol === "huerta"
+        ? ` Para tu huerta/jardín: humedad del suelo ${cl.humedad_suelo_m3 ?? "N/D"} y balance 7 días ${(cl.balance_fut_7d_mm ?? 0) >= 0 ? "+" : ""}${cl.balance_fut_7d_mm ?? 0} mm.`
+        : prof.rol === "deporte"
+        ? ` Para entrenar afuera: aire AQI ${aq.us_aqi_actual ?? "--"}, UV máx ${res72.uv_max ?? "--"} y ráfagas de ${Math.round(act.rafagas_kmh ?? 0)} km/h.`
+        : prof.rol === "viajes"
+        ? ` Para rutas y viajes: ráfagas máx 72h ${Math.round(res72.rafaga_max_kmh ?? 0)} km/h y lluvia acumulada ${res72.precipitacion_total_mm ?? 0} mm.`
+        : "";
     return (
-      `Resumen rápido para ${data?.region || "tu ubicación"}: ${act.temp_c ?? "--"} °C (${act.condicion || "Variable"}), ` +
-      `bienestar del día ${analisis?.bienestar ?? "--"}/100, lluvia 72h ${res72.precipitacion_total_mm ?? 0} mm, ` +
-      `aire AQI ${aq.us_aqi_actual ?? "--"} y confianza ${extras?.ensemble?.confianza_pct ?? "N/D"}%. ` +
-      `Probá preguntarme por lluvia, tormentas, riego, aire, ríos, mar, sismos, auroras o qué ropa llevar.`
+      `Como tu meteorólogo personal en ${data?.region || "tu ubicación"}: hoy hace ${act.temp_c ?? "--"} °C (${act.condicion || "Variable"}), ` +
+      `bienestar del día ${analisis?.bienestar ?? "--"}/100, lluvia prevista en 72h de ${res72.precipitacion_total_mm ?? 0} mm y aire ${aq.categoria_actual || "bueno"}.` +
+      notaPerfil +
+      ` Preguntame por el día, la semana, el histórico, la Luna, las cámaras en vivo, tormentas, riego o qué ropa llevar.`
     );
   }
 
@@ -1220,9 +1250,13 @@
   async function consultarLlmOpcional(pregunta, data, extras, analisis) {
     const cfg = loadLlmCfg();
     if (!cfg.endpoint || !cfg.model) return null;
+    const profile = window.ObservatorioExperiencia?.getProfile?.() || { rol: "cotidiano", nivel: "simple" };
+    const moon = window.ObservatorioExperiencia?.getMoon?.() || null;
+    const historico = window.ObservatorioExperiencia?.getHistorico?.() || null;
     const context = JSON.stringify({
       region: data?.region,
       coordenadas: data?.coordenadas,
+      perfil_usuario: profile,
       actual: data?.prediccion_tiempo?.actual,
       resumen_72h: data?.prediccion_tiempo?.resumen_72h,
       clima: {
@@ -1237,6 +1271,8 @@
       },
       incendios: data?.estado_ambiental?.riesgo_incendios?.indice,
       satelite: data?.satelite_goes19?.metricas,
+      luna: moon ? { fase: moon.faseNombre, iluminacion_pct: moon.iluminacionPct, signo_lunar: moon.signoLunar?.nombre } : null,
+      historico_comparativo: historico,
       fuentes_extra: extras,
       relaciones: analisis?.enlaces?.map((l) => `${l.titulo}: ${l.explicacion}`),
     });
@@ -1253,7 +1289,7 @@
             {
               role: "system",
               content:
-                "Sos un comunicador científico cercano en español rioplatense/neutro. Explicá en lenguaje muy simple y claro cómo se relacionan todas las variables meteorológicas, satelitales, hídricas, ambientales y geofísicas. No inventes datos fuera del JSON.",
+                `Sos un meteorólogo especialista y divulgador cercano en español para personas sin conocimientos técnicos. Perfil del usuario: ${profile.rol}, nivel: ${profile.nivel}. Explicá con claridad cómo influye el tiempo del día, la semana y los meses, conectando todas las fuentes abiertas (satélite, aire, agua, histórico y fase lunar). Nunca inventes datos fuera del JSON.`,
             },
             {
               role: "user",
@@ -1261,7 +1297,7 @@
             },
           ],
           temperature: 0.4,
-          max_tokens: 420,
+          max_tokens: 450,
         }),
       });
       if (!resp.ok) return null;
@@ -1489,8 +1525,8 @@
 
     renderFuentesStatus(
       ex._demo
-        ? "Modo Demo: datos ilustrativos de las 7 fuentes nuevas."
-        : "7 fuentes abiertas adicionales sincronizadas en vivo sin API Key."
+        ? "Modo demostrativo: datos ilustrativos de las 7 fuentes científicas abiertas."
+        : "7 fuentes científicas públicas conectadas en tiempo real."
     );
   }
 

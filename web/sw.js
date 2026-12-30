@@ -1,10 +1,11 @@
-const CACHE_NAME = "observatorio-goes19-v4";
+const CACHE_NAME = "observatorio-goes19-v5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "./inteligencia.js",
+  "./experiencia.js",
   "./icon.svg",
   "./manifest.webmanifest",
 ];

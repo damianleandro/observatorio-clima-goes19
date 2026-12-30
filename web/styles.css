@@ -2029,3 +2029,418 @@ tbody tr:hover {
     font-size: 2.75rem;
   }
 }
+
+/* ==========================================================================
+   Mejora Visual, GPS Privado, Chat Destacado, Histórico, Luna,
+   Mapas/Cámaras en Vivo y Barra Horizontal Inferior
+   ========================================================================== */
+.app-shell {
+  padding-bottom: 108px;
+}
+
+.btn-gps {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.btn-gps:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.chat-hero-card {
+  border: 2px solid var(--accent);
+  background: linear-gradient(155deg, var(--surface) 0%, var(--accent-soft) 180%);
+  box-shadow: var(--shadow-md);
+}
+
+.agent-header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.agent-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.agent-profile-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chat-messages-hero {
+  max-height: 310px;
+  background: var(--surface);
+}
+
+.academy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.academy-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.academy-card.done {
+  border-left-color: var(--ok);
+  opacity: 0.92;
+}
+
+.academy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+}
+
+.academy-card p {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+/* Histórico Comparativo */
+.hist-chart-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.hist-chart-card h3 {
+  margin: 0 0 12px 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.hist-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hist-bar-row {
+  display: grid;
+  grid-template-columns: 155px 1fr 78px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
+.hist-bar-row.is-now .hist-bar-label,
+.hist-bar-row.is-now .hist-bar-val {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.hist-bar-track {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.hist-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.hist-bar-val {
+  text-align: right;
+  color: var(--ink);
+}
+
+/* Luna y Horóscopo Lunar */
+.moon-hero-card {
+  background: linear-gradient(145deg, var(--surface) 0%, rgba(30, 41, 59, 0.08) 140%);
+}
+
+.moon-hero-grid {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.moon-svg-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.moon-svg {
+  width: 132px;
+  height: 132px;
+  filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.22));
+}
+
+.moon-next-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.moon-next-tile {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  text-align: center;
+}
+
+.moon-next-icon {
+  font-size: 1.35rem;
+}
+
+.moon-next-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.moon-next-date {
+  font-size: 0.76rem;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.moon-next-days {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.horo-card {
+  border-color: var(--border-strong);
+}
+
+.horo-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.horo-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.horo-clima-box {
+  background: var(--surface-subtle);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+.horo-disclaimer {
+  margin: 10px 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+/* Mapas y Cámaras en Vivo */
+.live-map-frame-wrap {
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0f172a;
+}
+
+.live-map-iframe {
+  width: 100%;
+  height: 390px;
+  border: 0;
+  display: block;
+}
+
+.webcams-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.webcam-card {
+  text-decoration: none;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: inherit;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.webcam-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.webcam-card-highlight {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.webcam-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.webcam-icon {
+  font-size: 1.2rem;
+}
+
+.webcam-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.webcam-sub {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.35;
+}
+
+.webcam-source {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+/* Botón Flotante Chat Meteorólogo */
+.fab-chat {
+  position: fixed;
+  right: 18px;
+  bottom: 78px;
+  z-index: 950;
+  border: none;
+  border-radius: 999px;
+  padding: 11px 16px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.fab-chat:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+/* Barra Horizontal Inferior de Secciones */
+.bottom-nav-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.08);
+  overflow-x: auto;
+}
+
+.bottom-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 74px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.bottom-nav-btn:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.bottom-nav-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.bnav-ico {
+  font-size: 1.05rem;
+  line-height: 1.1;
+}
+
+.bnav-lbl {
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .moon-hero-grid,
+  .academy-grid,
+  .webcams-grid {
+    grid-template-columns: 1fr;
+  }
+  .moon-next-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hist-bar-row {
+    grid-template-columns: 118px 1fr 64px;
+  }
+  .bottom-nav-bar {
+    justify-content: flex-start;
+  }
+  .fab-chat {
+    right: 12px;
+    bottom: 72px;
+    padding: 9px 13px;
+    font-size: 0.78rem;
+  }
+}
