@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Observatorio Meteorológico, Climático y Ambiental — GOES-19 + Open-Meteo</title>
-  <meta name="description" content="Sistema interactivo abierto de predicción del tiempo, balance hídrico climático, calidad del aire y monitoreo satelital multiespectral GOES-19 para el Cono Sur y ciudades del mundo." />
+  <title>Observatorio del Tiempo y del Planeta — Difusión Climática, Ambiental y Satelital GOES-19</title>
+  <meta name="description" content="Espacio abierto de difusión científica, experimentación y concientización sobre el tiempo, el balance hídrico, la calidad del aire y el monitoreo satelital GOES-19 para el Cono Sur y ciudades del mundo." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#0b6e99" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -156,32 +158,32 @@
 
             <div class="telemetry-strip">
               <div class="telemetry-cell">
-                <div class="telemetry-label">Humedad / Rocío</div>
+                <div class="telemetry-label">Humedad y punto de rocío</div>
                 <div id="tel-humedad" class="telemetry-val mono">--%</div>
                 <div id="tel-rocio" class="telemetry-sub mono">Rocío -- °C</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Viento y Ráfagas</div>
+                <div class="telemetry-label">Viento y ráfagas</div>
                 <div id="tel-viento" class="telemetry-val mono">-- km/h</div>
                 <div id="tel-rafagas" class="telemetry-sub mono">Ráfagas -- km/h</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Presión MSL</div>
+                <div class="telemetry-label">Presión atmosférica · MSL</div>
                 <div id="tel-presion" class="telemetry-val mono">-- hPa</div>
-                <div id="tel-baro-delta" class="telemetry-sub mono">Δ12h -- hPa</div>
+                <div id="tel-baro-delta" class="telemetry-sub mono">Cambio 12 h · -- hPa</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Lluvia 72h</div>
+                <div class="telemetry-label">Lluvia próximos 3 días</div>
                 <div id="tel-lluvia72" class="telemetry-val mono">-- mm</div>
-                <div id="tel-prob72" class="telemetry-sub mono">Prob. máx --%</div>
+                <div id="tel-prob72" class="telemetry-sub mono">Probabilidad máx. --%</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Calidad de Aire</div>
+                <div class="telemetry-label">Calidad del aire</div>
                 <div id="tel-aqi" class="telemetry-val mono">--</div>
-                <div id="tel-aqi-cat" class="telemetry-sub">US AQI</div>
+                <div id="tel-aqi-cat" class="telemetry-sub">Índice US AQI</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Peligro Incendios</div>
+                <div class="telemetry-label">Riesgo de incendios</div>
                 <div id="tel-fire" class="telemetry-val mono">--/100</div>
                 <div id="tel-fire-lvl" class="telemetry-sub">---</div>
               </div>
@@ -196,7 +198,7 @@
             <div class="plain-spotlight-body">
               <div class="card-header" style="margin-bottom:8px;">
                 <div>
-                  <h2 class="card-title">En Palabras Simples — ¿Cómo está el día y cómo se conecta todo?</h2>
+                  <h2 class="card-title">El día en palabras simples · ¿Cómo está el tiempo y cómo se conecta todo?</h2>
                   <span class="card-subtitle">Tocá el ícono <strong>?</strong> de cualquier indicador para entender qué significa en tu vida diaria</span>
                 </div>
                 <button id="btn-goto-intel-tab" class="btn btn-primary btn-sm" type="button">
@@ -230,32 +232,32 @@
         <article class="card" id="card-hero-sat">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Monitoreo Satelital GOES-19 en Vivo — Sector Cono Sur y Recorte Regional (ROI)</h2>
-              <span class="card-subtitle">Haz clic en cualquier punto del mapa satelital para predecir allí · Sincronizado con la región o ciudad activa</span>
+              <h2 class="card-title">Monitoreo satelital GOES-19 en vivo · Sector Cono Sur y zoom regional</h2>
+              <span class="card-subtitle">Hacé clic en cualquier punto del mapa satelital para consultar el pronóstico allí · Sincronizado con la región o ciudad activa</span>
             </div>
             <button id="btn-goto-sat-tab" class="btn btn-ghost btn-sm" type="button">
-              Explorar 24 bandas y Time-Lapse →
+              Explorar 24 vistas satelitales y secuencia animada →
             </button>
           </div>
 
           <div class="sat-controls" style="margin-bottom:12px;">
             <div class="sat-presets" id="hero-sat-presets">
-              <button class="sat-chip active" data-band="01_GeoColor" type="button">GeoColor</button>
-              <button class="sat-chip" data-band="02_GLM_Lightning" type="button">Rayos GLM</button>
-              <button class="sat-chip" data-band="21_Band13_CleanIR" type="button">B13 IR Limpio</button>
-              <button class="sat-chip" data-band="03_AirMass" type="button">AirMass RGB</button>
-              <button class="sat-chip" data-band="07_FireTemp" type="button">Fire Temp</button>
-              <button class="sat-chip" data-band="11_Band03_Veggie" type="button">B03 Veggie</button>
+              <button class="sat-chip active" data-band="01_GeoColor" type="button">Color real · GeoColor</button>
+              <button class="sat-chip" data-band="02_GLM_Lightning" type="button">Rayos · GLM</button>
+              <button class="sat-chip" data-band="21_Band13_CleanIR" type="button">Nubes altas · IR B13</button>
+              <button class="sat-chip" data-band="03_AirMass" type="button">Masas de aire · AirMass</button>
+              <button class="sat-chip" data-band="07_FireTemp" type="button">Focos de calor · Fire</button>
+              <button class="sat-chip" data-band="11_Band03_Veggie" type="button">Vegetación · B03</button>
             </div>
             <label class="toggle-label" for="chk-show-geo">
               <input id="chk-show-geo" type="checkbox" checked />
-              Ciudades y Grilla Geo
+              Ciudades y grilla geográfica
             </label>
           </div>
 
           <div class="hero-sat-layout">
             <div>
-              <div id="hero-sat-stage" class="sat-stage sat-stage-interactive" title="Haz clic en cualquier parte del mapa para consultar ese punto">
+              <div id="hero-sat-stage" class="sat-stage sat-stage-interactive" title="Hacé clic en cualquier parte del mapa para consultar ese punto">
                 <img id="hero-sat-img" crossorigin="anonymous" src="https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ssa/GEOCOLOR/1800x1080.jpg" alt="Mapa satelital en vivo GOES-19 Sector SSA" />
                 <svg id="hero-sat-geo-svg" class="sat-geo-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
                 <div id="hero-sat-loading" class="sat-loading-overlay">
@@ -263,21 +265,21 @@
                   <span>Cargando vista satelital GOES-19...</span>
                 </div>
                 <div id="hero-sat-roi-box" class="sat-roi-box">
-                  <span id="hero-sat-roi-tag" class="sat-roi-tag mono">ROI</span>
+                  <span id="hero-sat-roi-tag" class="sat-roi-tag mono">Región</span>
                 </div>
                 <div id="hero-sat-point-dot" class="sat-point-dot" aria-hidden="true"></div>
-                <span class="sat-click-badge">Clic en mapa = Predecir punto</span>
+                <span class="sat-click-badge">Hacé clic en el mapa para consultar un punto</span>
               </div>
-              <div id="hero-sat-cursor-probe" class="sat-probe-bar mono">Mueve el cursor sobre el mapa GOES-19 para leer Lat/Lon, elevación solar y píxel</div>
+              <div id="hero-sat-cursor-probe" class="sat-probe-bar mono">Mové el cursor sobre el mapa GOES-19 para leer coordenadas, altura del sol y detalle del punto</div>
               <div class="sat-caption">
-                <span id="hero-sat-band-label">1. GeoColor (True Color / IR)</span>
-                <span id="hero-sat-ssa-status" class="mono">Sector SSA activo</span>
+                <span id="hero-sat-band-label">1. GeoColor · Color natural de día e infrarrojo de noche</span>
+                <span id="hero-sat-ssa-status" class="mono">Sector Cono Sur activo</span>
               </div>
             </div>
 
             <div class="hero-roi-side">
               <div class="roi-zoom-header">
-                <span class="telemetry-label">Zoom en Vivo del Recorte ROI</span>
+                <span class="telemetry-label">Zoom regional en vivo</span>
                 <span id="hero-sat-badge" class="badge badge-info">---</span>
               </div>
               <div class="roi-zoom-stage" id="hero-roi-zoom-stage">
@@ -290,23 +292,23 @@
                   <div id="hero-sat-nubes" class="telemetry-val mono">--%</div>
                 </div>
                 <div class="telemetry-cell">
-                  <div class="telemetry-label">Topes Fríos</div>
+                  <div class="telemetry-label">Nubes de tormenta</div>
                   <div id="hero-sat-b13" class="telemetry-val mono">--%</div>
                 </div>
                 <div class="telemetry-cell">
-                  <div class="telemetry-label">Rayos GLM</div>
+                  <div class="telemetry-label">Rayos · GLM</div>
                   <div id="hero-sat-rayos" class="telemetry-val mono">--</div>
                 </div>
                 <div class="telemetry-cell">
-                  <div class="telemetry-label">Pseudo-NDVI</div>
+                  <div class="telemetry-label">Vigor vegetal · NDVI</div>
                   <div id="hero-sat-ndvi" class="telemetry-val mono">--</div>
                 </div>
                 <div class="telemetry-cell">
-                  <div class="telemetry-label">Focos Calor</div>
+                  <div class="telemetry-label">Focos de calor</div>
                   <div id="hero-sat-focos" class="telemetry-val mono">--</div>
                 </div>
                 <div class="telemetry-cell">
-                  <div class="telemetry-label">Elev. Solar</div>
+                  <div class="telemetry-label">Altura solar</div>
                   <div id="hero-sat-solar" class="telemetry-val mono">--°</div>
                 </div>
               </div>
@@ -317,7 +319,7 @@
         <!-- Nowcasting 6h -->
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Nowcasting Horario (Próximas 6 Horas)</h2>
+            <h2 class="card-title">Hora por hora · Próximas 6 horas</h2>
             <span id="baro-interp" class="card-subtitle"></span>
           </div>
           <div id="nowcast-grid" class="nowcast-grid"></div>
@@ -327,11 +329,11 @@
         <div class="grid-2">
           <article class="card">
             <div class="card-header">
-              <h2 class="card-title">Temperatura y Precipitación (72h)</h2>
+              <h2 class="card-title">Temperatura y lluvia en los próximos 3 días</h2>
               <div class="chart-legend">
-                <span><i class="legend-dot" style="background:var(--chart-temp)"></i>Temp (°C)</span>
-                <span><i class="legend-dot" style="background:var(--chart-rain)"></i>Lluvia (mm)</span>
-                <span><i class="legend-dot" style="background:var(--chart-prob)"></i>Prob (%)</span>
+                <span><i class="legend-dot" style="background:var(--chart-temp)"></i>Temperatura · °C</span>
+                <span><i class="legend-dot" style="background:var(--chart-rain)"></i>Lluvia · mm</span>
+                <span><i class="legend-dot" style="background:var(--chart-prob)"></i>Probabilidad · %</span>
               </div>
             </div>
             <div class="chart-container" id="chart-temp-rain"></div>
@@ -339,10 +341,10 @@
 
           <article class="card">
             <div class="card-header">
-              <h2 class="card-title">Presión Barométrica y Ráfagas (72h)</h2>
+              <h2 class="card-title">Presión atmosférica y ráfagas en los próximos 3 días</h2>
               <div class="chart-legend">
-                <span><i class="legend-dot" style="background:var(--chart-pres)"></i>Presión (hPa)</span>
-                <span><i class="legend-dot" style="background:var(--chart-wind)"></i>Ráfagas (km/h)</span>
+                <span><i class="legend-dot" style="background:var(--chart-pres)"></i>Presión · hPa</span>
+                <span><i class="legend-dot" style="background:var(--chart-wind)"></i>Ráfagas · km/h</span>
               </div>
             </div>
             <div class="chart-container" id="chart-pres-wind"></div>
@@ -353,7 +355,7 @@
         <div class="grid-2">
           <article class="card">
             <div class="card-header">
-              <h2 class="card-title">Rosa de Vientos y Ráfagas (72h)</h2>
+              <h2 class="card-title">Rosa de vientos y ráfagas · Próximos 3 días</h2>
               <span id="wind-rose-meta" class="card-subtitle mono">Dirección dominante: --</span>
             </div>
             <div class="chart-container wind-rose-container" id="chart-wind-rose"></div>
@@ -361,24 +363,24 @@
 
           <article class="card">
             <div class="card-header">
-              <h2 class="card-title">Ventana Agro-Ambiental y Solar</h2>
+              <h2 class="card-title">Pulso agroambiental y energía solar</h2>
               <span id="agro-status-badge" class="badge badge-info">---</span>
             </div>
             <div class="telemetry-strip agro-metrics-grid" style="margin-bottom:14px;">
               <div class="telemetry-cell">
-                <div class="telemetry-label">Déficit Vapor (VPD)</div>
+                <div class="telemetry-label">Sequedad del aire · VPD</div>
                 <div id="agro-vpd" class="telemetry-val mono">-- kPa</div>
-                <div class="telemetry-sub">Demanda evaporativa</div>
+                <div class="telemetry-sub">Qué tan rápido se seca el ambiente</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Humedad Suelo</div>
+                <div class="telemetry-label">Humedad del suelo</div>
                 <div id="agro-soil" class="telemetry-val mono">--</div>
-                <div class="telemetry-sub">Capa 0–7 cm</div>
+                <div class="telemetry-sub">Superficie · primeros 7 cm</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Sol y UV Hoy</div>
+                <div class="telemetry-label">Horas de sol e índice UV</div>
                 <div id="agro-sun-uv" class="telemetry-val mono">-- h / UV --</div>
-                <div id="agro-solar-elev" class="telemetry-sub mono">Elevación --°</div>
+                <div id="agro-solar-elev" class="telemetry-sub mono">Altura del sol --°</div>
               </div>
             </div>
             <p id="agro-advice" style="margin:0;font-size:0.88rem;color:var(--ink-secondary);"></p>
@@ -388,10 +390,10 @@
         <!-- Update 10: Meteograma CAPE, Humedad Relativa y UV 72h -->
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Potencial Convectivo (CAPE), Humedad Relativa y Radiación UV (72h)</h2>
+            <h2 class="card-title">Energía de tormentas · CAPE, humedad del aire y radiación UV en 3 días</h2>
             <div class="chart-legend">
-              <span><i class="legend-dot" style="background:var(--chart-prob)"></i>CAPE (J/kg)</span>
-              <span><i class="legend-dot" style="background:var(--chart-pres)"></i>Humedad (%)</span>
+              <span><i class="legend-dot" style="background:var(--chart-prob)"></i>Energía CAPE · J/kg</span>
+              <span><i class="legend-dot" style="background:var(--chart-pres)"></i>Humedad · %</span>
               <span><i class="legend-dot" style="background:var(--chart-wind)"></i>Índice UV</span>
             </div>
           </div>
@@ -401,7 +403,7 @@
         <!-- 7-Day Forecast Table -->
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Pronóstico Extendido Diario</h2>
+            <h2 class="card-title">Pronóstico extendido día por día</h2>
             <span id="daily-summary-meta" class="card-subtitle"></span>
           </div>
           <div class="table-wrap">
@@ -409,12 +411,12 @@
               <thead>
                 <tr>
                   <th>Fecha</th>
-                  <th>Condición</th>
-                  <th>Rango Térmico (Mín / Máx)</th>
-                  <th>Lluvia (Prob.)</th>
-                  <th>Ráfagas Máx</th>
-                  <th>UV Máx</th>
-                  <th>ET0 (mm)</th>
+                  <th>Estado del cielo</th>
+                  <th>Mínima y máxima</th>
+                  <th>Lluvia y probabilidad</th>
+                  <th>Ráfagas máximas</th>
+                  <th>Índice UV máx.</th>
+                  <th>Demanda de agua · ET0</th>
                 </tr>
               </thead>
               <tbody id="daily-table-body"></tbody>
@@ -431,8 +433,8 @@
             <div class="agent-header-row">
               <div class="agent-avatar" aria-hidden="true">🧭</div>
               <div>
-                <h2 class="card-title">Tu Meteorólogo Especialista — Preguntá en Lenguaje Común</h2>
-                <span class="card-subtitle">Diseñado para cualquier persona sin conocimientos previos: te explica cómo influye el tiempo del día, la semana y los meses</span>
+                <h2 class="card-title">Tu Meteorólogo Especialista · Preguntá en palabras simples</h2>
+                <span class="card-subtitle">Pensado para cualquier persona sin conocimientos previos: te explica cómo influye el tiempo hoy, esta semana y en los próximos meses</span>
               </div>
             </div>
             <div class="agent-profile-controls">
@@ -470,12 +472,12 @@
           </form>
 
           <details class="llm-details">
-            <summary>Conectar un asistente de lenguaje externo opcional (Ollama local o servicio compatible)</summary>
-            <p class="llm-note">Se guarda únicamente en tu navegador. Si dejás estos campos vacíos, funciona con el meteorólogo inteligente integrado de forma inmediata.</p>
+            <summary>Conectar un asistente de lenguaje externo opcional · Ollama local o servicio compatible</summary>
+            <p class="llm-note">Se guarda únicamente en tu navegador. Si dejás estos campos vacíos, funciona de inmediato con el meteorólogo integrado.</p>
             <div class="llm-grid">
-              <input id="input-llm-endpoint" class="input input-sm" type="url" placeholder="Dirección del modelo (ej. http://localhost:11434/v1/chat/completions)" />
-              <input id="input-llm-model" class="input input-sm" type="text" placeholder="Nombre del modelo (ej. llama3.2)" />
-              <input id="input-llm-key" class="input input-sm" type="password" placeholder="Clave opcional (vacío si es local)" />
+              <input id="input-llm-endpoint" class="input input-sm" type="url" placeholder="Dirección del modelo · ej. http://localhost:11434/v1/chat/completions" />
+              <input id="input-llm-model" class="input input-sm" type="text" placeholder="Nombre del modelo · ej. llama3.2" />
+              <input id="input-llm-key" class="input input-sm" type="password" placeholder="Clave opcional · dejalo vacío si es local" />
               <button id="btn-llm-save" class="btn btn-ghost btn-sm" type="button">Guardar conexión</button>
             </div>
             <div id="llm-status" class="card-subtitle" style="margin-top:6px;"></div>
@@ -486,7 +488,7 @@
         <article class="card" id="card-auto-newsroom">
           <div class="card-header">
             <div>
-              <h2 class="card-title">📰 Redacción Autónoma — Difusión y Concientización Climática</h2>
+              <h2 class="card-title">📰 Redacción Autónoma · Difusión y concientización climática</h2>
               <span id="auto-editorial-meta" class="card-subtitle">Cuatro agentes especialistas analizan el planeta y redactan una nueva edición cada 6 horas</span>
             </div>
             <span class="badge badge-ok">Autoactualizable</span>
@@ -502,8 +504,8 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Síntesis Interrelacionada en Lenguaje Simple</h2>
-              <span class="card-subtitle">Conectamos atmósfera, satélite GOES-19, ríos, mar, relieve, suelo, aire, sismos, NASA y actividad solar</span>
+              <h2 class="card-title">Síntesis integrada del día en palabras claras</h2>
+              <span class="card-subtitle">Cruzamos atmósfera, satélite GOES-19, ríos, mar, relieve, suelo, aire, sismos, alertas NASA y actividad solar</span>
             </div>
             <button id="btn-voice-brief-2" class="btn btn-primary btn-sm" type="button">
               🔊 Escuchar en voz alta
@@ -520,7 +522,7 @@
           <article class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Mapa Vivo de Causa y Efecto</h2>
+                <h2 class="card-title">Mapa vivo de causas y efectos</h2>
                 <span class="card-subtitle">Tocá cualquier dominio para ver cómo influye en los demás</span>
               </div>
             </div>
@@ -531,10 +533,10 @@
 
           <article class="card">
             <div class="card-header">
-              <h2 class="card-title">Detalle de la Conexión</h2>
+              <h2 class="card-title">Cómo se conectan estas variables</h2>
             </div>
             <div id="causal-node-detail" class="causal-detail-box">
-              <p style="color:var(--ink-muted);">Seleccioná un nodo en el mapa para explorar sus relaciones.</p>
+              <p style="color:var(--ink-muted);">Tocá cualquier círculo del mapa para explorar cómo influye en el resto.</p>
             </div>
           </article>
         </div>
@@ -543,7 +545,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">¿Puedo... hoy? — Recomendaciones para la Vida Real</h2>
+              <h2 class="card-title">¿Conviene hoy? · Recomendaciones prácticas para el día</h2>
               <span class="card-subtitle">Traducimos todos los indicadores en respuestas directas de 0 a 100</span>
             </div>
           </div>
@@ -554,7 +556,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Escuela del Tiempo en 1 Minuto</h2>
+              <h2 class="card-title">Escuela del tiempo en un minuto</h2>
               <span class="card-subtitle">Mini guías claras para entender el cielo, las estaciones y los pronósticos sin ser experto</span>
             </div>
             <span id="meteo-academy-progress" class="badge badge-info mono">0/5 conceptos aprendidos</span>
@@ -566,7 +568,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Fuentes Científicas Públicas Conectadas</h2>
+              <h2 class="card-title">Fuentes científicas abiertas conectadas</h2>
               <span id="extra-sources-status" class="card-subtitle">Esperando primera consulta...</span>
             </div>
           </div>
@@ -577,7 +579,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Diccionario Vivo — Todos los Valores en Palabras Simples</h2>
+              <h2 class="card-title">Diccionario vivo · Cada indicador explicado en lenguaje cotidiano</h2>
               <span class="card-subtitle">Tocá cualquier tarjeta para ver analogías cotidianas y en qué nivel está tu ciudad ahora</span>
             </div>
           </div>
@@ -590,74 +592,100 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Explorador Histórico Libre — ¿Cómo cambió el clima desde 1950?</h2>
-              <span id="hist-status" class="card-subtitle">Elegí la variable, la franja temporal, la fecha del año y los años que quieras comparar con datos abiertos ERA5</span>
+              <h2 class="card-title">Explorador Histórico del Clima · ¿Cómo cambió este lugar desde 1950?</h2>
+              <span id="hist-status" class="card-subtitle">Elegí un punto en el mapa, definí la variable y compará cualquier combinación de años desde 1950 hasta hoy</span>
             </div>
-            <span class="badge badge-info">Fuente: Open-Meteo Archive (ERA5 · 1950–hoy)</span>
+            <span class="badge badge-info">Reanálisis climático ERA5 · 1950 a hoy</span>
           </div>
 
-          <!-- Barra de libertad para el usuario -->
+          <!-- Mapa interactivo del punto histórico -->
+          <div class="hist-map-card">
+            <div class="hist-map-head">
+              <div>
+                <strong>🗺️ Punto geográfico en análisis</strong>
+                <span class="telemetry-sub" style="margin-left:8px;">Hacé clic en cualquier lugar del mapa para consultar su historial desde 1950</span>
+              </div>
+              <span id="hist-map-coords" class="badge badge-ok mono">--°, --°</span>
+            </div>
+            <div id="hist-map-container" class="hist-map-stage" aria-label="Mapa interactivo para elegir ubicación histórica">
+              <div id="hist-map-fallback" class="hist-map-fallback"></div>
+            </div>
+          </div>
+
+          <!-- Paso 1: Variable, franja y fecha -->
           <div class="hist-controls-bar">
             <div class="field">
-              <label for="select-hist-metric">Variable climática</label>
+              <label for="select-hist-metric">1. Variable climática</label>
               <select id="select-hist-metric" class="select select-xs">
-                <option value="tempMedia">Temperatura media (°C)</option>
-                <option value="tempMax">Temperatura máxima (°C)</option>
-                <option value="tempMin">Temperatura mínima (°C)</option>
-                <option value="lluviaTotal">Lluvia acumulada (mm)</option>
-                <option value="vientoMax">Ráfagas máximas (km/h)</option>
-                <option value="radiacion">Energía solar acumulada (MJ/m²)</option>
-                <option value="et0Total">Demanda de agua · ET0 (mm)</option>
+                <option value="tempMedia">Temperatura media · °C</option>
+                <option value="tempMax">Temperatura máxima · °C</option>
+                <option value="tempMin">Temperatura mínima · °C</option>
+                <option value="lluviaTotal">Lluvia acumulada · mm</option>
+                <option value="vientoMax">Ráfagas máximas · km/h</option>
+                <option value="radiacion">Energía solar acumulada · MJ/m²</option>
+                <option value="et0Total">Demanda de agua · ET0 en mm</option>
               </select>
             </div>
             <div class="field">
-              <label for="select-hist-window">Franja temporal</label>
+              <label for="select-hist-window">2. Franja temporal</label>
               <select id="select-hist-window" class="select select-xs">
-                <option value="7">7 días (semana)</option>
-                <option value="15">15 días (quincena)</option>
-                <option value="30">30 días (mes)</option>
-                <option value="90">90 días (estación)</option>
+                <option value="7">7 días · Una semana</option>
+                <option value="15">15 días · Quincena</option>
+                <option value="30">30 días · Un mes</option>
+                <option value="90">90 días · Una estación</option>
               </select>
             </div>
             <div class="field">
-              <label for="input-hist-date">Fecha de referencia</label>
+              <label for="input-hist-date">3. Fecha del calendario</label>
               <input id="input-hist-date" class="input input-sm mono" type="date" />
             </div>
-            <div class="field">
-              <label for="input-hist-add-year">Sumar año (1950–hoy)</label>
-              <div style="display:flex;gap:6px;">
-                <input id="input-hist-add-year" class="input input-sm mono" type="number" min="1950" max="2026" placeholder="Ej. 1975" style="width:98px;" />
-                <button id="btn-hist-add-year" class="btn btn-ghost btn-sm" type="button">+ Sumar</button>
-              </div>
-            </div>
-            <div class="field" style="align-self:end;">
-              <button id="btn-hist-run" class="btn btn-primary btn-sm" type="button">Comparar</button>
+            <div class="field" style="align-self:end;margin-left:auto;">
+              <button id="btn-hist-run" class="btn btn-ghost btn-sm" type="button">↻ Actualizar comparación</button>
             </div>
           </div>
 
-          <div class="hist-years-row">
-            <span class="quick-label">Años comparados:</span>
-            <div id="hist-years-chips" class="quick-chips"></div>
+          <!-- Paso 2: Selector claro de años + botón prominente Agregar año -->
+          <div class="hist-years-panel">
+            <div class="hist-add-year-row">
+              <div class="hist-add-group">
+                <label for="input-hist-add-year" class="hist-add-label">4. Sumar otro año a la comparación · desde 1950 hasta hoy:</label>
+                <div class="hist-add-inputs">
+                  <input id="input-hist-add-year" class="input input-sm mono" type="number" min="1950" max="2026" placeholder="Ej. 1951" style="width:112px;" />
+                  <button id="btn-hist-add-year" class="btn btn-primary btn-sm" type="button">+ Agregar año</button>
+                </div>
+              </div>
+              <div class="hist-presets-group" id="hist-year-presets">
+                <span class="quick-label">Atajos rápidos:</span>
+                <button class="sat-chip" type="button" data-preset="reciente">Últimos 20 años</button>
+                <button class="sat-chip" type="button" data-preset="decadas">Cada década</button>
+                <button class="sat-chip" type="button" data-preset="desde1950">Desde 1950</button>
+              </div>
+            </div>
+            <div id="hist-add-feedback" class="hist-add-feedback" aria-live="polite"></div>
+            <div class="hist-years-row" style="margin-bottom:0;margin-top:8px;">
+              <span class="quick-label">Años activos en el gráfico:</span>
+              <div id="hist-years-chips" class="quick-chips"></div>
+            </div>
           </div>
 
           <div class="grid-4" style="margin-bottom:16px;">
             <div class="kpi-tile">
-              <div class="telemetry-label">Anomalía vs Promedio</div>
+              <div class="telemetry-label">Diferencia frente al promedio</div>
               <div id="hist-kpi-temp" class="telemetry-val mono">-- °C</div>
               <div id="hist-kpi-temp-sub" class="telemetry-sub">Respecto a años anteriores</div>
             </div>
             <div class="kpi-tile">
-              <div class="telemetry-label">Promedio Histórico</div>
+              <div class="telemetry-label">Promedio histórico</div>
               <div id="hist-kpi-rain" class="telemetry-val mono">--</div>
               <div id="hist-kpi-rain-sub" class="telemetry-sub">Referencia de la serie</div>
             </div>
             <div class="kpi-tile">
-              <div class="telemetry-label">Año Récord Máximo</div>
+              <div class="telemetry-label">Año récord más alto</div>
               <div id="hist-kpi-hot" class="telemetry-val mono">----</div>
               <div id="hist-kpi-hot-sub" class="telemetry-sub">Valor más alto</div>
             </div>
             <div class="kpi-tile">
-              <div class="telemetry-label">Año Récord Mínimo</div>
+              <div class="telemetry-label">Año récord más bajo</div>
               <div id="hist-kpi-wet" class="telemetry-val mono">----</div>
               <div id="hist-kpi-wet-sub" class="telemetry-sub">Valor más bajo</div>
             </div>
@@ -665,11 +693,11 @@
 
           <div class="grid-2">
             <div class="hist-chart-card">
-              <h3 id="hist-chart-main-title">Temperatura media (franja seleccionada)</h3>
+              <h3 id="hist-chart-main-title">Temperatura media · franja elegida</h3>
               <div id="chart-historico-temp"></div>
             </div>
             <div class="hist-chart-card">
-              <h3 id="hist-chart-sec-title">Lluvia acumulada (franja seleccionada)</h3>
+              <h3 id="hist-chart-sec-title">Lluvia acumulada · franja elegida</h3>
               <div id="chart-historico-lluvia"></div>
             </div>
           </div>
@@ -678,7 +706,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Cómo influye el tiempo: Día, Semana y Meses</h2>
+              <h2 class="card-title">Cómo actúa el clima en tres escalas · Día, semana y meses</h2>
               <span class="card-subtitle">Entendé las tres escalas temporales en un vistazo</span>
             </div>
           </div>
@@ -710,7 +738,7 @@
             <div>
               <div class="card-header" style="margin-bottom:10px;">
                 <div>
-                  <h2 id="moon-phase-name" class="card-title">🌙 Fase Lunar Actual</h2>
+                  <h2 id="moon-phase-name" class="card-title">🌙 Fase lunar actual</h2>
                   <span class="card-subtitle">Cálculo astronómico en tiempo real conectado con el cielo de tu ciudad</span>
                 </div>
                 <span id="moon-sign-now" class="badge badge-info">Luna en --</span>
@@ -722,7 +750,7 @@
                   <div class="telemetry-sub">Cara visible iluminada</div>
                 </div>
                 <div class="telemetry-cell">
-                  <div class="telemetry-label">Edad del Ciclo</div>
+                  <div class="telemetry-label">Edad del ciclo</div>
                   <div id="moon-age" class="telemetry-val mono">--</div>
                   <div class="telemetry-sub">Ciclo lunar completo</div>
                 </div>
@@ -741,24 +769,24 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Conexiones de la Luna con el Clima y la Naturaleza</h2>
+              <h2 class="card-title">Vínculos de la Luna con el mar, el cielo y la huerta</h2>
               <span class="card-subtitle">Cómo interactúa la fase lunar de hoy con mareas, visibilidad nocturna y jardín</span>
             </div>
           </div>
           <div class="decisions-grid">
             <div class="decision-card decision-info">
               <div class="decision-top"><span class="decision-icon">🌊</span><span class="badge badge-info">Astronomía</span></div>
-              <div class="decision-title">Mareas y Costas</div>
+              <div class="decision-title">Mareas y costas</div>
               <p id="moon-conn-tides" class="decision-reason">--</p>
             </div>
             <div class="decision-card decision-ok">
-              <div class="decision-top"><span class="decision-icon">🔭</span><span class="badge badge-ok">Cielo de Hoy</span></div>
-              <div class="decision-title">Visibilidad Nocturna</div>
+              <div class="decision-top"><span class="decision-icon">🔭</span><span class="badge badge-ok">Cielo de hoy</span></div>
+              <div class="decision-title">Visibilidad nocturna</div>
               <p id="moon-conn-sky" class="decision-reason">--</p>
             </div>
             <div class="decision-card decision-warn">
               <div class="decision-top"><span class="decision-icon">🌿</span><span class="badge badge-warn">Tradición agrícola</span></div>
-              <div class="decision-title">Calendario de Huerta y Jardín</div>
+              <div class="decision-title">Calendario de huerta y jardín</div>
               <p id="moon-conn-garden" class="decision-reason">--</p>
             </div>
           </div>
@@ -768,8 +796,8 @@
         <article class="card horo-card" id="card-horoscopo-lunar">
           <div class="card-header">
             <div>
-              <h2 class="card-title">✨ Horóscopo Lunar del Día</h2>
-              <span class="card-subtitle">Lectura simbólica y cultural combinando tu signo con el tránsito lunar actual y el clima de hoy</span>
+              <h2 class="card-title">✨ Lectura simbólica y horóscopo lunar del día</h2>
+              <span class="card-subtitle">Lectura simbólica y cultural que combina tu signo con el tránsito lunar actual y el tiempo de hoy</span>
             </div>
             <div class="horo-picker">
               <label for="select-user-sign" class="telemetry-label" style="margin:0;">Tu signo:</label>
@@ -795,22 +823,22 @@
       <section id="panel-clima" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-clima">
         <div class="grid-4">
           <div class="kpi-tile">
-            <div class="telemetry-label">Estado Hídrico</div>
+            <div class="telemetry-label">Balance de agua</div>
             <div id="clima-estado" class="telemetry-val" style="font-size:1.05rem;">---</div>
             <div id="clima-proyeccion" class="telemetry-sub"></div>
           </div>
           <div class="kpi-tile">
-            <div class="telemetry-label">Saldo Hídrico (P − ET0)</div>
+            <div class="telemetry-label">Saldo hídrico · Lluvia menos ET0</div>
             <div id="clima-saldo" class="telemetry-val mono">-- mm</div>
-            <div id="clima-aridez" class="telemetry-sub mono">Relación P/ET0: --</div>
+            <div id="clima-aridez" class="telemetry-sub mono">Equilibrio lluvia / evaporación: --</div>
           </div>
           <div class="kpi-tile">
-            <div class="telemetry-label">Humedad de Suelo (0–7 cm)</div>
+            <div class="telemetry-label">Humedad del suelo · primeros 7 cm</div>
             <div id="clima-suelo" class="telemetry-val mono">--</div>
-            <div id="clima-lluvia-fut" class="telemetry-sub mono">Lluvia 7d prev.: -- mm</div>
+            <div id="clima-lluvia-fut" class="telemetry-sub mono">Lluvia prevista 7 días: -- mm</div>
           </div>
           <div class="kpi-tile">
-            <div class="telemetry-label">Anomalía Térmica 7d</div>
+            <div class="telemetry-label">Desvío térmico semanal</div>
             <div id="clima-anomalia" class="telemetry-val mono">-- °C</div>
             <div id="clima-tendencia" class="telemetry-sub"></div>
           </div>
@@ -818,10 +846,10 @@
 
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Balance Hídrico Climático (Precipitación Diaria vs Evapotranspiración ET0)</h2>
+            <h2 class="card-title">Balance hídrico diario · Lluvia frente a demanda de agua ET0</h2>
             <div class="chart-legend">
-              <span><i class="legend-dot" style="background:var(--chart-rain)"></i>Lluvia diaria (mm)</span>
-              <span><i class="legend-dot" style="background:var(--chart-et0)"></i>ET0 diaria (mm)</span>
+              <span><i class="legend-dot" style="background:var(--chart-rain)"></i>Lluvia diaria · mm</span>
+              <span><i class="legend-dot" style="background:var(--chart-et0)"></i>Evapotranspiración ET0 · mm</span>
             </div>
           </div>
           <div class="chart-container" id="chart-hidrico"></div>
@@ -831,8 +859,8 @@
         <article class="card" id="card-crop-simulator">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Producción, Cultivos y Cuidado Ambiental por Zona Geográfica</h2>
-              <span class="card-subtitle">Tocá cualquier región del mapa para vincular su clima real con sus cultivos, estado de siembra/cosecha y necesidad de agua</span>
+              <h2 class="card-title">Cultivos, suelo y cuidado ambiental por región</h2>
+              <span class="card-subtitle">Tocá cualquier región del mapa para cruzar su clima real con los cultivos, la siembra, la cosecha y el agua disponible</span>
             </div>
             <span id="sim-status-badge" class="badge badge-info">---</span>
           </div>
@@ -890,14 +918,14 @@
             </div>
           </div>
 
-          <h3 style="margin:16px 0 10px 0;font-size:0.94rem;">Estado actual para Siembra, Cosecha y Conservación</h3>
+          <h3 style="margin:16px 0 10px 0;font-size:0.94rem;">Ventana actual para siembra, cosecha y cuidado del suelo</h3>
           <div id="agro-sow-harvest-grid" class="decisions-grid"></div>
 
           <!-- Laboratorio Creativo de Cultivos Experimentales -->
           <div class="exp-crop-lab">
             <div class="exp-crop-lab-head">
               <div>
-                <h3 style="margin:0;font-size:0.96rem;">🧪 Laboratorio Creativo — Probá Otros Cultivos en Este Lugar</h3>
+                <h3 style="margin:0;font-size:0.96rem;">🧪 Laboratorio de cultivos · Probá otras especies en este lugar</h3>
                 <span class="card-subtitle">Poné a prueba ideas regenerativas o sumá tu propio cultivo para ver cómo respondería al clima real de esta zona</span>
               </div>
             </div>
@@ -919,9 +947,9 @@
               <div class="field">
                 <label for="select-custom-crop-water">Necesidad de agua</label>
                 <select id="select-custom-crop-water" class="select select-xs">
-                  <option value="baja">Baja (secano)</option>
+                  <option value="baja">Baja · secano</option>
                   <option value="media" selected>Media</option>
-                  <option value="alta">Alta (riego frecuente)</option>
+                  <option value="alta">Alta · riego frecuente</option>
                 </select>
               </div>
               <div class="field">
@@ -941,7 +969,7 @@
 
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Diagnóstico Climático Detallado</h2>
+            <h2 class="card-title">Claves climáticas del período</h2>
           </div>
           <ul id="clima-hallazgos" class="findings-list"></ul>
         </article>
@@ -963,10 +991,10 @@
           <div class="kpi-tile">
             <div class="telemetry-label">Partículas en Suspensión</div>
             <div id="amb-pm" class="telemetry-val mono">-- / --</div>
-            <div id="amb-pm-sub" class="telemetry-sub mono">Finas PM2.5 / Polvo PM10</div>
+            <div id="amb-pm-sub" class="telemetry-sub mono">Finas PM2.5 · Polvo PM10</div>
           </div>
           <div class="kpi-tile">
-            <div class="telemetry-label">Peligro de Incendios</div>
+            <div class="telemetry-label">Riesgo de incendios</div>
             <div id="amb-fire-score" class="telemetry-val mono">-- / 100</div>
             <div class="meter-track"><div id="amb-fire-bar" class="meter-fill" style="width:0%"></div></div>
           </div>
@@ -976,7 +1004,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Evolución de la Calidad del Aire en los Próximos Tres Días</h2>
+              <h2 class="card-title">Calidad del aire en los próximos 3 días</h2>
               <span class="card-subtitle">Las franjas horizontales de color muestran de un vistazo cuándo el aire está limpio y cuándo conviene cuidarse</span>
             </div>
             <div class="chart-legend">
@@ -997,7 +1025,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Gases y Aerosoles en el Aire — Qué son y quién los produce</h2>
+              <h2 class="card-title">Gases y partículas en el aire · Qué son y de dónde vienen</h2>
               <span class="card-subtitle">Cada sustancia tiene un origen concreto en la ciudad, el campo o la naturaleza</span>
             </div>
           </div>
@@ -1048,8 +1076,8 @@
           <article class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Recomendaciones para tu Salud y el Entorno</h2>
-                <span class="card-subtitle">Acciones prácticas según el aire de hoy</span>
+                <h2 class="card-title">Recomendaciones para cuidarte hoy</h2>
+                <span class="card-subtitle">Acciones prácticas según la calidad del aire actual</span>
               </div>
             </div>
             <ul id="amb-recomendaciones" class="findings-list"></ul>
@@ -1058,8 +1086,8 @@
           <article class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">¿Qué significan US AQI, EU AQI, PM2.5 y PM10?</h2>
-                <span class="card-subtitle">Referencia rápida en palabras cotidianas</span>
+                <h2 class="card-title">Guía rápida · Qué miden US AQI, EU AQI, PM2.5 y PM10</h2>
+                <span class="card-subtitle">Referencia práctica en palabras cotidianas</span>
               </div>
             </div>
             <div class="aqi-ref-list">
@@ -1085,7 +1113,7 @@
 
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Lectura Ambiental del Día</h2>
+            <h2 class="card-title">Síntesis ambiental de la jornada</h2>
           </div>
           <ul id="amb-hallazgos" class="findings-list"></ul>
         </article>
@@ -1096,7 +1124,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Pulso Climático Mundial en Vivo</h2>
+              <h2 class="card-title">Pulso climático del planeta en vivo</h2>
               <span class="card-subtitle">Tocá cualquier ciudad del planeta para abrir su pronóstico local completo</span>
             </div>
             <span class="badge badge-ok">Tiempo real global</span>
@@ -1107,7 +1135,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">El Planeta desde el Espacio en Vivo</h2>
+              <h2 class="card-title">La Tierra en vivo desde satélites meteorológicos</h2>
               <span class="card-subtitle">Satélites meteorológicos públicos observando América, el Pacífico, Asia y Oceanía en este instante</span>
             </div>
             <button id="btn-refresh-world-sats" class="btn btn-ghost btn-sm" type="button">Actualizar vistas</button>
@@ -1118,13 +1146,13 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Cámaras Públicas en Vivo alrededor del Mundo</h2>
+              <h2 class="card-title">Cámaras públicas en vivo alrededor del mundo</h2>
               <span class="card-subtitle">Selección verificada de transmisiones abiertas, científicas y gratuitas sin muros de pago</span>
             </div>
           </div>
           <div class="sat-presets" id="world-cam-filters" style="margin-bottom:14px;">
             <button class="sat-chip active" data-wcat="all" type="button">Todas</button>
-            <button class="sat-chip" data-wcat="directas" type="button">📡 En vivo aquí</button>
+            <button class="sat-chip" data-wcat="directas" type="button">📡 En directo</button>
             <button class="sat-chip" data-wcat="america" type="button">🌎 América</button>
             <button class="sat-chip" data-wcat="europa" type="button">🌍 Europa</button>
             <button class="sat-chip" data-wcat="asia" type="button">🌏 Asia</button>
@@ -1141,7 +1169,7 @@
         <article class="card" id="card-live-cams-map">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Mapa Interactivo de Satélite, Lluvia y Viento</h2>
+              <h2 class="card-title">Mapa interactivo de nubes, lluvia y viento</h2>
               <span class="card-subtitle">Centrado en tu ubicación actual · Con enlaces verificados a radares y cámaras públicas gratuitas</span>
             </div>
             <div class="sat-presets" id="live-map-layers">
@@ -1163,7 +1191,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Visor Satelital GOES-19 en Vivo</h2>
+              <h2 class="card-title">Visor satelital GOES-19 en vivo</h2>
               <span class="card-subtitle">Explorá las distintas vistas del satélite sobre el Cono Sur y hacé clic en cualquier punto del mapa para consultar ese lugar</span>
             </div>
             <button id="btn-run-full-sat" class="btn btn-primary btn-sm" type="button">
@@ -1173,36 +1201,36 @@
 
           <div class="sat-controls">
             <div class="sat-presets" id="sat-presets">
-              <button class="sat-chip active" data-band="01_GeoColor" type="button">GeoColor</button>
-              <button class="sat-chip" data-band="02_GLM_Lightning" type="button">Rayos GLM</button>
-              <button class="sat-chip" data-band="21_Band13_CleanIR" type="button">B13 IR Limpio</button>
-              <button class="sat-chip" data-band="03_AirMass" type="button">AirMass RGB</button>
-              <button class="sat-chip" data-band="04_Sandwich" type="button">Sandwich RGB</button>
-              <button class="sat-chip" data-band="07_FireTemp" type="button">Fire Temp</button>
-              <button class="sat-chip" data-band="08_Dust" type="button">Dust RGB</button>
-              <button class="sat-chip" data-band="11_Band03_Veggie" type="button">B03 Veggie</button>
-              <button class="sat-chip" data-band="13_Band05_SnowIce" type="button">B05 Nieve/Hielo</button>
+              <button class="sat-chip active" data-band="01_GeoColor" type="button">Color real · GeoColor</button>
+              <button class="sat-chip" data-band="02_GLM_Lightning" type="button">Rayos · GLM</button>
+              <button class="sat-chip" data-band="21_Band13_CleanIR" type="button">Nubes altas · IR B13</button>
+              <button class="sat-chip" data-band="03_AirMass" type="button">Masas de aire · AirMass</button>
+              <button class="sat-chip" data-band="04_Sandwich" type="button">Tormentas · Sandwich</button>
+              <button class="sat-chip" data-band="07_FireTemp" type="button">Focos de calor · Fire</button>
+              <button class="sat-chip" data-band="08_Dust" type="button">Polvo en aire · Dust</button>
+              <button class="sat-chip" data-band="11_Band03_Veggie" type="button">Vegetación · B03</button>
+              <button class="sat-chip" data-band="13_Band05_SnowIce" type="button">Nieve y hielo · B05</button>
             </div>
 
             <div class="sat-roi-controls">
               <label class="toggle-label" for="chk-show-roi">
                 <input id="chk-show-roi" type="checkbox" checked />
-                Mostrar ROI
+                Mostrar recuadro regional
               </label>
               <label class="toggle-label" for="chk-sat-compare">
                 <input id="chk-sat-compare" type="checkbox" />
-                Comparar A/B
+                Comparar dos vistas
               </label>
               <select id="select-sat-band" class="select" style="height:34px;min-width:210px;font-size:0.82rem;"></select>
               <select id="select-sat-compare-band" class="select" style="height:34px;min-width:210px;font-size:0.82rem;display:none;" aria-label="Banda B para comparación"></select>
             </div>
           </div>
 
-          <div id="sat-stage" class="sat-stage sat-stage-interactive" title="Haz clic en cualquier punto para consultar esa ubicación">
+          <div id="sat-stage" class="sat-stage sat-stage-interactive" title="Hacé clic en cualquier punto para consultar esa ubicación">
             <img id="sat-live-img" crossorigin="anonymous" src="https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ssa/GEOCOLOR/1800x1080.jpg" alt="Imagen satelital en vivo GOES-19 Sector SSA" />
             <img id="sat-compare-img" crossorigin="anonymous" alt="Banda B de comparación GOES-19" style="display:none;" />
             <div id="sat-compare-divider" class="sat-compare-divider" style="display:none;">
-              <span id="sat-compare-tag" class="sat-compare-label mono">Banda B</span>
+              <span id="sat-compare-tag" class="sat-compare-label mono">Vista B</span>
             </div>
             <svg id="sat-geo-svg" class="sat-geo-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
             <div id="sat-loading-overlay" class="sat-loading-overlay">
@@ -1211,33 +1239,33 @@
               <button id="btn-sat-retry" class="btn btn-ghost btn-sm" type="button" style="display:none;">Reintentar descarga</button>
             </div>
             <div id="sat-roi-box" class="sat-roi-box">
-              <span id="sat-roi-tag" class="sat-roi-tag mono">ROI</span>
+              <span id="sat-roi-tag" class="sat-roi-tag mono">Región</span>
             </div>
             <div id="sat-point-dot" class="sat-point-dot" aria-hidden="true"></div>
-            <span class="sat-click-badge">Clic en mapa = Predecir punto</span>
+            <span class="sat-click-badge">Hacé clic en el mapa para consultar un punto</span>
           </div>
 
           <div id="sat-compare-controls" class="compare-bar" style="display:none;">
-            <span class="mono" style="font-size:0.78rem;font-weight:700;">Cortina A / B:</span>
+            <span class="mono" style="font-size:0.78rem;font-weight:700;">Cortina comparadora:</span>
             <input id="sat-compare-slider" type="range" min="5" max="95" value="50" aria-label="Posición de cortina comparadora A/B" />
             <span id="sat-compare-pct" class="mono" style="font-size:0.78rem;">50%</span>
           </div>
 
-          <div id="sat-cursor-probe" class="sat-probe-bar mono">Mueve el cursor sobre el mapa para leer Lat/Lon, elevación solar y píxel</div>
+          <div id="sat-cursor-probe" class="sat-probe-bar mono">Mové el cursor sobre el mapa para leer coordenadas, altura del sol y detalle del punto</div>
 
           <!-- Update 4: Reproductor Time-Lapse Histórico NOAA STAR -->
           <div class="timelapse-bar" id="timelapse-bar">
             <div class="timelapse-controls">
               <select id="select-timelapse-band" class="select select-xs" aria-label="Banda para Time-Lapse">
-                <option value="GEOCOLOR">GeoColor (Archivo NOAA)</option>
-                <option value="13">B13 Clean IR (Archivo NOAA)</option>
-                <option value="AirMass">AirMass RGB (Archivo NOAA)</option>
+                <option value="GEOCOLOR">Color real · Archivo histórico NOAA</option>
+                <option value="13">Infrarrojo B13 · Archivo histórico NOAA</option>
+                <option value="AirMass">Masas de aire · Archivo histórico NOAA</option>
               </select>
               <button id="btn-timelapse-toggle" class="btn btn-primary btn-sm" type="button">
-                ▶ Reproducir Time-Lapse NOAA
+                ▶ Reproducir secuencia animada NOAA
               </button>
               <button id="btn-timelapse-live" class="btn btn-ghost btn-sm" type="button" style="display:none;">
-                Volver a En Vivo
+                Volver a imagen en vivo
               </button>
             </div>
             <div class="timelapse-scrubber">
@@ -1247,47 +1275,47 @@
           </div>
 
           <div class="sat-caption">
-            <span id="sat-band-label">1. GeoColor (True Color / IR)</span>
-            <span id="sat-solar-info" class="mono">Elevación solar: --°</span>
+            <span id="sat-band-label">1. GeoColor · Color natural de día e infrarrojo de noche</span>
+            <span id="sat-solar-info" class="mono">Altura solar: --°</span>
           </div>
         </article>
 
         <div class="grid-2">
           <article class="card">
             <div class="card-header">
-              <h2 class="card-title">Métricas Multiespectrales y Cinemática</h2>
+              <h2 class="card-title">Lectura satelital y movimiento de nubes</h2>
               <span id="sat-severity-badge" class="badge badge-info">---</span>
             </div>
             <div class="telemetry-strip" style="margin-bottom:14px;">
               <div class="telemetry-cell">
                 <div class="telemetry-label">Nubosidad</div>
                 <div id="sat-nubes" class="telemetry-val mono">--%</div>
-                <div class="telemetry-sub">GeoColor</div>
+                <div class="telemetry-sub">Cobertura visual · GeoColor</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Celdas GLM</div>
+                <div class="telemetry-label">Actividad eléctrica · GLM</div>
                 <div id="sat-rayos" class="telemetry-val mono">--</div>
                 <div class="telemetry-sub">Rayos activos</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Pseudo-NDVI</div>
+                <div class="telemetry-label">Vigor vegetal · NDVI</div>
                 <div id="sat-ndvi" class="telemetry-val mono">--</div>
-                <div class="telemetry-sub">B03 vs B02</div>
+                <div class="telemetry-sub">Contraste verde · B03/B02</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Topes Fríos B13</div>
+                <div class="telemetry-label">Nubes de tormenta · B13</div>
                 <div id="sat-b13" class="telemetry-val mono">--%</div>
-                <div class="telemetry-sub">Convección IR</div>
+                <div class="telemetry-sub">Desarrollo vertical en infrarrojo</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Focos de Calor</div>
+                <div class="telemetry-label">Focos de calor</div>
                 <div id="sat-focos" class="telemetry-val mono">--</div>
-                <div class="telemetry-sub">Fire Temp RGB</div>
+                <div class="telemetry-sub">Detección térmica · Fire Temp</div>
               </div>
               <div class="telemetry-cell">
-                <div class="telemetry-label">Nieve / Polvo</div>
+                <div class="telemetry-label">Nieve y polvo</div>
                 <div id="sat-nieve-polvo" class="telemetry-val mono">-- / --</div>
-                <div class="telemetry-sub">B05 / Dust %</div>
+                <div class="telemetry-sub">Hielo B05 · Polvo en aire</div>
               </div>
             </div>
             <p id="sat-cinematica" style="margin:0;font-size:0.88rem;color:var(--ink-secondary);"></p>
@@ -1295,7 +1323,7 @@
 
           <article class="card">
             <div class="card-header">
-              <h2 class="card-title">Arqueología Ambiental, Bioma y Auditoría</h2>
+              <h2 class="card-title">Paisaje, bioma y trazabilidad satelital</h2>
             </div>
             <p id="sat-bioma" style="margin:0 0 10px 0;font-size:0.9rem;font-weight:600;"></p>
             <p id="sat-auditoria" style="margin:0 0 12px 0;font-size:0.86rem;color:var(--ink-secondary);"></p>
@@ -1307,13 +1335,13 @@
         <article class="card" id="card-live-gallery">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Galería en Vivo de los 24 Productos Satelitales GOES-19 (NOAA STAR)</h2>
-              <span class="card-subtitle">Haz clic en cualquier banda para ampliarla en el visor HD superior</span>
+              <h2 class="card-title">Galería en vivo · Los 24 canales y compuestos del satélite GOES-19 · NOAA</h2>
+              <span class="card-subtitle">Hacé clic en cualquier vista para ampliarla en el visor superior</span>
             </div>
             <div class="sat-roi-controls">
               <label class="toggle-label" for="chk-gallery-crop-roi">
                 <input id="chk-gallery-crop-roi" type="checkbox" />
-                Zoom Recorte ROI
+                Acercar a la región activa
               </label>
             </div>
           </div>
@@ -1331,7 +1359,7 @@
 
         <article id="card-mosaic" class="card" style="display:none;">
           <div class="card-header">
-            <h2 class="card-title">Mosaico Satelital Completo GOES-19</h2>
+            <h2 class="card-title">Mosaico satelital completo · GOES-19</h2>
             <a id="link-mosaic-dl" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Abrir en alta resolución</a>
           </div>
           <img id="img-mosaic" class="mosaic-img" alt="Mosaico satelital GOES-19" />
@@ -1344,11 +1372,11 @@
         <article class="card grafana-shell-card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Tablero Visual de Telemetría en Vivo</h2>
-              <span id="report-grafana-meta" class="card-subtitle">Panel consolidado estilo sala de control para leer todos los riesgos en un vistazo</span>
+              <h2 class="card-title">Tablero visual de indicadores en vivo</h2>
+              <span id="report-grafana-meta" class="card-subtitle">Resumen visual de todos los indicadores y alertas en un solo vistazo</span>
             </div>
             <button id="btn-toggle-html-preview" class="btn btn-primary btn-sm" type="button" style="display:none;">
-              👁️ Leer Informe Completo aquí
+              👁️ Leer informe completo en pantalla
             </button>
           </div>
           <div id="report-grafana-board" class="grafana-grid"></div>
@@ -1363,11 +1391,11 @@
         <article class="card" id="report-dash-preview-wrap">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Panel Gráfico Consolidado</h2>
-              <span class="card-subtitle">Se visualiza directamente aquí en pantalla; si querés guardarlo, usá el botón de descarga más abajo</span>
+              <h2 class="card-title">Lámina gráfica consolidada</h2>
+              <span class="card-subtitle">Se muestra directamente en pantalla; si querés conservarla, usá el botón de descarga más abajo</span>
             </div>
           </div>
-          <p id="report-dash-empty" style="color:var(--ink-muted);font-size:0.88rem;margin:0;">Generando el tablero visual de 6 gráficos...</p>
+          <p id="report-dash-empty" style="color:var(--ink-muted);font-size:0.88rem;margin:0;">Preparando la lámina con los 6 gráficos principales...</p>
           <img id="report-dash-img" class="mosaic-img" style="display:none;" alt="Panel gráfico consolidado de tiempo, clima y ambiente" />
         </article>
 
@@ -1375,7 +1403,7 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Abrir o Descargar Archivos del Informe</h2>
+              <h2 class="card-title">Abrir o descargar archivos del informe</h2>
               <span id="downloads-subtitle" class="card-subtitle">Elegí si querés ver el informe en otra pestaña o descargar una copia en tu dispositivo</span>
             </div>
           </div>
@@ -1384,7 +1412,7 @@
 
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Seguimiento de Consultas Anteriores</h2>
+            <h2 class="card-title">Historial de consultas recientes</h2>
             <button id="btn-refresh-history" class="btn btn-ghost btn-sm" type="button">Actualizar lista</button>
           </div>
           <div class="table-wrap">
@@ -1405,7 +1433,7 @@
 
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Informes Recientes</h2>
+            <h2 class="card-title">Archivo de informes generados</h2>
           </div>
           <div id="files-grid" class="files-grid"></div>
         </article>
@@ -1414,7 +1442,7 @@
 
     <footer class="app-footer">
       <span>
-        Proyecto público abierto no comercial · Fuentes científicas:
+        Observatorio abierto de difusión científica y conciencia ambiental · Fuentes públicas:
         <a href="https://www.star.nesdis.noaa.gov/goes/" target="_blank" rel="noopener">NOAA GOES-19/18</a> ·
         <a href="https://www.data.jma.go.jp/mscweb/data/himawari/" target="_blank" rel="noopener">JMA Himawari-9</a> ·
         <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> ·

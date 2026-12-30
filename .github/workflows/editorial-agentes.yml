@@ -32,7 +32,7 @@ jobs:
           cache: pip
 
       - name: Instalar dependencias mínimas
-        run: pip install requests
+        run: pip install requests "google-genai>=3.8.0"
 
       - name: Ejecutar los 4 Agentes Especialistas de Redacción
         env:

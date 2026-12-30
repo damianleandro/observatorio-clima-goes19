@@ -210,19 +210,18 @@ def consultar_eventos_planetarios(dt_utc: datetime) -> dict[str, Any]:
 
 
 def refinar_con_gemini_si_disponible(borrador: dict[str, Any]) -> dict[str, Any]:
-    """Si GEMINI_API_KEY está presente en el entorno, pule el titular y la crónica."""
+    """Si GEMINI_API_KEY está presente en el entorno, pule el titular y la crónica con google-genai (gemini-helium)."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return borrador
     try:
-        url = (
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"gemini-2.0-flash:generateContent?key={api_key}"
-        )
+        from google import genai
+
+        client = genai.Client(api_key=api_key)
         prompt = (
             "Sos el editor jefe de un observatorio ciudadano de difusión científica y conciencia ambiental. "
             "Reescribí únicamente el titular y el resumen_editorial del siguiente JSON en español claro, "
-            "cálido e ilustrativo (sin paréntesis técnicos ni inventar números). "
+            "cálido e ilustrativo, sin paréntesis técnicos ni inventar números. "
             "Devolvé solo JSON válido con claves 'titular' y 'resumen_editorial'.\n"
             + json.dumps(
                 {
@@ -234,19 +233,17 @@ def refinar_con_gemini_si_disponible(borrador: dict[str, Any]) -> dict[str, Any]
                 ensure_ascii=False,
             )
         )
-        resp = requests.post(
-            url,
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=15,
+        interaction = client.interactions.create(
+            model="gemini-helium",
+            input=prompt,
         )
-        if resp.status_code == 200:
-            txt = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-            txt = txt.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-            parsed = json.loads(txt)
-            if parsed.get("titular") and parsed.get("resumen_editorial"):
-                borrador["titular"] = parsed["titular"]
-                borrador["resumen_editorial"] = parsed["resumen_editorial"]
-                borrador["motor_editorial"] = "Agentes Especialistas + Gemini API"
+        txt = (interaction.output_text or "").strip()
+        txt = txt.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        parsed = json.loads(txt)
+        if parsed.get("titular") and parsed.get("resumen_editorial"):
+            borrador["titular"] = parsed["titular"]
+            borrador["resumen_editorial"] = parsed["resumen_editorial"]
+            borrador["motor_editorial"] = "Agentes Especialistas + Gemini Helium"
     except Exception:
         pass
     return borrador

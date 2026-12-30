@@ -476,16 +476,139 @@
     });
   }
 
+  let histLeafletMap = null;
+  let histLeafletMarker = null;
+  let histCustomCoords = null;
+
+  function renderHistSvgFallbackMap(lat, lon) {
+    const fb = el("hist-map-fallback");
+    if (!fb) return;
+    const x = ((lon + 180) / 360) * 600;
+    const y = ((90 - lat) / 180) * 260;
+    fb.innerHTML = `
+      <svg class="hist-svg-map" viewBox="0 0 600 260" role="img" aria-label="Mapa geográfico interactivo">
+        <defs>
+          <linearGradient id="histOcean" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b2540"/>
+            <stop offset="100%" stop-color="#123a5c"/>
+          </linearGradient>
+        </defs>
+        <rect width="600" height="260" fill="url(#histOcean)"/>
+        <g stroke="rgba(148,163,184,0.2)" stroke-width="0.7">
+          <line x1="0" y1="130" x2="600" y2="130"/>
+          <line x1="300" y1="0" x2="300" y2="260"/>
+          <line x1="0" y1="65" x2="600" y2="65"/>
+          <line x1="0" y1="195" x2="600" y2="195"/>
+          <line x1="150" y1="0" x2="150" y2="260"/>
+          <line x1="450" y1="0" x2="450" y2="260"/>
+        </g>
+        <g fill="#1e4d40" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="0.8">
+          <path d="M55,35 L155,32 L180,68 L148,108 L112,115 L88,92 L62,64 Z"/>
+          <path d="M168,122 L212,135 L235,168 L210,218 L188,242 L176,225 L164,178 L156,144 Z"/>
+          <path d="M275,38 L345,35 L358,72 L322,88 L282,82 Z"/>
+          <path d="M282,92 L352,96 L372,145 L348,205 L312,202 L292,155 L276,125 Z"/>
+          <path d="M356,36 L495,42 L515,98 L465,126 L410,122 L365,94 Z"/>
+          <path d="M468,165 L535,168 L545,208 L492,216 L465,192 Z"/>
+        </g>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="rgba(56,189,248,0.28)"/>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.6"/>
+        <text x="12" y="246" fill="rgba(226,232,240,0.75)" font-size="10" font-family="monospace">Clic en el mapa para cambiar punto · Lat ${lat.toFixed(2)}° Lon ${lon.toFixed(2)}°</text>
+      </svg>`;
+    const svg = fb.querySelector("svg");
+    if (svg) {
+      svg.addEventListener("click", (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const relX = (ev.clientX - rect.left) / rect.width;
+        const relY = (ev.clientY - rect.top) / rect.height;
+        const newLon = round1(relX * 360 - 180);
+        const newLat = round1(90 - relY * 180);
+        seleccionarPuntoEnMapaHistorico(newLat, newLon);
+      });
+    }
+  }
+
+  function seleccionarPuntoEnMapaHistorico(lat, lon) {
+    histCustomCoords = { lat, lon };
+    const fakeData = {
+      ...(expState.lastData || {}),
+      region: `Punto en mapa (${lat.toFixed(2)}°, ${lon.toFixed(2)}°)`,
+      coordenadas: { lat, lon },
+    };
+    initOrUpdateHistMap(lat, lon, fakeData.region);
+    cargarYRenderizarHistorico(fakeData, true);
+  }
+
+  function initOrUpdateHistMap(lat, lon, label) {
+    const coordsEl = el("hist-map-coords");
+    if (coordsEl) {
+      coordsEl.textContent = `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
+    }
+    const container = el("hist-map-container");
+    if (!container) return;
+
+    renderHistSvgFallbackMap(lat, lon);
+
+    if (typeof window.L === "undefined") return;
+
+    try {
+      const fb = el("hist-map-fallback");
+      if (!histLeafletMap) {
+        if (fb) fb.style.display = "none";
+        histLeafletMap = window.L.map(container, {
+          center: [lat, lon],
+          zoom: 5,
+          scrollWheelZoom: false,
+        });
+        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap",
+          maxZoom: 14,
+        }).addTo(histLeafletMap);
+        histLeafletMarker = window.L.marker([lat, lon]).addTo(histLeafletMap);
+        histLeafletMap.on("click", (ev) => {
+          seleccionarPuntoEnMapaHistorico(
+            Number(ev.latlng.lat.toFixed(3)),
+            Number(ev.latlng.lng.toFixed(3))
+          );
+        });
+      } else {
+        histLeafletMap.setView([lat, lon], Math.max(histLeafletMap.getZoom(), 4), { animate: true });
+        if (histLeafletMarker) histLeafletMarker.setLatLng([lat, lon]);
+      }
+      if (histLeafletMarker && label) {
+        histLeafletMarker.bindPopup(`<strong>${esc(label)}</strong><br/>${lat.toFixed(2)}°, ${lon.toFixed(2)}°`);
+      }
+      setTimeout(() => histLeafletMap && histLeafletMap.invalidateSize(), 120);
+    } catch {
+      const fb = el("hist-map-fallback");
+      if (fb) fb.style.display = "block";
+    }
+  }
+
+  async function fetchAnioConReintento(lat, lon, anio, refIso, windowDays) {
+    let res = await fetchVentanaHistoricaAnio(lat, lon, anio, refIso, windowDays);
+    if (!res) {
+      await new Promise((r) => setTimeout(r, 350));
+      res = await fetchVentanaHistoricaAnio(lat, lon, anio, refIso, windowDays);
+    }
+    return res;
+  }
+
   async function cargarYRenderizarHistorico(data, force = false) {
-    if (!data?.coordenadas) return;
-    const { lat, lon } = data.coordenadas;
+    const coords = histCustomCoords || data?.coordenadas;
+    if (!coords) return;
+    const { lat, lon } = coords;
+    const regionLabel = histCustomCoords
+      ? `Punto en mapa (${lat.toFixed(2)}°, ${lon.toFixed(2)}°)`
+      : data?.region || "tu ubicación";
+    initOrUpdateHistMap(lat, lon, regionLabel);
+
     const isDemo = Boolean(el("chk-demo")?.checked || String(data?.prediccion_tiempo?.fuente || "").includes("DEMO"));
     const refIso = histConfig.refDateIso || getDefaultRefDateIso();
     const yearsSorted = [...new Set(histConfig.years)].sort((a, b) => a - b);
     const key = `${lat.toFixed(2)},${lon.toFixed(2)},${refIso},${histConfig.windowDays},${yearsSorted.join("-")},${isDemo ? "demo" : "live"}`;
 
     if (!force && expState.histKey === key && expState.histData) {
-      renderHistoricoUI(expState.histData, data);
+      renderHistoricoUI(expState.histData, { ...data, region: regionLabel, coordenadas: coords });
       return;
     }
 
@@ -499,9 +622,15 @@
     } else if (ARCHIVE_CACHE.has(key)) {
       serie = ARCHIVE_CACHE.get(key);
     } else {
-      const res = await Promise.all(
-        yearsSorted.map((anio) => fetchVentanaHistoricaAnio(lat, lon, anio, refIso, histConfig.windowDays))
-      );
+      // Consultar de a 2 años en paralelo para evitar límites de velocidad y que no falte ningún año
+      const res = [];
+      for (let i = 0; i < yearsSorted.length; i += 2) {
+        const chunk = yearsSorted.slice(i, i + 2);
+        const partial = await Promise.all(
+          chunk.map((anio) => fetchAnioConReintento(lat, lon, anio, refIso, histConfig.windowDays))
+        );
+        res.push(...partial);
+      }
       serie = res.filter(Boolean).sort((a, b) => a.anio - b.anio);
       if (serie.length >= 2) {
         ARCHIVE_CACHE.set(key, serie);
@@ -510,7 +639,7 @@
 
     expState.histKey = key;
     expState.histData = serie;
-    renderHistoricoUI(serie, data);
+    renderHistoricoUI(serie, { ...data, region: regionLabel, coordenadas: coords });
   }
 
   function renderBarrasHistoricas(containerId, items, field, unit, color) {
@@ -1516,25 +1645,79 @@
       });
     }
 
-    el("btn-hist-add-year")?.addEventListener("click", () => {
+    function agregarAnioHistoricoDesdeInput(silenciosoSiVacio = false) {
       const inp = el("input-hist-add-year");
-      const yr = Number(inp?.value);
+      const fb = el("hist-add-feedback");
+      const raw = String(inp?.value || "").trim();
+      if (!raw) {
+        if (!silenciosoSiVacio && fb) {
+          fb.textContent = "Escribí un año entre 1950 y hoy (por ejemplo, 1951 o 1982) y tocá '+ Agregar año'.";
+        }
+        return false;
+      }
+      const yr = Number(raw);
       const maxY = new Date().getUTCFullYear();
       if (!Number.isInteger(yr) || yr < 1950 || yr > maxY) {
-        if (el("hist-status")) el("hist-status").textContent = `Elegí un año válido entre 1950 y ${maxY}.`;
-        return;
+        if (fb) fb.textContent = `Elegí un año válido entre 1950 y ${maxY}.`;
+        return false;
       }
-      if (!histConfig.years.includes(yr)) {
-        histConfig.years.push(yr);
-        histConfig.years.sort((a, b) => a - b);
-        renderChipsAniosHistorico();
-        if (expState.lastData) cargarYRenderizarHistorico(expState.lastData, true);
+      if (histConfig.years.includes(yr)) {
+        if (fb) fb.textContent = `El año ${yr} ya está incluido en la comparación.`;
+        if (inp) inp.value = "";
+        return false;
       }
+      histConfig.years.push(yr);
+      histConfig.years.sort((a, b) => a - b);
+      renderChipsAniosHistorico();
       if (inp) inp.value = "";
+      if (fb) fb.textContent = `✓ Año ${yr} agregado a la comparación (${histConfig.years.length} años activos).`;
+      return true;
+    }
+
+    el("btn-hist-add-year")?.addEventListener("click", () => {
+      const added = agregarAnioHistoricoDesdeInput(false);
+      if (added && (expState.lastData || histCustomCoords)) {
+        cargarYRenderizarHistorico(expState.lastData || { coordenadas: histCustomCoords }, true);
+      }
+    });
+
+    el("input-hist-add-year")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const added = agregarAnioHistoricoDesdeInput(false);
+        if (added && (expState.lastData || histCustomCoords)) {
+          cargarYRenderizarHistorico(expState.lastData || { coordenadas: histCustomCoords }, true);
+        }
+      }
     });
 
     el("btn-hist-run")?.addEventListener("click", () => {
-      if (expState.lastData) cargarYRenderizarHistorico(expState.lastData, true);
+      // Si el usuario escribió un año y tocó "Actualizar comparación", lo sumamos automáticamente
+      agregarAnioHistoricoDesdeInput(true);
+      if (expState.lastData || histCustomCoords) {
+        cargarYRenderizarHistorico(expState.lastData || { coordenadas: histCustomCoords }, true);
+      }
+    });
+
+    el("hist-year-presets")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-preset]");
+      if (!btn) return;
+      const yNow = new Date().getUTCFullYear();
+      const preset = btn.dataset.preset;
+      if (preset === "reciente") {
+        histConfig.years = [yNow - 20, yNow - 15, yNow - 10, yNow - 5, yNow - 1, yNow];
+      } else if (preset === "decadas") {
+        histConfig.years = [1960, 1970, 1980, 1990, 2000, 2010, 2020, yNow];
+      } else if (preset === "desde1950") {
+        histConfig.years = [1950, 1965, 1980, 1995, 2010, yNow];
+      }
+      renderChipsAniosHistorico();
+      if (el("hist-add-feedback")) {
+        el("hist-add-feedback").textContent = `✓ Serie rápida aplicada (${histConfig.years.length} años).`;
+      }
+      if (expState.lastData || histCustomCoords) {
+        cargarYRenderizarHistorico(expState.lastData || { coordenadas: histCustomCoords }, true);
+      }
     });
 
     // Laboratorio Creativo de Cultivos Experimentales
@@ -1630,8 +1813,11 @@
     window.addEventListener("observatorio:tab", (ev) => {
       const target = ev.detail;
       syncBottomNav(target);
-      if (target === "historico" && expState.lastData) {
-        cargarYRenderizarHistorico(expState.lastData);
+      if (target === "historico") {
+        const c = histCustomCoords || expState.lastData?.coordenadas || { lat: -34.6037, lon: -58.3816 };
+        initOrUpdateHistMap(c.lat, c.lon, expState.lastData?.region || "Buenos Aires");
+        setTimeout(() => histLeafletMap && histLeafletMap.invalidateSize(), 180);
+        if (expState.lastData) cargarYRenderizarHistorico(expState.lastData);
       }
       if (target === "luna") {
         renderSeccionLuna(expState.lastData);
@@ -1651,6 +1837,7 @@
     });
 
     renderChipsAniosHistorico();
+    initOrUpdateHistMap(-34.6037, -58.3816, "Buenos Aires");
     renderSeccionLuna(null);
     renderEscuelaMeteorologo();
     renderSatelitesMundiales();
@@ -1663,6 +1850,7 @@
   window.onObservatorioExperiencia = function (data) {
     if (!data) return;
     expState.lastData = data;
+    histCustomCoords = null;
     renderSeccionLuna(data);
     renderMapasYCamarasEnVivo(data);
     renderMapaAgroYCalendario(data, true);
