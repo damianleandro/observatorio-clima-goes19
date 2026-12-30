@@ -1,9 +1,9 @@
 {
-  "generado_utc": "2026-12-30T03:45:07.270078+00:00",
-  "fecha_legible": "30/12/2026 · 03:45 UTC",
+  "generado_utc": "2026-12-30T03:51:17.350912+00:00",
+  "fecha_legible": "30/12/2026 · 03:51 UTC",
   "motor_editorial": "Redacción Autónoma de 4 Agentes Especialistas",
-  "titular": "Edición Autónoma del Observatorio bajo Gibosa Menguante",
-  "resumen_editorial": "Edición generada automáticamente el 30/12/2026 a las 03:45 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática.",
+  "titular": "Pulso del Planeta: Mendoza lidera el calor con 24.6 °C bajo Gibosa Menguante",
+  "resumen_editorial": "Edición generada automáticamente el 30/12/2026 a las 03:51 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática.",
   "luna": {
     "nombre": "Gibosa Menguante",
     "icono": "🌖",
@@ -64,13 +64,13 @@
       "region": "Cono Sur",
       "lat": -34.6037,
       "lon": -58.3816,
-      "temp_c": null,
-      "humedad_pct": null,
-      "viento_kmh": null,
-      "rafagas_kmh": null,
-      "condicion": "tiempo variable",
-      "lluvia_5d_mm": 0.0,
-      "et0_5d_mm": 0.0,
+      "temp_c": 24.2,
+      "humedad_pct": 79,
+      "viento_kmh": 3.8,
+      "rafagas_kmh": 13.7,
+      "condicion": "nublado",
+      "lluvia_5d_mm": 0.3,
+      "et0_5d_mm": 32.6,
       "us_aqi": 55,
       "pm2_5": 12.7
     },
@@ -80,13 +80,13 @@
       "region": "Cordillera",
       "lat": -32.8895,
       "lon": -68.8458,
-      "temp_c": null,
-      "humedad_pct": null,
-      "viento_kmh": null,
-      "rafagas_kmh": null,
-      "condicion": "tiempo variable",
-      "lluvia_5d_mm": 0.0,
-      "et0_5d_mm": 0.0,
+      "temp_c": 24.6,
+      "humedad_pct": 51,
+      "viento_kmh": 2.9,
+      "rafagas_kmh": 6.5,
+      "condicion": "cielo despejado",
+      "lluvia_5d_mm": 5.6,
+      "et0_5d_mm": 33.0,
       "us_aqi": 31,
       "pm2_5": 3.5
     },
@@ -96,13 +96,13 @@
       "region": "Patagonia Austral",
       "lat": -54.8019,
       "lon": -68.303,
-      "temp_c": null,
-      "humedad_pct": null,
-      "viento_kmh": null,
-      "rafagas_kmh": null,
-      "condicion": "tiempo variable",
-      "lluvia_5d_mm": 0.0,
-      "et0_5d_mm": 0.0,
+      "temp_c": 5.3,
+      "humedad_pct": 80,
+      "viento_kmh": 6.7,
+      "rafagas_kmh": 19.4,
+      "condicion": "nublado",
+      "lluvia_5d_mm": 12.2,
+      "et0_5d_mm": 11.9,
       "us_aqi": 14,
       "pm2_5": 3.5
     },
@@ -112,13 +112,13 @@
       "region": "Europa",
       "lat": 40.4168,
       "lon": -3.7038,
-      "temp_c": null,
-      "humedad_pct": null,
-      "viento_kmh": null,
-      "rafagas_kmh": null,
-      "condicion": "tiempo variable",
+      "temp_c": 3.3,
+      "humedad_pct": 92,
+      "viento_kmh": 2.2,
+      "rafagas_kmh": 2.5,
+      "condicion": "nublado",
       "lluvia_5d_mm": 0.0,
-      "et0_5d_mm": 0.0,
+      "et0_5d_mm": 5.1,
       "us_aqi": 73,
       "pm2_5": 41.3
     },
@@ -128,13 +128,13 @@
       "region": "América del Norte",
       "lat": 40.7128,
       "lon": -74.006,
-      "temp_c": null,
-      "humedad_pct": null,
-      "viento_kmh": null,
-      "rafagas_kmh": null,
-      "condicion": "tiempo variable",
-      "lluvia_5d_mm": 0.0,
-      "et0_5d_mm": 0.0,
+      "temp_c": 3.8,
+      "humedad_pct": 81,
+      "viento_kmh": 11.5,
+      "rafagas_kmh": 27.7,
+      "condicion": "nublado",
+      "lluvia_5d_mm": 12.0,
+      "et0_5d_mm": 4.9,
       "us_aqi": 31,
       "pm2_5": 11.8
     },
@@ -144,13 +144,13 @@
       "region": "Asia Pacífico",
       "lat": 35.6762,
       "lon": 139.6503,
-      "temp_c": null,
-      "humedad_pct": null,
-      "viento_kmh": null,
-      "rafagas_kmh": null,
-      "condicion": "tiempo variable",
-      "lluvia_5d_mm": 0.0,
-      "et0_5d_mm": 0.0,
+      "temp_c": 8.9,
+      "humedad_pct": 43,
+      "viento_kmh": 5.8,
+      "rafagas_kmh": 25.9,
+      "condicion": "cielo despejado",
+      "lluvia_5d_mm": 30.7,
+      "et0_5d_mm": 7.0,
       "us_aqi": 115,
       "pm2_5": 16.0
     }
@@ -161,7 +161,7 @@
       "agente": "Agente Meteorólogo Sinóptico",
       "icono": "🌤️",
       "titulo": "Panorama Atmosférico del Día y la Semana",
-      "contenido": "Seguimiento atmosférico activo sobre las principales estaciones del Cono Sur, Europa, América y Asia."
+      "contenido": "El contraste térmico del planeta hoy va desde 24.6 °C en Mendoza (cielo despejado) hasta 3.3 °C en Madrid (nublado). En los próximos 5 días, el mayor acumulado de lluvia entre las estaciones monitoreadas se proyecta en Tokio con 30.7 mm."
     },
     {
       "id": "ambiental",
@@ -175,7 +175,7 @@
       "agente": "Agente Agroecológico y Experimental",
       "icono": "🌱",
       "titulo": "Experimento Creativo y Cuidado del Suelo",
-      "contenido": "Desafío creativo de esta edición: probá simular **Quinua Andina** en tu ubicación (resistente a suelos secos y amplitud térmica). Como referencia en la región pampeana, el balance hídrico de los próximos 5 días proyecta +0 mm (lluvia 0.0 mm frente a una evaporación de 0.0 mm). Mantener cobertura vegetal viva en huertas y suelos ayuda a conservar humedad y reducir el estrés térmico."
+      "contenido": "Desafío creativo de esta edición: probá simular **Quinua Andina** en tu ubicación (resistente a suelos secos y amplitud térmica). Como referencia en la región pampeana, el balance hídrico de los próximos 5 días proyecta -32.3 mm (lluvia 0.3 mm frente a una evaporación de 32.6 mm). Mantener cobertura vegetal viva en huertas y suelos ayuda a conservar humedad y reducir el estrés térmico."
     },
     {
       "id": "astronomia",
@@ -185,5 +185,11 @@
       "contenido": "Hoy la Luna transita la fase de 🌖 Gibosa Menguante con 65% de iluminación (día 20.7 del ciclo). Índice geomagnético Kp en 4.3 (actividad solar tranquila)."
     }
   ],
-  "archivo_ediciones": []
+  "archivo_ediciones": [
+    {
+      "fecha_legible": "30/12/2026 · 03:45 UTC",
+      "titular": "Edición Autónoma del Observatorio bajo Gibosa Menguante",
+      "resumen": "Edición generada automáticamente el 30/12/2026 a las 03:45 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática."
+    }
+  ]
 }
