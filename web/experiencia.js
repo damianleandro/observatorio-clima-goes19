@@ -1400,7 +1400,7 @@
 
   function renderEdicionAutonoma(ed) {
     if (!ed) return;
-    const fechaTxt = ed.generado_legible || ed.generado_utc || "Edición reciente";
+    const fechaTxt = ed.fecha_legible || ed.generado_legible || ed.generado_utc || "Edición reciente";
     if (el("auto-editorial-date")) {
       el("auto-editorial-date").textContent = `Actualizado automáticamente · ${fechaTxt}`;
     }
@@ -1408,10 +1408,11 @@
       el("auto-editorial-headline").textContent = ed.titular || "Pulso Climático y Ambiental del Observatorio";
     }
     if (el("auto-editorial-summary")) {
-      el("auto-editorial-summary").textContent = ed.bajada || "";
+      el("auto-editorial-summary").textContent = ed.resumen_editorial || ed.bajada || "";
     }
     if (el("auto-editorial-meta")) {
-      el("auto-editorial-meta").textContent = `Edición ${ed.edicion_id || ""} · Redactada automáticamente cada 6 horas (${ed.motor_redaccion || "agentes especialistas"})`;
+      const motor = ed.motor_editorial || ed.motor_redaccion || "4 Agentes Especialistas";
+      el("auto-editorial-meta").textContent = `${fechaTxt} · ${motor} · Autoactualización cada 6 horas`;
     }
 
     const artsBox = el("auto-editorial-articles");
@@ -1420,27 +1421,23 @@
         .map(
           (a) => `
           <article class="editorial-article-card">
-            <div class="editorial-agent-tag">${esc(a.agente || "Agente Especialista")}</div>
+            <div class="editorial-agent-tag">${esc(a.icono ? `${a.icono} ` : "")}${esc(a.agente || "Agente Especialista")}</div>
             <h3 class="editorial-art-title">${esc(a.titulo || "")}</h3>
-            <p class="editorial-art-body">${esc(a.cuerpo || "")}</p>
-            ${
-              a.accion_ciudadana
-                ? `<div class="editorial-art-action"><strong>Qué podés hacer hoy:</strong> ${esc(a.accion_ciudadana)}</div>`
-                : ""
-            }
+            <p class="editorial-art-body">${esc(a.contenido || a.cuerpo || "")}</p>
           </article>`
         )
         .join("");
     }
 
+    const archList = ed.archivo_ediciones || ed.archivo_reciente || [];
     const archBox = el("auto-editorial-archive");
-    if (archBox && Array.isArray(ed.archivo_reciente) && ed.archivo_reciente.length) {
-      archBox.innerHTML = ed.archivo_reciente
+    if (archBox && Array.isArray(archList) && archList.length) {
+      archBox.innerHTML = archList
         .slice(0, 4)
         .map(
           (it) => `
           <div class="editorial-archive-item">
-            <span class="mono">${esc(it.generado_legible || it.edicion_id || "")}</span>
+            <span class="mono">${esc(it.fecha_legible || it.generado_legible || "")}</span>
             <strong>${esc(it.titular || "")}</strong>
           </div>`
         )
