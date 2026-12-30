@@ -34,9 +34,6 @@
       </div>
       <div class="topbar-actions">
         <span id="public-license-badge" class="badge badge-ok public-badge" title="Servicio abierto de divulgación pública y educativa sin fines comerciales">Acceso Público Abierto</span>
-        <button id="btn-plain-lang" class="btn btn-ghost btn-sm btn-plain-active" type="button" title="Alternar entre explicaciones cotidianas y lectura técnica">
-          Lenguaje Claro: ON
-        </button>
         <button id="btn-voice-brief" class="btn btn-ghost btn-sm" type="button" title="Escuchar el resumen del día en voz alta">
           🔊 Escuchar parte
         </button>
@@ -753,58 +750,71 @@
           <div class="chart-container" id="chart-hidrico"></div>
         </article>
 
-        <!-- Update 11: Simulador Agronómico de Balance Hídrico y Riego por Cultivo Kc -->
+        <!-- Simulador Agronómico y Ambiental conectado al Mapa Geográfico -->
         <article class="card" id="card-crop-simulator">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Simulador de Demanda Hídrica por Cultivo / Bioma y Riego (ETc = ET0 × Kc)</h2>
-              <span class="card-subtitle">Calcula la necesidad real de agua a 7 días y el aporte de riego para tu cobertura vegetal</span>
+              <h2 class="card-title">Producción, Cultivos y Cuidado Ambiental por Zona Geográfica</h2>
+              <span class="card-subtitle">Tocá cualquier región del mapa para vincular su clima real con sus cultivos, estado de siembra/cosecha y necesidad de agua</span>
             </div>
             <span id="sim-status-badge" class="badge badge-info">---</span>
           </div>
 
-          <div class="sim-controls-row">
-            <div class="field">
-              <label for="select-crop-kc">Cultivo o cobertura vegetal (Kc)</label>
-              <select id="select-crop-kc" class="select">
-                <option value="1.00">Referencia Pastura (Kc = 1.00)</option>
-                <option value="1.15" selected>Soja / Maíz en floración (Kc = 1.15)</option>
-                <option value="1.05">Trigo / Cebada (Kc = 1.05)</option>
-                <option value="0.75">Viñedo / Frutales Cuyo (Kc = 0.75)</option>
-                <option value="1.20">Caña de Azúcar NOA (Kc = 1.20)</option>
-                <option value="0.85">Bosque Nativo / Monte (Kc = 0.85)</option>
-                <option value="0.40">Suelo en Barbecho (Kc = 0.40)</option>
-              </select>
+          <div class="agro-geo-layout">
+            <div class="agro-map-box">
+              <svg id="agro-geo-map-svg" viewBox="0 0 560 390" role="img" aria-label="Mapa interactivo de zonas productivas y biomas"></svg>
             </div>
-            <div class="field">
-              <label for="input-sim-irrigation">Riego o lluvia simulada (mm / 7d)</label>
-              <input id="input-sim-irrigation" class="input mono" type="number" min="0" max="200" step="1" value="0" />
+            <div class="agro-map-side">
+              <span id="agro-zone-badge" class="badge badge-ok" style="margin-bottom:8px;">Zona vinculada: --</span>
+              <p id="agro-zone-desc" class="plain-summary-text" style="font-size:0.86rem;margin-bottom:12px;">Seleccioná una región del mapa o buscá tu ciudad para cruzar el clima actual con los cultivos y el cuidado del suelo.</p>
+
+              <div class="sim-controls-row">
+                <div class="field">
+                  <label for="select-crop-kc">Cultivo o cobertura vegetal · Coeficiente Kc</label>
+                  <select id="select-crop-kc" class="select">
+                    <option value="1.00">Pastura / Referencia · Kc 1.00</option>
+                    <option value="1.15" selected>Soja / Maíz en floración · Kc 1.15</option>
+                    <option value="1.05">Trigo / Cebada · Kc 1.05</option>
+                    <option value="0.75">Viñedo / Olivo / Frutales · Kc 0.75</option>
+                    <option value="1.20">Caña de Azúcar / Cítricos · Kc 1.20</option>
+                    <option value="0.85">Bosque Nativo / Monte · Kc 0.85</option>
+                    <option value="0.40">Suelo en Barbecho · Kc 0.40</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="input-sim-irrigation">Riego o aporte extra simulado · mm en 7 días</label>
+                  <input id="input-sim-irrigation" class="input mono" type="number" min="0" max="200" step="1" value="0" />
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top:12px;gap:10px;">
+                <div class="telemetry-cell">
+                  <div class="telemetry-label">Agua que pide el cultivo · ETc 7d</div>
+                  <div id="sim-etc-7d" class="telemetry-val mono">-- mm</div>
+                  <div class="telemetry-sub">Demanda real de la semana</div>
+                </div>
+                <div class="telemetry-cell">
+                  <div class="telemetry-label">Saldo semanal · Lluvia + Riego − ETc</div>
+                  <div id="sim-balance-adj" class="telemetry-val mono">-- mm</div>
+                  <div class="telemetry-sub">Positivo = sobra · Negativo = falta</div>
+                </div>
+                <div class="telemetry-cell">
+                  <div class="telemetry-label">Riego sugerido</div>
+                  <div id="sim-irrigation-needed" class="telemetry-val mono">-- mm</div>
+                  <div class="telemetry-sub">Para cubrir la semana</div>
+                </div>
+                <div class="telemetry-cell">
+                  <div class="telemetry-label">Autonomía del suelo</div>
+                  <div id="sim-soil-autonomy" class="telemetry-val mono">-- días</div>
+                  <div class="telemetry-sub">Días que aguanta la reserva actual</div>
+                </div>
+              </div>
+              <p id="sim-advice" style="margin:10px 0 0;font-size:0.86rem;color:var(--ink-secondary);"></p>
             </div>
           </div>
 
-          <div class="grid-4" style="margin-top:14px;margin-bottom:10px;">
-            <div class="telemetry-cell">
-              <div class="telemetry-label">Demanda Cultivo (ETc 7d)</div>
-              <div id="sim-etc-7d" class="telemetry-val mono">-- mm</div>
-              <div class="telemetry-sub">ET0 × Kc proyectada</div>
-            </div>
-            <div class="telemetry-cell">
-              <div class="telemetry-label">Balance Ajustado 7d</div>
-              <div id="sim-balance-adj" class="telemetry-val mono">-- mm</div>
-              <div class="telemetry-sub">Lluvia 7d + Riego − ETc</div>
-            </div>
-            <div class="telemetry-cell">
-              <div class="telemetry-label">Riego Sugerido</div>
-              <div id="sim-irrigation-needed" class="telemetry-val mono">-- mm</div>
-              <div class="telemetry-sub">Lámina para equilibrar</div>
-            </div>
-            <div class="telemetry-cell">
-              <div class="telemetry-label">Autonomía Hídrica</div>
-              <div id="sim-soil-autonomy" class="telemetry-val mono">-- días</div>
-              <div class="telemetry-sub">Reserva útil estimada</div>
-            </div>
-          </div>
-          <p id="sim-advice" style="margin:0;font-size:0.88rem;color:var(--ink-secondary);"></p>
+          <h3 style="margin:16px 0 10px 0;font-size:0.94rem;">Estado actual para Siembra, Cosecha y Conservación</h3>
+          <div id="agro-sow-harvest-grid" class="decisions-grid"></div>
         </article>
 
         <article class="card">
@@ -1206,12 +1216,46 @@
         </article>
       </section>
 
-      <!-- TAB 5: HISTORIAL Y REPORTES -->
+      <!-- TAB 5: SALA VISUAL DE TELEMETRÍA Y REPORTES -->
       <section id="panel-reportes" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-reportes">
+        <!-- Tablero Visual estilo Grafana integrado -->
+        <article class="card grafana-shell-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Tablero Visual de Telemetría en Vivo</h2>
+              <span id="report-grafana-meta" class="card-subtitle">Panel consolidado estilo sala de control para leer todos los riesgos en un vistazo</span>
+            </div>
+            <button id="btn-toggle-html-preview" class="btn btn-primary btn-sm" type="button" style="display:none;">
+              👁️ Leer Informe Completo aquí
+            </button>
+          </div>
+          <div id="report-grafana-board" class="grafana-grid"></div>
+
+          <!-- Visor Integrado del Informe HTML (sin descargar) -->
+          <div id="report-html-preview-wrap" class="report-iframe-wrap" style="display:none;">
+            <iframe id="report-html-iframe" class="report-html-iframe" title="Vista previa del informe climático completo"></iframe>
+          </div>
+        </article>
+
+        <!-- Vista Previa Integrada del Dashboard Gráfico de 6 Paneles -->
+        <article class="card" id="report-dash-preview-wrap">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Panel Gráfico Consolidado</h2>
+              <span class="card-subtitle">Se visualiza directamente aquí en pantalla; si querés guardarlo, usá el botón de descarga más abajo</span>
+            </div>
+          </div>
+          <p id="report-dash-empty" style="color:var(--ink-muted);font-size:0.88rem;margin:0;">Generando el tablero visual de 6 gráficos...</p>
+          <img id="report-dash-img" class="mosaic-img" style="display:none;" alt="Panel gráfico consolidado de tiempo, clima y ambiente" />
+        </article>
+
+        <!-- Botones claros: Abrir en pestaña nueva vs Descargar -->
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Descargas del Informe Actual</h2>
-            <span id="downloads-subtitle" class="card-subtitle">Archivos listos para guardar o compartir desde tu navegador</span>
+            <div>
+              <h2 class="card-title">Abrir o Descargar Archivos del Informe</h2>
+              <span id="downloads-subtitle" class="card-subtitle">Elegí si querés ver el informe en otra pestaña o descargar una copia en tu dispositivo</span>
+            </div>
           </div>
           <div id="current-downloads" class="toggles-group"></div>
         </article>

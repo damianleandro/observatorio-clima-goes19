@@ -2723,3 +2723,119 @@ tbody tr:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Mapa Geográfico Productivo + Sala Visual de Reportes (Estilo Grafana)
+   ========================================================================== */
+.agro-geo-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.agro-map-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface-subtle);
+}
+
+#agro-geo-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.agro-map-node circle {
+  transition: transform 0.14s ease, fill 0.14s ease;
+}
+
+.agro-map-node:hover circle {
+  stroke-width: 3.5;
+}
+
+.grafana-shell-card {
+  background: linear-gradient(155deg, var(--surface) 0%, rgba(15, 23, 42, 0.06) 160%);
+  border-color: var(--border-strong);
+}
+
+.grafana-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.grafana-tile {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grafana-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.grafana-tile-val {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.grafana-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.grafana-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.grafana-bar-fill.meter-ok { background: var(--ok); }
+.grafana-bar-fill.meter-info { background: var(--info); }
+.grafana-bar-fill.meter-warn { background: var(--warn); }
+.grafana-bar-fill.meter-danger { background: var(--danger); }
+
+.report-iframe-wrap {
+  margin-top: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #0d1117;
+}
+
+.report-html-iframe {
+  width: 100%;
+  height: 580px;
+  border: 0;
+  display: block;
+}
+
+@media (max-width: 1040px) {
+  .agro-geo-layout {
+    grid-template-columns: 1fr;
+  }
+  .grafana-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .grafana-grid {
+    grid-template-columns: 1fr;
+  }
+}

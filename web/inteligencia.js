@@ -1647,13 +1647,8 @@
   }
 
   function aplicarLenguajeClaro(data) {
-    document.body.classList.toggle("plain-lang", intelState.plainMode);
-    const btn = el("btn-plain-lang");
-    if (btn) {
-      btn.textContent = intelState.plainMode ? "Lenguaje Claro: ON" : "Modo Técnico";
-      btn.classList.toggle("btn-plain-active", intelState.plainMode);
-    }
-    if (!data || !intelState.plainMode) return;
+    document.body.classList.add("plain-lang");
+    if (!data) return;
 
     const act = data.prediccion_tiempo?.actual || {};
     const baro = data.prediccion_tiempo?.tendencia_barometrica || {};
@@ -1665,10 +1660,10 @@
     const evA = GLOSARIO_HUMANO.aqi.evaluar(aq.us_aqi_actual);
     const evF = GLOSARIO_HUMANO.incendios.evaluar(inc.indice);
 
-    if (el("tel-rocio")) el("tel-rocio").textContent = `${evH.nivel} · rocío ${act.punto_rocio_c ?? "--"}°`;
-    if (el("tel-baro-delta")) el("tel-baro-delta").textContent = evP.nivel;
-    if (el("tel-rafagas")) el("tel-rafagas").textContent = `${evV.nivel} (ráf. ${act.rafagas_kmh ?? "--"})`;
-    if (el("tel-aqi-cat")) el("tel-aqi-cat").textContent = evA.nivel;
+    if (el("tel-rocio")) el("tel-rocio").textContent = `${evH.nivel} · rocío ${act.punto_rocio_c ?? "--"} °C`;
+    if (el("tel-baro-delta")) el("tel-baro-delta").textContent = `${evP.nivel} · Δ12h ${baro.delta_12h_hpa !== null && baro.delta_12h_hpa !== undefined ? (baro.delta_12h_hpa >= 0 ? "+" : "") + baro.delta_12h_hpa : "--"} hPa`;
+    if (el("tel-rafagas")) el("tel-rafagas").textContent = `${evV.nivel} · ráf. ${act.rafagas_kmh ?? "--"} km/h`;
+    if (el("tel-aqi-cat")) el("tel-aqi-cat").textContent = `${evA.nivel} · US AQI`;
     if (el("tel-fire-lvl")) el("tel-fire-lvl").textContent = evF.nivel;
   }
 
@@ -1780,12 +1775,6 @@
   }
 
   function bindIntelUI() {
-    el("btn-plain-lang")?.addEventListener("click", () => {
-      intelState.plainMode = !intelState.plainMode;
-      localStorage.setItem(LS_PLAIN_LANG_KEY, intelState.plainMode ? "1" : "0");
-      aplicarLenguajeClaro(intelState.lastData);
-    });
-
     el("btn-voice-brief")?.addEventListener("click", leerParteEnVozAlta);
     el("btn-voice-brief-2")?.addEventListener("click", leerParteEnVozAlta);
 

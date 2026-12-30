@@ -913,6 +913,172 @@
   }
 
   /* ========================================================================
+     4B. MAPA GEOGRÁFICO PRODUCTIVO Y SEMÁFORO DE SIEMBRA / COSECHA
+     ======================================================================== */
+  const ZONAS_AGRO = [
+    { id: "pampa", nombre: "Pampa Húmeda", ciudad: "Rosario", lat: -32.95, lon: -60.64, x: 255, y: 210, cultivoDefault: "1.15", cultivos: "Soja, Maíz, Trigo y Pasturas", ambiente: "Suelos agrícolas fértiles; clave rotar cultivos y cuidar la cobertura.", siembraMeses: [8, 9, 10, 11], cosechaMeses: [2, 3, 4, 5] },
+    { id: "cuyo", nombre: "Cuyo y Viñedos", ciudad: "Mendoza", lat: -32.89, lon: -68.85, x: 145, y: 205, cultivoDefault: "0.75", cultivos: "Vid, Olivo y Frutales de carozo", ambiente: "Oasis de riego cordillerano; prioridad máxima al uso eficiente del agua.", siembraMeses: [7, 8, 9], cosechaMeses: [1, 2, 3] },
+    { id: "noa", nombre: "NOA y Yungas", ciudad: "Tucumán", lat: -26.81, lon: -65.22, x: 195, y: 120, cultivoDefault: "1.20", cultivos: "Caña de Azúcar, Limón y Selva de Yungas", ambiente: "Alta biodiversidad pedemontana; evitar quemas y proteger nacientes de agua.", siembraMeses: [7, 8, 9, 10], cosechaMeses: [4, 5, 6, 7, 8] },
+    { id: "litoral", nombre: "Litoral y Humedales", ciudad: "Corrientes", lat: -27.47, lon: -58.83, x: 300, y: 132, cultivoDefault: "1.00", cultivos: "Arroz, Yerba Mate, Cítricos y Humedales", ambiente: "Regulación hídrica natural en esteros y ríos; vigilar crecidas y quemas.", siembraMeses: [8, 9, 10], cosechaMeses: [2, 3, 4] },
+    { id: "patagonia", nombre: "Patagonia y Valles", ciudad: "Neuquén", lat: -38.95, lon: -68.06, x: 175, y: 310, cultivoDefault: "0.75", cultivos: "Peras, Manzanas, Frutos finos y Bosques", ambiente: "Viento fuerte y heladas tardías; cortinas forestales y riego por goteo.", siembraMeses: [8, 9, 10], cosechaMeses: [0, 1, 2] },
+    { id: "mediterraneo", nombre: "Cuenca Mediterránea", ciudad: "Madrid", lat: 40.42, lon: -3.70, x: 470, y: 145, cultivoDefault: "0.75", cultivos: "Olivo, Vid, Cebada y Huerta mediterránea", ambiente: "Veranos secos y calurosos; conservación de humedad en suelo y prevención de incendios.", siembraMeses: [9, 10, 2, 3], cosechaMeses: [5, 6, 8, 9] },
+  ];
+
+  function detectarZonaAgro(lat, lon) {
+    if (lat === undefined || lon === undefined) return ZONAS_AGRO[0];
+    let best = ZONAS_AGRO[0];
+    let bestD = Infinity;
+    ZONAS_AGRO.forEach((z) => {
+      const d = haversineKm(lat, lon, z.lat, z.lon);
+      if (d < bestD) {
+        bestD = d;
+        best = z;
+      }
+    });
+    return best;
+  }
+
+  let lastAgroZoneId = null;
+
+  function renderMapaAgroYCalendario(data, autoSelectCrop = false) {
+    const svg = el("agro-geo-map-svg");
+    const zoneBadge = el("agro-zone-badge");
+    const zoneDesc = el("agro-zone-desc");
+    const sowGrid = el("agro-sow-harvest-grid");
+    if (!svg) return;
+
+    const lat = data?.coordenadas?.lat ?? -34.6;
+    const lon = data?.coordenadas?.lon ?? -58.4;
+    const activa = detectarZonaAgro(lat, lon);
+
+    // Sincronizar cultivo sugerido cuando el usuario cambia de zona geográfica
+    const selCrop = el("select-crop-kc");
+    if (autoSelectCrop && selCrop && lastAgroZoneId !== activa.id) {
+      lastAgroZoneId = activa.id;
+      selCrop.value = activa.cultivoDefault;
+      selCrop.dispatchEvent(new Event("change"));
+    }
+
+    if (zoneBadge) zoneBadge.textContent = `Zona vinculada: ${activa.nombre}`;
+    if (zoneDesc) {
+      zoneDesc.textContent = `Cultivos y bioma característicos: ${activa.cultivos}. ${activa.ambiente}`;
+    }
+
+    // Dibujar mapa SVG interactivo (Cono Sur + puente Mediterráneo)
+    svg.innerHTML = `
+      <g>
+        <rect x="0" y="0" width="560" height="390" fill="var(--surface-subtle)" rx="12" />
+        <path d="M 110 45 L 330 45 L 365 135 L 305 240 L 210 365 L 145 355 L 105 220 Z" fill="var(--accent-soft)" stroke="var(--border-strong)" stroke-width="1.5" />
+        <text x="122" y="34" font-size="11" font-weight="700" fill="var(--ink-muted)">CONO SUR · REGIONES PRODUCTIVAS</text>
+        <rect x="405" y="70" width="132" height="150" rx="14" fill="var(--accent-soft)" stroke="var(--border-strong)" stroke-dasharray="4,3" />
+        <text x="415" y="92" font-size="10.5" font-weight="700" fill="var(--ink-muted)">EUROPA / GLOBAL</text>
+        ${ZONAS_AGRO.map((z) => {
+          const isAct = z.id === activa.id;
+          return `
+            <g class="agro-map-node ${isAct ? "active" : ""}" data-zid="${z.id}" transform="translate(${z.x}, ${z.y})" style="cursor:pointer;">
+              <circle r="${isAct ? 17 : 12}" fill="${isAct ? "var(--accent)" : "var(--surface)"}" stroke="var(--accent)" stroke-width="2.5" />
+              <text y="4" text-anchor="middle" font-size="11" fill="${isAct ? "#fff" : "var(--ink)"}">🌱</text>
+              <text y="30" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${esc(z.nombre)}</text>
+            </g>`;
+        }).join("")}
+      </g>`;
+
+    svg.querySelectorAll(".agro-map-node").forEach((node) => {
+      node.addEventListener("click", () => {
+        const z = ZONAS_AGRO.find((x) => x.id === node.dataset.zid);
+        if (!z) return;
+        lastAgroZoneId = null;
+        if (typeof window.seleccionarCiudadDesdeMundo === "function") {
+          window.seleccionarCiudadDesdeMundo(z.ciudad, z.lat, z.lon);
+          const climaTab = document.querySelector('.tab-btn[data-tab="clima"]');
+          if (climaTab) setTimeout(() => climaTab.click(), 60);
+        }
+      });
+    });
+
+    if (!sowGrid || !data) return;
+    const act = data.prediccion_tiempo?.actual || {};
+    const res72 = data.prediccion_tiempo?.resumen_72h || {};
+    const cl = data.estado_climatico || {};
+    const inc = data.estado_ambiental?.riesgo_incendios || {};
+    const mes = new Date().getMonth();
+
+    const tMin = Number(res72.temp_min_c ?? act.temp_c ?? 15);
+    const rain72 = Number(res72.precipitacion_total_mm ?? 0);
+    const gust = Number(res72.rafaga_max_kmh ?? act.rafagas_kmh ?? 15);
+    const suelo = Number(cl.humedad_suelo_m3 ?? act.humedad_suelo_m3 ?? 0.22);
+    const vpd = Number(act.vpd_kpa ?? 1.0);
+    const fire = Number(inc.indice ?? 15);
+
+    // 1. Semáforo de Siembra
+    const enEpocaSiembra = activa.siembraMeses.includes(mes);
+    let siembraCls = "ok";
+    let siembraEst = "Favorable para siembra";
+    let siembraTxt = `Suelo con buena humedad (${suelo.toFixed(2)} m³/m³) y sin heladas previstas (mínima ${tMin.toFixed(1)} °C).`;
+    if (tMin <= 2) {
+      siembraCls = "danger";
+      siembraEst = "Riesgo de helada";
+      siembraTxt = `Mínima prevista de ${tMin.toFixed(1)} °C: conviene postergar siembras sensibles al frío.`;
+    } else if (suelo < 0.14 && rain72 < 10) {
+      siembraCls = "warn";
+      siembraEst = "Suelo seco · falta humedad";
+      siembraTxt = `La capa superficial está seca (${suelo.toFixed(2)}) y se espera poca lluvia (${rain72.toFixed(1)} mm): planificá riego de asiento.`;
+    } else if (rain72 >= 45) {
+      siembraCls = "warn";
+      siembraEst = "Exceso de lluvia · falta piso";
+      siembraTxt = `Con ${rain72.toFixed(1)} mm previstos, el terreno puede encharcarse y complicar la entrada de maquinaria.`;
+    }
+    if (!enEpocaSiembra) {
+      siembraTxt += " (Fuera de la ventana estacional principal de esta zona).";
+    }
+
+    // 2. Semáforo de Cosecha y Labores
+    const enEpocaCosecha = activa.cosechaMeses.includes(mes);
+    let cosCls = "ok";
+    let cosEst = "Buena ventana de cosecha / labor";
+    let cosTxt = `Lluvia baja (${rain72.toFixed(1)} mm) y ráfagas manejables (${Math.round(gust)} km/h) para trabajar a campo.`;
+    if (rain72 >= 25) {
+      cosCls = "danger";
+      cosEst = "Lluvias frenan cosecha";
+      cosTxt = `Se esperan ${rain72.toFixed(1)} mm en 72 horas: conviene adelantar cortes o esperar a que oree el suelo.`;
+    } else if (gust >= 45) {
+      cosCls = "warn";
+      cosEst = "Viento fuerte para labores";
+      cosTxt = `Ráfagas de hasta ${Math.round(gust)} km/h: evitar pulverizaciones por deriva y cuidar estructuras.`;
+    }
+    if (enEpocaCosecha) {
+      cosTxt += " Estás en época activa de cosecha regional.";
+    }
+
+    // 3. Cuidado Ambiental y Suelo
+    let ambCls = fire >= 55 ? "danger" : vpd >= 1.9 ? "warn" : "ok";
+    let ambEst = fire >= 55 ? "Alerta ambiental y fuego" : vpd >= 1.9 ? "Aire muy evaporativo" : "Entorno equilibrado";
+    let ambTxt =
+      fire >= 55
+        ? `Peligro de incendios elevado (${Math.round(fire)}/100): prohibido quemar rastrojos o podas; mantener cortafuegos.`
+        : vpd >= 1.9
+        ? `El aire está muy seco (VPD ${vpd.toFixed(2)} kPa): regar al amanecer o atardecer para no desperdiciar agua.`
+        : `Buen momento para mantener cobertura vegetal viva y conservar la humedad natural del suelo.`;
+
+    sowGrid.innerHTML = `
+      <div class="decision-card decision-${siembraCls}">
+        <div class="decision-top"><span class="decision-icon">🌱</span><span class="badge badge-${siembraCls}">${esc(siembraEst)}</span></div>
+        <div class="decision-title">Estado para Siembra</div>
+        <p class="decision-reason">${esc(siembraTxt)}</p>
+      </div>
+      <div class="decision-card decision-${cosCls}">
+        <div class="decision-top"><span class="decision-icon">🌾</span><span class="badge badge-${cosCls}">${esc(cosEst)}</span></div>
+        <div class="decision-title">Estado para Cosecha y Labores</div>
+        <p class="decision-reason">${esc(cosTxt)}</p>
+      </div>
+      <div class="decision-card decision-${ambCls}">
+        <div class="decision-top"><span class="decision-icon">🌍</span><span class="badge badge-${ambCls}">${esc(ambEst)}</span></div>
+        <div class="decision-title">Cuidado Ambiental y Suelo</div>
+        <p class="decision-reason">${esc(ambTxt)}</p>
+      </div>`;
+  }
+
+  /* ========================================================================
      5. SINCRONIZACIÓN DE BARRA INFERIOR Y EVENTOS
      ======================================================================== */
   function syncBottomNav(tabName) {
@@ -1015,6 +1181,9 @@
       if (target === "satelite" && expState.lastData) {
         renderMapasYCamarasEnVivo(expState.lastData);
       }
+      if (target === "clima" && expState.lastData) {
+        renderMapaAgroYCalendario(expState.lastData, false);
+      }
       if (target === "mundo") {
         renderSatelitesMundiales();
         renderCamarasMundiales(activeWorldCamFilter);
@@ -1026,6 +1195,7 @@
     renderEscuelaMeteorologo();
     renderSatelitesMundiales();
     renderCamarasMundiales("all");
+    renderMapaAgroYCalendario(null, false);
   }
 
   window.onObservatorioExperiencia = function (data) {
@@ -1033,6 +1203,7 @@
     expState.lastData = data;
     renderSeccionLuna(data);
     renderMapasYCamarasEnVivo(data);
+    renderMapaAgroYCalendario(data, true);
     // Cargar histórico en segundo plano suavemente
     cargarYRenderizarHistorico(data);
   };

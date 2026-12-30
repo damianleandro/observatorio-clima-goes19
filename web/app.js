@@ -5142,28 +5142,147 @@ function renderDescargasActuales(data) {
   const wrap = $("current-downloads");
   const arch = data.archivos || {};
   const nombres = arch.nombres || {};
-  const links = [
-    { url: arch.reporte_html, label: "Abrir Reporte HTML Completo", dl: nombres.reporte_html },
-    { url: arch.dashboard_png, label: "Ver Dashboard PNG (6 paneles)", dl: nombres.dashboard_png },
-    { url: arch.mosaico_goes19_png, label: "Ver Mosaico GOES-19 (24 mapas)", dl: nombres.mosaico_goes19_png },
-    { url: arch.prediccion_json, label: "Descargar Predicción JSON", dl: nombres.prediccion_json },
-  ].filter((l) => Boolean(l.url));
 
-  const subtitle = $("downloads-subtitle");
-  if (subtitle) {
-    subtitle.textContent = state.backendAvailable
-      ? "Archivos generados automáticamente en reportes_goes19/"
-      : "Archivos generados al vuelo en tu navegador (listos para abrir o descargar)";
+  // 1. Tablero Visual de Telemetría (estilo Grafana integrado)
+  const board = $("report-grafana-board");
+  if (board) {
+    const riesgoMet = Number(data.prediccion_tiempo?.indice_riesgo_meteorologico ?? 0);
+    const aqi = Number(data.estado_ambiental?.calidad_aire?.us_aqi_actual ?? 0);
+    const fire = Number(data.estado_ambiental?.riesgo_incendios?.indice ?? 0);
+    const bal7 = Number(data.estado_climatico?.balance_fut_7d_mm ?? 0);
+    const satProds = Number(data.satelite_goes19?.metricas?.productos_disponibles ?? 0);
+    const cards = [
+      {
+        titulo: "Riesgo Atmosférico",
+        val: `${riesgoMet.toFixed(0)} / 100`,
+        pct: Math.min(100, Math.max(4, riesgoMet)),
+        cls: riesgoMet >= 65 ? "danger" : riesgoMet >= 38 ? "warn" : "ok",
+        nota: data.prediccion_tiempo?.nivel_riesgo_meteorologico || "Estable",
+      },
+      {
+        titulo: "Calidad del Aire · US AQI",
+        val: `${aqi || "--"}`,
+        pct: Math.min(100, Math.max(6, (aqi / 200) * 100)),
+        cls: aqi > 150 ? "danger" : aqi > 100 ? "warn" : aqi > 50 ? "info" : "ok",
+        nota: data.estado_ambiental?.calidad_aire?.categoria_actual || "Aceptable",
+      },
+      {
+        titulo: "Peligro de Incendios",
+        val: `${fire.toFixed(0)} / 100`,
+        pct: Math.min(100, Math.max(4, fire)),
+        cls: fire >= 65 ? "danger" : fire >= 38 ? "warn" : "ok",
+        nota: data.estado_ambiental?.riesgo_incendios?.nivel || "Bajo",
+      },
+      {
+        titulo: "Balance de Agua · 7 días",
+        val: `${bal7 >= 0 ? "+" : ""}${bal7.toFixed(1)} mm`,
+        pct: Math.min(100, Math.max(8, 50 + bal7)),
+        cls: bal7 < -18 ? "danger" : bal7 < -5 ? "warn" : "ok",
+        nota: bal7 >= 0 ? "Lluvia cubre la demanda" : "Déficit hídrico previsto",
+      },
+    ];
+
+    board.innerHTML = cards
+      .map(
+        (c) => `
+      <div class="grafana-tile">
+        <div class="grafana-tile-head">
+          <span>${escapeHtml(c.titulo)}</span>
+          <span class="badge badge-${c.cls}">${escapeHtml(c.nota)}</span>
+        </div>
+        <div class="grafana-tile-val mono">${escapeHtml(c.val)}</div>
+        <div class="grafana-bar-track">
+          <div class="grafana-bar-fill meter-${c.cls}" style="width:${c.pct.toFixed(0)}%"></div>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    const meta = $("report-grafana-meta");
+    if (meta) {
+      meta.textContent = `${data.region || "Ubicación actual"} · ${new Date(data.generado_en || Date.now()).toLocaleString("es-AR")} · Satélite GOES-19: ${satProds} vistas analizadas`;
+    }
   }
 
-  wrap.innerHTML = links.length
-    ? links
-        .map((l) => {
-          const dlAttr = l.dl ? ` download="${escapeHtml(l.dl)}"` : "";
-          return `<a class="btn btn-ghost btn-sm" href="${escapeHtml(l.url)}" target="_blank" rel="noopener"${dlAttr}>${escapeHtml(l.label)}</a>`;
-        })
-        .join("")
-    : `<span style="color:var(--ink-muted);font-size:0.86rem;">Sin archivos generados en esta ejecución.</span>`;
+  // 2. Vista previa integrada del Dashboard Gráfico de 6 paneles (sin descargar)
+  const dashWrap = $("report-dash-preview-wrap");
+  const dashImg = $("report-dash-img");
+  const dashEmpty = $("report-dash-empty");
+  if (dashWrap && dashImg && dashEmpty) {
+    if (arch.dashboard_png) {
+      dashImg.src = arch.dashboard_png;
+      dashImg.style.display = "block";
+      dashEmpty.style.display = "none";
+    } else {
+      dashImg.style.display = "none";
+      dashEmpty.style.display = "block";
+      dashEmpty.textContent = data._fase2Pendiente
+        ? "Generando el tablero visual de 6 gráficos en segundo plano..."
+        : "El tablero visual se genera al completar el análisis con satélite.";
+    }
+  }
+
+  // 3. Visor integrado del Informe HTML completo (sin forzar descarga)
+  const htmlFrame = $("report-html-iframe");
+  const htmlWrap = $("report-html-preview-wrap");
+  const btnHtmlPreview = $("btn-toggle-html-preview");
+  if (htmlFrame && htmlWrap && btnHtmlPreview) {
+    if (arch.reporte_html) {
+      btnHtmlPreview.style.display = "inline-flex";
+      if (htmlFrame.dataset.url !== arch.reporte_html) {
+        htmlFrame.dataset.url = arch.reporte_html;
+        if (htmlWrap.style.display !== "none") {
+          htmlFrame.src = arch.reporte_html;
+        }
+      }
+      if (!btnHtmlPreview.dataset.bound) {
+        btnHtmlPreview.dataset.bound = "1";
+        btnHtmlPreview.addEventListener("click", () => {
+          const visible = htmlWrap.style.display !== "none";
+          if (visible) {
+            htmlWrap.style.display = "none";
+            btnHtmlPreview.textContent = "👁️ Leer Informe Completo aquí";
+          } else {
+            htmlFrame.src = htmlFrame.dataset.url || "";
+            htmlWrap.style.display = "block";
+            btnHtmlPreview.textContent = "Ocultar Informe Completo";
+          }
+        });
+      }
+    } else {
+      btnHtmlPreview.style.display = "none";
+      htmlWrap.style.display = "none";
+    }
+  }
+
+  // 4. Botones honestos: Ver en pestaña nueva (SIN download) vs Descargar archivo (CON download)
+  const subtitle = $("downloads-subtitle");
+  if (subtitle) {
+    subtitle.textContent =
+      "Podés leer los gráficos e informes directamente arriba, abrirlos en una pestaña nueva o descargarlos para guardarlos.";
+  }
+
+  const actions = [];
+  if (arch.reporte_html) {
+    actions.push(`<a class="btn btn-primary btn-sm" href="${escapeHtml(arch.reporte_html)}" target="_blank" rel="noopener">↗ Abrir Informe en pestaña nueva</a>`);
+    actions.push(`<a class="btn btn-ghost btn-sm" href="${escapeHtml(arch.reporte_html)}" download="${escapeHtml(nombres.reporte_html || "informe_climatico.html")}">⬇️ Descargar HTML</a>`);
+  }
+  if (arch.dashboard_png) {
+    actions.push(`<a class="btn btn-ghost btn-sm" href="${escapeHtml(arch.dashboard_png)}" download="${escapeHtml(nombres.dashboard_png || "dashboard_climatico.png")}">⬇️ Descargar Dashboard PNG</a>`);
+  }
+  if (arch.mosaico_goes19_png) {
+    actions.push(`<a class="btn btn-ghost btn-sm" href="${escapeHtml(arch.mosaico_goes19_png)}" target="_blank" rel="noopener">↗ Ver Mosaico Satelital</a>`);
+    actions.push(`<a class="btn btn-ghost btn-sm" href="${escapeHtml(arch.mosaico_goes19_png)}" download="${escapeHtml(nombres.mosaico_goes19_png || "mosaico_goes19.png")}">⬇️ Descargar Mosaico PNG</a>`);
+  }
+  if (arch.prediccion_json) {
+    actions.push(`<a class="btn btn-ghost btn-sm" href="${escapeHtml(arch.prediccion_json)}" download="${escapeHtml(nombres.prediccion_json || "datos_prediccion.json")}">⬇️ Descargar Datos JSON</a>`);
+  }
+
+  if (wrap) {
+    wrap.innerHTML = actions.length
+      ? actions.join("")
+      : `<span style="color:var(--ink-muted);font-size:0.86rem;">Los archivos descargables se habilitarán apenas termine la sincronización.</span>`;
+  }
 }
 
 async function cargarHistorialYReportes() {
