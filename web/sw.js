@@ -1,4 +1,4 @@
-const CACHE_NAME = "observatorio-goes19-v5";
+const CACHE_NAME = "observatorio-goes19-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",

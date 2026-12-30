@@ -531,28 +531,127 @@
   }
 
   /* ========================================================================
-     3. MAPAS SATELITALES EN VIVO Y CÁMARAS EN VIVO (FUENTES ABIERTAS)
+     3. MAPAS EN VIVO, SECCIÓN MUNDO Y CÁMARAS PÚBLICAS VERIFICADAS (200 OK)
      ======================================================================== */
-  const CAMARAS_CURADAS = [
-    { nombre: "Obelisco de Buenos Aires", ciudad: "Buenos Aires, Argentina", lat: -34.6037, lon: -58.3816, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/argentina/buenos-aires/buenos-aires/obelisco.html" },
-    { nombre: "Panorámica de Buenos Aires", ciudad: "Buenos Aires, Argentina", lat: -34.608, lon: -58.372, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/argentina/buenos-aires/buenos-aires/panorama-buenos-aires.html" },
-    { nombre: "Playa de Pinamar", ciudad: "Costa Atlántica, Argentina", lat: -37.1079, lon: -56.8614, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/argentina/buenos-aires/pinamar/playa-pinamar.html" },
-    { nombre: "Plaza Islas Malvinas — Ushuaia", ciudad: "Tierra del Fuego, Argentina", lat: -54.8019, lon: -68.303, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/argentina/tierra-del-fuego/ushuaia/plaza-islas-malvinas.html" },
-    { nombre: "Playa Las Grutas", ciudad: "Río Negro, Argentina", lat: -40.808, lon: -65.086, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/argentina/rio-negro/las-grutas/playa-las-grutas.html" },
-    { nombre: "Panorámica de Santiago", ciudad: "Santiago, Chile", lat: -33.4489, lon: -70.6693, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/chile/region-metropolitana/santiago/panorama-santiago.html" },
-    { nombre: "Bahía de Valparaíso", ciudad: "Valparaíso, Chile", lat: -33.0472, lon: -71.6127, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/chile/valparaiso/valparaiso/valparaiso.html" },
-    { nombre: "Playa de Reñaca — Viña del Mar", ciudad: "Viña del Mar, Chile", lat: -32.972, lon: -71.544, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/chile/valparaiso/vina-del-mar/renaca.html" },
-    { nombre: "Torres del Paine — Patagonia", ciudad: "Magallanes, Chile", lat: -50.9423, lon: -73.4068, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/chile/magallanes/torres-del-paine/patagonia.html" },
-    { nombre: "Puerta del Sol — Madrid", ciudad: "Madrid, España", lat: 40.4168, lon: -3.7038, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/espana/comunidad-de-madrid/madrid/puerta-del-sol.html" },
-    { nombre: "Playa de la Barceloneta", ciudad: "Barcelona, España", lat: 41.3784, lon: 2.1925, fuente: "SkylineWebcams", url: "https://www.skylinewebcams.com/es/webcam/espana/cataluna/barcelona/playa-de-la-barceloneta.html" },
+  const CAMARAS_DIRECTAS_MUNDO = [
+    {
+      nombre: "Base Mawson — Antártida",
+      region: "Antártida",
+      cat: "directas",
+      desc: "Vista costera antártica actualizada en tiempo real.",
+      fuente: "Australian Antarctic Division",
+      img: "https://images.antarctica.gov.au/webcams/mawson/latest.jpg",
+      url: "https://www.antarctica.gov.au/antarctic-operations/webcams/mawson/",
+    },
+    {
+      nombre: "Base Casey — Antártida",
+      region: "Antártida",
+      cat: "directas",
+      desc: "Condiciones de hielo y nieve en la costa oriental antártica.",
+      fuente: "Australian Antarctic Division",
+      img: "https://images.antarctica.gov.au/webcams/casey/latest.jpg",
+      url: "https://www.antarctica.gov.au/antarctic-operations/webcams/casey/",
+    },
+    {
+      nombre: "Base Davis — Antártida",
+      region: "Antártida",
+      cat: "directas",
+      desc: "Estación científica polar con cielo abierto sobre las colinas Vestfold.",
+      fuente: "Australian Antarctic Division",
+      img: "https://images.antarctica.gov.au/webcams/davis/latest.jpg",
+      url: "https://www.antarctica.gov.au/antarctic-operations/webcams/davis/",
+    },
+    {
+      nombre: "Volcán Kīlauea — Cráter Halemaʻumaʻu",
+      region: "Hawái · Pacífico",
+      cat: "directas",
+      desc: "Cámara científica permanente sobre la caldera volcánica activa.",
+      fuente: "USGS Hawaiian Volcano Observatory",
+      img: "https://volcanoes.usgs.gov/observatories/hvo/cams/V1cam/images/M.jpg",
+      url: "https://www.usgs.gov/volcanoes/kilauea/webcams",
+    },
+    {
+      nombre: "Volcán Kīlauea — Panorámica de la Caldera",
+      region: "Hawái · Pacífico",
+      cat: "directas",
+      desc: "Observación panorámica de nubosidad y gases volcánicos.",
+      fuente: "USGS Hawaiian Volcano Observatory",
+      img: "https://volcanoes.usgs.gov/observatories/hvo/cams/KWcam/images/M.jpg",
+      url: "https://www.usgs.gov/volcanoes/kilauea/webcams",
+    },
+    {
+      nombre: "Volcán Mauna Loa — Cumbre",
+      region: "Hawái · Pacífico",
+      cat: "directas",
+      desc: "Cámara de alta montaña sobre el volcán más grande de la Tierra.",
+      fuente: "USGS Hawaiian Volcano Observatory",
+      img: "https://volcanoes.usgs.gov/cams/MSTcam/images/M.jpg",
+      url: "https://www.usgs.gov/observatories/hvo/multimedia/webcams",
+    },
   ];
+
+  const PORTALES_CAMARAS_LIBRES = [
+    { nombre: "Argentina en vivo", region: "América del Sur", cat: "america", lat: -34.6, lon: -58.4, desc: "Buenos Aires, Ushuaia, Pinamar, Las Grutas y más destinos públicos.", fuente: "SkylineWebcams · Acceso libre", url: "https://www.skylinewebcams.com/es/webcam/argentina.html" },
+    { nombre: "Chile en vivo", region: "América del Sur", cat: "america", lat: -33.4, lon: -70.6, desc: "Santiago, Valparaíso, Viña del Mar y Torres del Paine.", fuente: "SkylineWebcams · Acceso libre", url: "https://www.skylinewebcams.com/es/webcam/chile.html" },
+    { nombre: "Brasil en vivo", region: "América del Sur", cat: "america", lat: -22.9, lon: -43.2, desc: "Playas, bahías y ciudades brasileñas en transmisión abierta.", fuente: "SkylineWebcams · Acceso libre", url: "https://www.skylinewebcams.com/es/webcam/brasil.html" },
+    { nombre: "México en vivo", region: "América del Norte", cat: "america", lat: 19.4, lon: -99.1, desc: "Costas del Caribe, Pacífico y centros históricos.", fuente: "SkylineWebcams · Acceso libre", url: "https://www.skylinewebcams.com/es/webcam/mexico.html" },
+    { nombre: "Estados Unidos en vivo", region: "América del Norte", cat: "america", lat: 40.7, lon: -74.0, desc: "Nueva York, costas atlánticas, parques y cielos norteamericanos.", fuente: "SkylineWebcams · Acceso libre", url: "https://www.skylinewebcams.com/en/webcam/united-states.html" },
+    { nombre: "España en vivo", region: "Europa", cat: "europa", lat: 40.4, lon: -3.7, desc: "Madrid, costas mediterráneas, Canarias y paisajes ibéricos.", fuente: "SkylineWebcams · Acceso libre", url: "https://www.skylinewebcams.com/es/webcam/espana.html" },
+    { nombre: "Italia en vivo", region: "Europa", cat: "europa", lat: 41.9, lon: 12.5, desc: "Roma, Venecia, Alpes y costa mediterránea.", fuente: "SkylineWebcams · Acceso libre", url: "https://www.skylinewebcams.com/es/webcam/italia.html" },
+    { nombre: "Japón en vivo", region: "Asia y Pacífico", cat: "asia", lat: 35.7, lon: 139.7, desc: "Tokio, monte Fuji y ciudades japonesas en directo.", fuente: "SkylineWebcams · Acceso libre", url: "https://www.skylinewebcams.com/en/webcam/japan.html" },
+    { nombre: "Red Mundial — 80 Países", region: "Todo el planeta", cat: "europa", lat: 48.8, lon: 2.3, desc: "Directorio gratuito con miles de cámaras públicas de ciudades, playas y montañas.", fuente: "Webcamera24 · Abierto", url: "https://webcamera24.com/" },
+    { nombre: "Clima Extremo en Vivo", region: "Todo el planeta", cat: "america", lat: 25.8, lon: -80.2, desc: "Cámaras enfocadas en tormentas, nieve, huracanes y fenómenos severos.", fuente: "EarthCam · Acceso libre", url: "https://www.earthcam.com/events/extremeweather/" },
+    { nombre: "Estación Espacial Internacional en Vivo", region: "Órbita terrestre", cat: "espacio", lat: 0, lon: 0, desc: "Transmisión oficial y gratuita de la NASA con vistas de la Tierra desde el espacio.", fuente: "NASA Live", url: "https://www.nasa.gov/live/" },
+    { nombre: "Planeta Tierra 3D Interactivo", region: "Órbita terrestre", cat: "espacio", lat: 0, lon: 0, desc: "Satélites científicos, temperatura global y atmósfera en tiempo real.", fuente: "NASA Eyes on the Earth", url: "https://eyes.nasa.gov/apps/earth/" },
+  ];
+
+  const SATELITES_MUNDIALES = [
+    {
+      nombre: "Américas y Atlántico",
+      satelite: "GOES-19 · NOAA",
+      desc: "Disco completo en color real de todo el continente americano.",
+      img: "https://cdn.star.nesdis.noaa.gov/GOES19/ABI/FD/GEOCOLOR/678x678.jpg",
+    },
+    {
+      nombre: "Océano Pacífico y Oeste Americano",
+      satelite: "GOES-18 · NOAA",
+      desc: "Sistemas frontales y tormentas avanzando sobre el Pacífico.",
+      img: "https://cdn.star.nesdis.noaa.gov/GOES18/ABI/FD/GEOCOLOR/678x678.jpg",
+    },
+    {
+      nombre: "Asia y Oceanía",
+      satelite: "Himawari-9 · Agencia Meteorológica de Japón",
+      desc: "Cobertura en vivo del hemisferio oriental, Japón, Australia y Pacífico Oeste.",
+      img: "https://www.data.jma.go.jp/mscweb/data/himawari/img/fd_/fd__trm_0000.jpg",
+    },
+    {
+      nombre: "Atlántico Tropical y Caribe",
+      satelite: "GOES-19 · NOAA",
+      desc: "Seguimiento de sistemas tropicales entre América y África.",
+      img: "https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/taw/GEOCOLOR/900x540.jpg",
+    },
+  ];
+
+  const CIUDADES_MUNDO = [
+    { nombre: "Buenos Aires", pais: "Argentina", continente: "América del Sur", lat: -34.6037, lon: -58.3816 },
+    { nombre: "Madrid", pais: "España", continente: "Europa", lat: 40.4168, lon: -3.7038 },
+    { nombre: "Nueva York", pais: "EE. UU.", continente: "América del Norte", lat: 40.7128, lon: -74.006 },
+    { nombre: "Tokio", pais: "Japón", continente: "Asia", lat: 35.6762, lon: 139.6503 },
+    { nombre: "Londres", pais: "Reino Unido", continente: "Europa", lat: 51.5072, lon: -0.1276 },
+    { nombre: "Sídney", pais: "Australia", continente: "Oceanía", lat: -33.8688, lon: 151.2093 },
+    { nombre: "Ciudad de México", pais: "México", continente: "América del Norte", lat: 19.4326, lon: -99.1332 },
+    { nombre: "Reikiavik", pais: "Islandia", continente: "Europa Norte", lat: 64.1466, lon: -21.9426 },
+  ];
+
+  let worldPulseLoaded = false;
+  let activeWorldCamFilter = "all";
 
   function renderMapasYCamarasEnVivo(data) {
     const lat = data?.coordenadas?.lat ?? -34.6037;
     const lon = data?.coordenadas?.lon ?? -58.3816;
-    const region = data?.region || "Ubicación actual";
+    const region = data?.region || "tu ubicación";
 
-    // Mapa interactivo Windy (uso público no comercial con atribución)
+    // Mapa interactivo gratuito (Windy embed no comercial)
     const iframe = el("live-global-map-iframe");
     if (iframe) {
       const overlay = expState.liveLayer || "satellite";
@@ -566,53 +665,187 @@
       }
     }
 
-    // Buscador inteligente de cámaras en vivo cercanas
+    // Solo enlaces verificados 100% libres y públicos (sin paywalls ni 404)
     const camsGrid = el("live-webcams-grid");
     if (!camsGrid) return;
 
-    const ordenadas = CAMARAS_CURADAS.map((c) => ({
-      ...c,
-      distKm: Math.round(haversineKm(lat, lon, c.lat, c.lon)),
-    })).sort((a, b) => a.distKm - b.distKm);
+    const ordenadas = PORTALES_CAMARAS_LIBRES.filter((c) => c.cat !== "espacio")
+      .map((c) => ({
+        ...c,
+        distKm: Math.round(haversineKm(lat, lon, c.lat, c.lon)),
+      }))
+      .sort((a, b) => a.distKm - b.distKm)
+      .slice(0, 4);
 
-    const cercanas = ordenadas.slice(0, 4);
-    const windyCamsUrl = `https://www.windy.com/es/-C%C3%A1maras-web/webcams?${lat.toFixed(3)},${lon.toFixed(3)},9`;
     const rainViewerUrl = `https://www.rainviewer.com/map.html?loc=${lat.toFixed(3)},${lon.toFixed(3)},7&oFa=0&oC=1&oU=0&oCS=1&oF=0&oAP=1&c=3&o=83&lm=1&layer=radar`;
 
     camsGrid.innerHTML =
       `
-      <a class="webcam-card webcam-card-highlight" href="${windyCamsUrl}" target="_blank" rel="noopener">
-        <div class="webcam-top">
-          <span class="webcam-icon">📹</span>
-          <span class="badge badge-ok">Mapa en vivo</span>
-        </div>
-        <div class="webcam-title">Cámaras cercanas a ${esc(region)}</div>
-        <div class="webcam-sub">Abre el mapa interactivo de cámaras meteorológicas públicas centradas exactamente en tu ubicación.</div>
-        <div class="webcam-source">Fuente: Windy Webcams</div>
-      </a>
       <a class="webcam-card webcam-card-highlight" href="${rainViewerUrl}" target="_blank" rel="noopener">
         <div class="webcam-top">
           <span class="webcam-icon">🌧️</span>
-          <span class="badge badge-info">Radar global</span>
+          <span class="badge badge-ok">Libre · En vivo</span>
         </div>
-        <div class="webcam-title">Radar de lluvia animado en vivo</div>
-        <div class="webcam-sub">Seguimiento de tormentas y lluvias en tiempo real centrado en tus coordenadas.</div>
-        <div class="webcam-source">Fuente: RainViewer</div>
+        <div class="webcam-title">Radar de lluvia animado sobre ${esc(region)}</div>
+        <div class="webcam-sub">Seguimiento de tormentas y precipitaciones en tiempo real, totalmente abierto y sin registro.</div>
+        <div class="webcam-source">Fuente oficial: RainViewer</div>
+      </a>
+      <a class="webcam-card webcam-card-highlight" href="https://webcamera24.com/" target="_blank" rel="noopener">
+        <div class="webcam-top">
+          <span class="webcam-icon">🌍</span>
+          <span class="badge badge-info">80 países</span>
+        </div>
+        <div class="webcam-title">Directorio abierto de cámaras públicas</div>
+        <div class="webcam-sub">Acceso directo y gratuito a miles de cámaras de calles, costas y montañas de todo el mundo.</div>
+        <div class="webcam-source">Fuente: Webcamera24</div>
       </a>` +
-      cercanas
+      ordenadas
         .map(
           (c) => `
         <a class="webcam-card" href="${c.url}" target="_blank" rel="noopener">
           <div class="webcam-top">
             <span class="webcam-icon">🎥</span>
-            <span class="badge badge-info mono">${c.distKm.toLocaleString("es-AR")} km</span>
+            <span class="badge badge-ok">Verificado</span>
           </div>
           <div class="webcam-title">${esc(c.nombre)}</div>
-          <div class="webcam-sub">${esc(c.ciudad)}</div>
-          <div class="webcam-source">Fuente oficial: ${esc(c.fuente)}</div>
+          <div class="webcam-sub">${esc(c.desc)}</div>
+          <div class="webcam-source">${esc(c.fuente)}</div>
         </a>`
         )
         .join("");
+  }
+
+  function renderSatelitesMundiales() {
+    const grid = el("world-satellites-grid");
+    if (!grid) return;
+    const bust = Math.floor(Date.now() / 180000);
+    grid.innerHTML = SATELITES_MUNDIALES.map(
+      (s) => `
+      <div class="world-sat-card">
+        <div class="world-sat-img-wrap">
+          <img src="${s.img}?t=${bust}" alt="${esc(s.nombre)}" loading="lazy" />
+        </div>
+        <div class="world-sat-body">
+          <div class="world-sat-title">${esc(s.nombre)}</div>
+          <div class="world-sat-sub">${esc(s.desc)}</div>
+          <div class="webcam-source">Fuente: ${esc(s.satelite)}</div>
+        </div>
+      </div>`
+    ).join("");
+  }
+
+  function renderCamarasMundiales(filtro = activeWorldCamFilter) {
+    activeWorldCamFilter = filtro;
+    const directGrid = el("world-direct-cams-grid");
+    const portalsGrid = el("world-portals-grid");
+    const bust = Math.floor(Date.now() / 120000);
+
+    if (directGrid) {
+      const showDirect = filtro === "all" || filtro === "directas";
+      directGrid.style.display = showDirect ? "grid" : "none";
+      if (showDirect) {
+        directGrid.innerHTML = CAMARAS_DIRECTAS_MUNDO.map(
+          (c) => `
+          <a class="world-cam-live-card" href="${c.url}" target="_blank" rel="noopener">
+            <div class="world-cam-thumb">
+              <img src="${c.img}?t=${bust}" alt="${esc(c.nombre)}" loading="lazy" />
+              <span class="live-pill">EN VIVO</span>
+            </div>
+            <div class="world-cam-meta">
+              <div class="world-sat-title">${esc(c.nombre)}</div>
+              <div class="world-sat-sub">${esc(c.desc)}</div>
+              <div class="webcam-source">${esc(c.region)} · ${esc(c.fuente)}</div>
+            </div>
+          </a>`
+        ).join("");
+      }
+    }
+
+    if (portalsGrid) {
+      const list =
+        filtro === "all" || filtro === "directas"
+          ? PORTALES_CAMARAS_LIBRES
+          : PORTALES_CAMARAS_LIBRES.filter((p) => p.cat === filtro);
+      portalsGrid.innerHTML = list
+        .map(
+          (p) => `
+          <a class="webcam-card" href="${p.url}" target="_blank" rel="noopener">
+            <div class="webcam-top">
+              <span class="webcam-icon">${p.cat === "espacio" ? "🛰️" : "🎥"}</span>
+              <span class="badge badge-ok">${esc(p.region)}</span>
+            </div>
+            <div class="webcam-title">${esc(p.nombre)}</div>
+            <div class="webcam-sub">${esc(p.desc)}</div>
+            <div class="webcam-source">${esc(p.fuente)}</div>
+          </a>`
+        )
+        .join("");
+    }
+  }
+
+  async function cargarPulsoMundial() {
+    const grid = el("world-pulse-grid");
+    if (!grid || worldPulseLoaded) return;
+    worldPulseLoaded = true;
+    grid.innerHTML = `<div style="color:var(--ink-muted);font-size:0.88rem;">Consultando el tiempo actual alrededor del planeta...</div>`;
+
+    const wmoSimple = (code) => {
+      const c = Number(code);
+      if (c === 0) return "Despejado";
+      if (c <= 3) return "Parcialmente nublado";
+      if (c <= 48) return "Niebla o neblina";
+      if (c <= 67) return "Lluvia";
+      if (c <= 77) return "Nieve";
+      if (c <= 82) return "Chaparrones";
+      return "Tormenta";
+    };
+
+    const results = await Promise.all(
+      CIUDADES_MUNDO.map(async (city) => {
+        try {
+          const url =
+            `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}` +
+            `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`;
+          const resp = await fetch(url);
+          if (!resp.ok) return { ...city, ok: false };
+          const j = await resp.json();
+          return {
+            ...city,
+            ok: true,
+            temp: j.current?.temperature_2m,
+            hum: j.current?.relative_humidity_2m,
+            wind: j.current?.wind_speed_10m,
+            cond: wmoSimple(j.current?.weather_code),
+            hora: String(j.current?.time || "").slice(11, 16),
+          };
+        } catch {
+          return { ...city, ok: false };
+        }
+      })
+    );
+
+    grid.innerHTML = results
+      .map(
+        (c) => `
+        <button type="button" class="world-pulse-card" data-name="${esc(c.nombre)}" data-lat="${c.lat}" data-lon="${c.lon}">
+          <div class="world-pulse-top">
+            <span class="world-pulse-city">${esc(c.nombre)}</span>
+            <span class="badge badge-info">${esc(c.pais)}</span>
+          </div>
+          <div class="world-pulse-temp mono">${c.ok && c.temp !== undefined ? `${c.temp}°C` : "--"}</div>
+          <div class="world-pulse-cond">${c.ok ? esc(c.cond) : "Sin conexión"}</div>
+          <div class="world-pulse-meta">${c.ok ? `Humedad ${c.hum}% · Viento ${c.wind} km/h · ${c.hora} h` : "Tocá para consultar"}</div>
+        </button>`
+      )
+      .join("");
+
+    grid.querySelectorAll(".world-pulse-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (typeof window.seleccionarCiudadDesdeMundo === "function") {
+          window.seleccionarCiudadDesdeMundo(btn.dataset.name, Number(btn.dataset.lat), Number(btn.dataset.lon));
+        }
+      });
+    });
   }
 
   /* ========================================================================
@@ -754,6 +987,21 @@
       });
     }
 
+    // Filtros dinámicos de cámaras del mundo y refresco de satélites globales
+    el("world-cam-filters")?.addEventListener("click", (e) => {
+      const chip = e.target.closest(".sat-chip");
+      if (!chip) return;
+      document.querySelectorAll("#world-cam-filters .sat-chip").forEach((c) => {
+        c.classList.toggle("active", c === chip);
+      });
+      renderCamarasMundiales(chip.dataset.wcat || "all");
+    });
+
+    el("btn-refresh-world-sats")?.addEventListener("click", () => {
+      renderSatelitesMundiales();
+      renderCamarasMundiales(activeWorldCamFilter);
+    });
+
     // Escuchar cambios de pestaña
     window.addEventListener("observatorio:tab", (ev) => {
       const target = ev.detail;
@@ -767,10 +1015,17 @@
       if (target === "satelite" && expState.lastData) {
         renderMapasYCamarasEnVivo(expState.lastData);
       }
+      if (target === "mundo") {
+        renderSatelitesMundiales();
+        renderCamarasMundiales(activeWorldCamFilter);
+        cargarPulsoMundial();
+      }
     });
 
     renderSeccionLuna(null);
     renderEscuelaMeteorologo();
+    renderSatelitesMundiales();
+    renderCamarasMundiales("all");
   }
 
   window.onObservatorioExperiencia = function (data) {

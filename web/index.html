@@ -28,22 +28,22 @@
           </svg>
         </div>
         <div>
-          <h1>Observatorio Climático y Ambiental</h1>
-          <div class="brand-sub">Tu meteorólogo personal en lenguaje simple: hoy, la semana, los meses, satélite en vivo, histórico y Luna</div>
+          <h1>Observatorio del Tiempo y del Planeta</h1>
+          <div class="brand-sub">Información climática, satelital, ambiental y astronómica explicada con claridad para tu lugar y para todo el mundo</div>
         </div>
       </div>
       <div class="topbar-actions">
-        <span id="public-license-badge" class="badge badge-ok public-badge" title="Aplicación abierta para uso público, educativo y científico sin fines comerciales">Acceso Público Abierto</span>
-        <button id="btn-plain-lang" class="btn btn-ghost btn-sm btn-plain-active" type="button" title="Alternar entre explicaciones en lenguaje cotidiano y etiquetas técnicas">
+        <span id="public-license-badge" class="badge badge-ok public-badge" title="Servicio abierto de divulgación pública y educativa sin fines comerciales">Acceso Público Abierto</span>
+        <button id="btn-plain-lang" class="btn btn-ghost btn-sm btn-plain-active" type="button" title="Alternar entre explicaciones cotidianas y lectura técnica">
           Lenguaje Claro: ON
         </button>
         <button id="btn-voice-brief" class="btn btn-ghost btn-sm" type="button" title="Escuchar el resumen del día en voz alta">
           🔊 Escuchar parte
         </button>
-        <button id="btn-share-url" class="btn btn-ghost btn-sm" type="button" title="Copiar enlace directo a esta ubicación y horizonte">
+        <button id="btn-share-url" class="btn btn-ghost btn-sm" type="button" title="Copiar enlace directo a esta ubicación">
           Compartir enlace
         </button>
-        <button id="btn-copy-bulletin" class="btn btn-ghost btn-sm" type="button" title="Copiar resumen ejecutivo meteorológico y ambiental">
+        <button id="btn-copy-bulletin" class="btn btn-ghost btn-sm" type="button" title="Copiar resumen completo del día">
           Copiar boletín
         </button>
         <button id="btn-theme-toggle" class="btn btn-ghost btn-sm" type="button" aria-label="Cambiar tema visual">
@@ -54,38 +54,37 @@
 
     <!-- Main Control Bar -->
     <section class="control-bar" aria-label="Controles de ubicación y horizonte de predicción">
-      <!-- Update 1 & 6: Selector de Modo de Ubicación + GPS Privado -->
       <div class="control-mode-header">
         <div class="mode-switcher" id="location-mode-tabs" role="tablist" aria-label="Modo de selección de ubicación">
           <button class="mode-btn active" data-mode="region" type="button" role="tab" aria-selected="true">Región Cono Sur</button>
-          <button class="mode-btn" data-mode="ciudad" type="button" role="tab" aria-selected="false">Ciudad / Mundo</button>
-          <button class="mode-btn" data-mode="coords" type="button" role="tab" aria-selected="false">Coordenadas / GPS</button>
+          <button class="mode-btn" data-mode="ciudad" type="button" role="tab" aria-selected="false">Ciudad del Mundo</button>
+          <button class="mode-btn" data-mode="coords" type="button" role="tab" aria-selected="false">Coordenadas</button>
         </div>
         <div class="mode-actions-inline">
-          <button id="btn-geo" class="btn btn-gps btn-sm" type="button" title="Usa tu GPS solo en este momento para no escribir; nunca se guarda ni se almacena">
-            📍 Usar mi ubicación (GPS privado · no se guarda)
+          <button id="btn-geo" class="btn btn-gps btn-sm" type="button" title="Usa tu ubicación solo en este instante para evitar escribir; nunca se guarda ni se almacena">
+            📍 Ubicarme por GPS · Privado
           </button>
-          <span id="ssa-coverage-pill" class="badge badge-info">Sector GOES-19 activo</span>
+          <span id="ssa-coverage-pill" class="badge badge-info">Satélite GOES-19 activo</span>
         </div>
       </div>
 
       <div class="control-row">
         <div class="field" id="field-ciudad">
           <label for="input-ciudad">Buscar ciudad</label>
-          <input id="input-ciudad" class="input" type="search" placeholder="Ej. Buenos Aires, Córdoba, Mendoza, Madrid, Santiago..." autocomplete="off" />
+          <input id="input-ciudad" class="input" type="search" placeholder="Ej. Buenos Aires, Madrid, Córdoba, Tokio, Santiago..." autocomplete="off" />
           <div id="search-results" class="search-results" role="listbox" aria-label="Sugerencias de ciudades"></div>
         </div>
 
         <div class="field active-field" id="field-region">
           <div class="field-label-row">
-            <label for="select-region">Región de monitoreo</label>
+            <label for="select-region">Región de seguimiento</label>
             <span id="region-auto-badge" class="region-mode-pill manual">Selección manual</span>
           </div>
           <select id="select-region" class="select"></select>
         </div>
 
         <div class="field" id="field-horizonte">
-          <label for="select-horizonte">¿Cuánto hacia adelante ver?</label>
+          <label for="select-horizonte">Alcance temporal</label>
           <select id="select-horizonte" class="select"></select>
         </div>
 
@@ -94,12 +93,11 @@
         </button>
       </div>
 
-      <!-- Update 6: Ubicaciones rápidas y favoritos -->
       <div class="quick-locations-bar">
-        <span class="quick-label">Rápido:</span>
+        <span class="quick-label">Accesos rápidos:</span>
         <div id="quick-locations" class="quick-chips"></div>
-        <button id="btn-save-fav" class="btn btn-ghost btn-sm" type="button" title="Guardar ubicación actual en favoritos locales">
-          ☆ Guardar actual
+        <button id="btn-save-fav" class="btn btn-ghost btn-sm" type="button" title="Guardar ubicación actual en tus accesos rápidos">
+          ☆ Guardar lugar
         </button>
       </div>
 
@@ -107,18 +105,18 @@
         <div class="toggles-group">
           <label class="toggle-label" for="chk-satelite">
             <input id="chk-satelite" type="checkbox" checked />
-            Incluir imágenes satelitales GOES-19
+            Analizar imágenes satelitales GOES-19
           </label>
-          <label class="toggle-label" for="chk-demo">
+          <label class="toggle-label toggle-subtle" for="chk-demo" title="Usa un escenario de ejemplo si no tenés conexión a internet">
             <input id="chk-demo" type="checkbox" />
-            Modo demostrativo sin conexión
+            Modo sin conexión
           </label>
         </div>
 
         <div class="coords-inline" id="field-coords">
-          <input id="input-lat" class="input input-sm mono" type="number" step="0.01" placeholder="Lat" aria-label="Latitud personalizada" />
-          <input id="input-lon" class="input input-sm mono" type="number" step="0.01" placeholder="Lon" aria-label="Longitud personalizada" />
-          <button id="btn-usar-coords" class="btn btn-ghost btn-sm" type="button">Usar coordenadas</button>
+          <input id="input-lat" class="input input-sm mono" type="number" step="0.01" placeholder="Latitud" aria-label="Latitud personalizada" />
+          <input id="input-lon" class="input input-sm mono" type="number" step="0.01" placeholder="Longitud" aria-label="Longitud personalizada" />
+          <button id="btn-usar-coords" class="btn btn-ghost btn-sm" type="button">Ir al punto</button>
         </div>
       </div>
     </section>
@@ -126,17 +124,18 @@
     <!-- Status / Loading Bar -->
     <div id="status-bar" class="status-bar" role="status" aria-live="polite">
       <div id="status-spinner" class="spinner"></div>
-      <span id="status-text">Consultando fuentes meteorológicas y ambientales...</span>
+      <span id="status-text">Actualizando lecturas atmosféricas y ambientales...</span>
     </div>
 
-    <!-- Section Navigation Tabs -->
+    <!-- Section Navigation Tabs: Mi Lugar (Local) + Mundo -->
     <nav class="tabs-nav" role="tablist" aria-label="Secciones del observatorio">
-      <button id="tab-btn-tiempo" class="tab-btn active" role="tab" aria-selected="true" data-tab="tiempo">🌤️ Hoy</button>
-      <button id="tab-btn-intel" class="tab-btn tab-btn-intel" role="tab" aria-selected="false" data-tab="intel">🧭 Tu Meteorólogo</button>
-      <button id="tab-btn-satelite" class="tab-btn" role="tab" aria-selected="false" data-tab="satelite">🛰️ Satélite y Cámaras</button>
+      <button id="tab-btn-tiempo" class="tab-btn active" role="tab" aria-selected="true" data-tab="tiempo">🌤️ Mi Lugar</button>
+      <button id="tab-btn-mundo" class="tab-btn tab-btn-world" role="tab" aria-selected="false" data-tab="mundo">🌍 Mundo</button>
+      <button id="tab-btn-intel" class="tab-btn tab-btn-intel" role="tab" aria-selected="false" data-tab="intel">🧭 Meteorólogo</button>
+      <button id="tab-btn-satelite" class="tab-btn" role="tab" aria-selected="false" data-tab="satelite">🛰️ Satélite</button>
       <button id="tab-btn-historico" class="tab-btn" role="tab" aria-selected="false" data-tab="historico">📊 Histórico</button>
       <button id="tab-btn-luna" class="tab-btn" role="tab" aria-selected="false" data-tab="luna">🌙 Luna</button>
-      <button id="tab-btn-clima" class="tab-btn" role="tab" aria-selected="false" data-tab="clima">💧 Clima y Agua</button>
+      <button id="tab-btn-clima" class="tab-btn" role="tab" aria-selected="false" data-tab="clima">💧 Clima</button>
       <button id="tab-btn-ambiente" class="tab-btn" role="tab" aria-selected="false" data-tab="ambiente">🌬️ Aire</button>
       <button id="tab-btn-reportes" class="tab-btn" role="tab" aria-selected="false" data-tab="reportes">📄 Reportes</button>
     </nav>
@@ -822,17 +821,17 @@
           <div class="kpi-tile">
             <div class="telemetry-label">Estado Ambiental</div>
             <div id="amb-estado" class="telemetry-val" style="font-size:1.05rem;">---</div>
-            <div id="amb-dominante" class="telemetry-sub">Contaminante dominante: --</div>
+            <div id="amb-dominante" class="telemetry-sub">Factor principal: --</div>
           </div>
           <div class="kpi-tile">
-            <div class="telemetry-label">Calidad de Aire (US AQI)</div>
+            <div class="telemetry-label">Calidad del Aire</div>
             <div id="amb-aqi" class="telemetry-val mono">--</div>
-            <div id="amb-aqi-pico" class="telemetry-sub mono">Pico 72h: --</div>
+            <div id="amb-aqi-pico" class="telemetry-sub mono">Máximo próximo: --</div>
           </div>
           <div class="kpi-tile">
-            <div class="telemetry-label">Material Particulado</div>
+            <div class="telemetry-label">Partículas en Suspensión</div>
             <div id="amb-pm" class="telemetry-val mono">-- / --</div>
-            <div id="amb-pm-sub" class="telemetry-sub mono">PM2.5 / PM10 (µg/m³)</div>
+            <div id="amb-pm-sub" class="telemetry-sub mono">Finas PM2.5 / Polvo PM10</div>
           </div>
           <div class="kpi-tile">
             <div class="telemetry-label">Peligro de Incendios</div>
@@ -841,60 +840,177 @@
           </div>
         </div>
 
+        <!-- Espacio 1: Gráfico con franjas de semáforo + explicación clara -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Evolución de la Calidad del Aire en los Próximos Tres Días</h2>
+              <span class="card-subtitle">Las franjas horizontales de color muestran de un vistazo cuándo el aire está limpio y cuándo conviene cuidarse</span>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:var(--chart-aqi)"></i>Índice general del aire</span>
+              <span><i class="legend-dot" style="background:var(--chart-pm25)"></i>Partículas finas PM2.5</span>
+            </div>
+          </div>
+          <div class="chart-container" id="chart-aqi"></div>
+          <div class="aqi-scale-strip" aria-label="Cómo leer el gráfico de calidad del aire">
+            <span class="aqi-pill aqi-good"><strong>0–50 Bueno:</strong> aire limpio, ideal para entrenar afuera</span>
+            <span class="aqi-pill aqi-mod"><strong>51–100 Moderado:</strong> aceptable para casi todos</span>
+            <span class="aqi-pill aqi-sens"><strong>101–150 Precaución:</strong> cuidar a niños, mayores y personas con asma</span>
+            <span class="aqi-pill aqi-bad"><strong>151+ Malo:</strong> evitar esfuerzo físico prolongado al aire libre</span>
+          </div>
+        </article>
+
+        <!-- Espacio 2: Gases y Aerosoles — Qué son y quién los produce -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Gases y Aerosoles en el Aire — Qué son y quién los produce</h2>
+              <span class="card-subtitle">Cada sustancia tiene un origen concreto en la ciudad, el campo o la naturaleza</span>
+            </div>
+          </div>
+          <div class="pollutants-grid">
+            <div class="pollutant-card">
+              <div class="pollutant-top">
+                <span class="telemetry-label">Ozono superficial · O₃</span>
+                <span id="amb-o3-badge" class="badge badge-info">---</span>
+              </div>
+              <div class="pollutant-val-row">
+                <span id="amb-o3" class="telemetry-val mono">--</span>
+                <span class="telemetry-sub">µg/m³</span>
+              </div>
+              <p class="pollutant-desc"><strong>¿Qué es?</strong> Un gas oxidante que en la altura protege del sol, pero a nivel del suelo puede irritar ojos y garganta.</p>
+              <p class="pollutant-origin"><strong>¿Quién lo produce?</strong> No sale directo de una chimenea: se forma cuando el <em>sol intenso</em> reacciona con gases de <em>autos, industrias y solventes</em>.</p>
+            </div>
+
+            <div class="pollutant-card">
+              <div class="pollutant-top">
+                <span class="telemetry-label">Dióxido de Nitrógeno · NO₂</span>
+                <span id="amb-no2-badge" class="badge badge-info">---</span>
+              </div>
+              <div class="pollutant-val-row">
+                <span id="amb-no2" class="telemetry-val mono">--</span>
+                <span class="telemetry-sub">µg/m³</span>
+              </div>
+              <p class="pollutant-desc"><strong>¿Qué es?</strong> Un gas irritante muy ligado a los horarios pico de tráfico urbano.</p>
+              <p class="pollutant-origin"><strong>¿Quién lo produce?</strong> Principalmente <em>motores diésel y nafteros</em>, <em>centrales térmicas</em>, calderas y calefacción a gas o combustible.</p>
+            </div>
+
+            <div class="pollutant-card">
+              <div class="pollutant-top">
+                <span class="telemetry-label">Polvo mineral y Aerosoles</span>
+                <span id="amb-dust-badge" class="badge badge-info">---</span>
+              </div>
+              <div class="pollutant-val-row">
+                <span id="amb-dust" class="telemetry-val mono">--</span>
+                <span id="amb-aod" class="telemetry-sub mono">Turbidez solar --</span>
+              </div>
+              <p class="pollutant-desc"><strong>¿Qué es?</strong> Partículas suspendidas que enturbian el cielo y reducen la nitidez del horizonte.</p>
+              <p class="pollutant-origin"><strong>¿Quién lo produce?</strong> <em>Viento sobre suelos secos o caminos de tierra</em>, obras en construcción, <em>humo de incendios</em> y brisa marina.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Espacio 3 separado: Recomendaciones y Guía clara de escalas AQI -->
         <div class="grid-2">
           <article class="card">
             <div class="card-header">
-              <h2 class="card-title">Pronóstico de Calidad del Aire (72h)</h2>
-              <div class="chart-legend">
-                <span><i class="legend-dot" style="background:var(--chart-aqi)"></i>US AQI</span>
-                <span><i class="legend-dot" style="background:var(--chart-pm25)"></i>PM2.5 (µg/m³)</span>
+              <div>
+                <h2 class="card-title">Recomendaciones para tu Salud y el Entorno</h2>
+                <span class="card-subtitle">Acciones prácticas según el aire de hoy</span>
               </div>
             </div>
-            <div class="chart-container" id="chart-aqi"></div>
+            <ul id="amb-recomendaciones" class="findings-list"></ul>
           </article>
 
           <article class="card">
             <div class="card-header">
-              <h2 class="card-title">Gases, Aerosoles y Recomendaciones</h2>
-            </div>
-            <div class="telemetry-strip" style="margin-bottom:16px;">
-              <div class="telemetry-cell">
-                <div class="telemetry-label">Ozono (O₃)</div>
-                <div id="amb-o3" class="telemetry-val mono">--</div>
-                <div class="telemetry-sub">µg/m³</div>
-              </div>
-              <div class="telemetry-cell">
-                <div class="telemetry-label">NO₂</div>
-                <div id="amb-no2" class="telemetry-val mono">--</div>
-                <div class="telemetry-sub">µg/m³</div>
-              </div>
-              <div class="telemetry-cell">
-                <div class="telemetry-label">Polvo / AOD</div>
-                <div id="amb-dust" class="telemetry-val mono">--</div>
-                <div id="amb-aod" class="telemetry-sub mono">AOD --</div>
+              <div>
+                <h2 class="card-title">¿Qué significan US AQI, EU AQI, PM2.5 y PM10?</h2>
+                <span class="card-subtitle">Referencia rápida en palabras cotidianas</span>
               </div>
             </div>
-            <h3 style="font-size:0.86rem;margin:0 0 8px 0;color:var(--ink);">Recomendaciones sanitarias y ecológicas</h3>
-            <ul id="amb-recomendaciones" class="findings-list"></ul>
+            <div class="aqi-ref-list">
+              <div class="aqi-ref-item">
+                <strong>US AQI · Índice de Estados Unidos</strong>
+                <span>Escala de 0 a 500 usada en todo el mundo. Resume el aire en un solo número: debajo de 50 es muy bueno; de 51 a 100 es moderado.</span>
+              </div>
+              <div class="aqi-ref-item">
+                <strong>EU AQI · Índice Europeo</strong>
+                <span>Escala de 0 a 100+ diseñada en Europa. Es más estricta con las partículas finas: debajo de 20 es excelente y de 20 a 40 es bueno.</span>
+              </div>
+              <div class="aqi-ref-item">
+                <strong>PM2.5 · Partículas muy finas</strong>
+                <span>Polvo y humo invisible 30 veces más fino que un cabello. Sale de escapes, incendios y cocción a leña. Ideal: menos de 15 µg/m³.</span>
+              </div>
+              <div class="aqi-ref-item">
+                <strong>PM10 · Polvo más grueso</strong>
+                <span>Partículas de tierra levantada por el viento, obras y polen. Afectan nariz y ojos. Ideal: menos de 45 µg/m³.</span>
+              </div>
+            </div>
           </article>
         </div>
 
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Hallazgos Ambientales Integrados (CAMS + GOES-19)</h2>
+            <h2 class="card-title">Lectura Ambiental del Día</h2>
           </div>
           <ul id="amb-hallazgos" class="findings-list"></ul>
         </article>
       </section>
 
+      <!-- TAB NUEVA: OBSERVATORIO DEL MUNDO (SEPARADO DE MI LUGAR) -->
+      <section id="panel-mundo" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-mundo">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Pulso Climático Mundial en Vivo</h2>
+              <span class="card-subtitle">Tocá cualquier ciudad del planeta para abrir su pronóstico local completo</span>
+            </div>
+            <span class="badge badge-ok">Tiempo real global</span>
+          </div>
+          <div id="world-pulse-grid" class="world-pulse-grid"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">El Planeta desde el Espacio en Vivo</h2>
+              <span class="card-subtitle">Satélites meteorológicos públicos observando América, el Pacífico, Asia y Oceanía en este instante</span>
+            </div>
+            <button id="btn-refresh-world-sats" class="btn btn-ghost btn-sm" type="button">Actualizar vistas</button>
+          </div>
+          <div id="world-satellites-grid" class="world-sats-grid"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Cámaras Públicas en Vivo alrededor del Mundo</h2>
+              <span class="card-subtitle">Selección verificada de transmisiones abiertas, científicas y gratuitas sin muros de pago</span>
+            </div>
+          </div>
+          <div class="sat-presets" id="world-cam-filters" style="margin-bottom:14px;">
+            <button class="sat-chip active" data-wcat="all" type="button">Todas</button>
+            <button class="sat-chip" data-wcat="directas" type="button">📡 En vivo aquí</button>
+            <button class="sat-chip" data-wcat="america" type="button">🌎 América</button>
+            <button class="sat-chip" data-wcat="europa" type="button">🌍 Europa</button>
+            <button class="sat-chip" data-wcat="asia" type="button">🌏 Asia</button>
+            <button class="sat-chip" data-wcat="espacio" type="button">🚀 Espacio</button>
+          </div>
+          <div id="world-direct-cams-grid" class="world-cams-live-grid"></div>
+          <h3 style="margin:18px 0 10px 0;font-size:0.94rem;">Portales públicos abiertos de cámaras por región</h3>
+          <div id="world-portals-grid" class="webcams-grid"></div>
+        </article>
+      </section>
+
       <!-- TAB 4: SATÉLITE GOES-19 Y CÁMARAS EN VIVO -->
       <section id="panel-satelite" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-satelite">
-        <!-- Nuevo: Mapa Interactivo Global (Satélite / Radar) + Cámaras Públicas en Vivo -->
         <article class="card" id="card-live-cams-map">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Mapa Satelital/Radar en Vivo y Cámaras del Lugar</h2>
-              <span class="card-subtitle">Centrado automáticamente en tu ciudad · Respetando fuentes públicas oficiales (Windy uso no comercial, RainViewer y SkylineWebcams)</span>
+              <h2 class="card-title">Mapa Interactivo de Satélite, Lluvia y Viento</h2>
+              <span class="card-subtitle">Centrado en tu ubicación actual · Con enlaces verificados a radares y cámaras públicas gratuitas</span>
             </div>
             <div class="sat-presets" id="live-map-layers">
               <button class="sat-chip active" data-layer="satellite" type="button">🛰️ Satélite</button>
@@ -908,18 +1024,18 @@
             <iframe id="live-global-map-iframe" class="live-map-iframe" title="Mapa interactivo de satélite y radar en vivo" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           </div>
 
-          <h3 style="margin:16px 0 10px 0;font-size:0.94rem;">Cámaras y radares en vivo cercanos (fuentes abiertas)</h3>
+          <h3 style="margin:16px 0 10px 0;font-size:0.94rem;">Radares y cámaras públicas abiertas de la región</h3>
           <div id="live-webcams-grid" class="webcams-grid"></div>
         </article>
 
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Visor Satelital en Vivo — GOES-19 (NOAA STAR / Sector SSA)</h2>
-              <span class="card-subtitle">Explora cualquiera de las 24 bandas y compuestos RGB con recuadro ROI de tu región o clic interactivo</span>
+              <h2 class="card-title">Visor Satelital GOES-19 en Vivo</h2>
+              <span class="card-subtitle">Explorá las distintas vistas del satélite sobre el Cono Sur y hacé clic en cualquier punto del mapa para consultar ese lugar</span>
             </div>
             <button id="btn-run-full-sat" class="btn btn-primary btn-sm" type="button">
-              Ejecutar análisis multiespectral (24 bandas)
+              Analizar todas las vistas satelitales
             </button>
           </div>
 
@@ -1071,11 +1187,11 @@
           </div>
 
           <div class="sat-presets" id="sat-gallery-filters" style="margin-bottom:14px;">
-            <button class="sat-chip active" data-cat="all" type="button">Todas (24)</button>
-            <button class="sat-chip" data-cat="rgb" type="button">Compuestos RGB (8)</button>
-            <button class="sat-chip" data-cat="vis" type="button">Visibles y Vegetación (6)</button>
-            <button class="sat-chip" data-cat="wv" type="button">Vapor de Agua (3)</button>
-            <button class="sat-chip" data-cat="ir" type="button">Infrarrojo Térmico (7)</button>
+            <button class="sat-chip active" data-cat="all" type="button">Todas las vistas</button>
+            <button class="sat-chip" data-cat="rgb" type="button">Compuestos a color</button>
+            <button class="sat-chip" data-cat="vis" type="button">Luz visible y vegetación</button>
+            <button class="sat-chip" data-cat="wv" type="button">Vapor de agua</button>
+            <button class="sat-chip" data-cat="ir" type="button">Infrarrojo térmico</button>
           </div>
 
           <div id="sat-live-gallery" class="sat-gallery-grid"></div>
@@ -1083,10 +1199,10 @@
 
         <article id="card-mosaic" class="card" style="display:none;">
           <div class="card-header">
-            <h2 class="card-title">Mosaico Completo GOES-19 (24 Productos Generados)</h2>
-            <a id="link-mosaic-dl" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Abrir en resolución completa</a>
+            <h2 class="card-title">Mosaico Satelital Completo GOES-19</h2>
+            <a id="link-mosaic-dl" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Abrir en alta resolución</a>
           </div>
-          <img id="img-mosaic" class="mosaic-img" alt="Mosaico 24 mapas GOES-19" />
+          <img id="img-mosaic" class="mosaic-img" alt="Mosaico satelital GOES-19" />
         </article>
       </section>
 
@@ -1094,26 +1210,26 @@
       <section id="panel-reportes" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-reportes">
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Descargas de la Predicción Actual</h2>
-            <span id="downloads-subtitle" class="card-subtitle">Reportes generados automáticamente (en navegador o en reportes_goes19/)</span>
+            <h2 class="card-title">Descargas del Informe Actual</h2>
+            <span id="downloads-subtitle" class="card-subtitle">Archivos listos para guardar o compartir desde tu navegador</span>
           </div>
           <div id="current-downloads" class="toggles-group"></div>
         </article>
 
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Historial de Auditoría Local</h2>
+            <h2 class="card-title">Seguimiento de Consultas Anteriores</h2>
             <button id="btn-refresh-history" class="btn btn-ghost btn-sm" type="button">Actualizar lista</button>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Región</th>
-                  <th>Fecha / Hora</th>
-                  <th>Riesgo</th>
-                  <th>Temp Actual</th>
-                  <th>Proyecciones Emitidas</th>
+                  <th>Lugar</th>
+                  <th>Fecha y hora</th>
+                  <th>Nivel de alerta</th>
+                  <th>Temperatura</th>
+                  <th>Evolución prevista</th>
                 </tr>
               </thead>
               <tbody id="history-table-body"></tbody>
@@ -1123,7 +1239,7 @@
 
         <article class="card">
           <div class="card-header">
-            <h2 class="card-title">Reportes Recientes</h2>
+            <h2 class="card-title">Informes Recientes</h2>
           </div>
           <div id="files-grid" class="files-grid"></div>
         </article>
@@ -1132,15 +1248,17 @@
 
     <footer class="app-footer">
       <span>
-        Uso público abierto no comercial (MIT) · Fuentes abiertas:
-        <a href="https://www.star.nesdis.noaa.gov/goes/" target="_blank" rel="noopener">NOAA GOES-19</a> ·
-        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo (ERA5 / GloFAS / Marine)</a> ·
+        Proyecto público abierto no comercial · Fuentes científicas:
+        <a href="https://www.star.nesdis.noaa.gov/goes/" target="_blank" rel="noopener">NOAA GOES-19/18</a> ·
+        <a href="https://www.data.jma.go.jp/mscweb/data/himawari/" target="_blank" rel="noopener">JMA Himawari-9</a> ·
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> ·
         <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> ·
-        <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> ·
+        <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA</a> ·
         <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a> ·
-        <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a> ·
+        <a href="https://www.antarctica.gov.au/" target="_blank" rel="noopener">Australian Antarctic Division</a> ·
         <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> ·
-        <a href="https://www.skylinewebcams.com/" target="_blank" rel="noopener">SkylineWebcams</a>
+        <a href="https://www.skylinewebcams.com/es/webcam.html" target="_blank" rel="noopener">SkylineWebcams</a> ·
+        <a href="https://webcamera24.com/" target="_blank" rel="noopener">Webcamera24</a>
       </span>
       <span id="footer-timestamp" class="mono">Sin actualización</span>
     </footer>
@@ -1151,16 +1269,19 @@
     💬 Preguntá al Meteorólogo
   </button>
 
-  <!-- Barra Horizontal Inferior de Secciones -->
+  <!-- Barra Horizontal Inferior de Secciones: Local + Mundo -->
   <nav id="bottom-nav" class="bottom-nav-bar" aria-label="Navegación principal inferior">
     <button class="bottom-nav-btn active" type="button" data-tab="tiempo" aria-current="page">
-      <span class="bnav-ico">🌤️</span><span class="bnav-lbl">Hoy</span>
+      <span class="bnav-ico">🌤️</span><span class="bnav-lbl">Mi Lugar</span>
+    </button>
+    <button class="bottom-nav-btn bottom-nav-world" type="button" data-tab="mundo">
+      <span class="bnav-ico">🌍</span><span class="bnav-lbl">Mundo</span>
     </button>
     <button class="bottom-nav-btn" type="button" data-tab="intel">
       <span class="bnav-ico">🧭</span><span class="bnav-lbl">Meteorólogo</span>
     </button>
     <button class="bottom-nav-btn" type="button" data-tab="satelite">
-      <span class="bnav-ico">🛰️</span><span class="bnav-lbl">En Vivo</span>
+      <span class="bnav-ico">🛰️</span><span class="bnav-lbl">Satélite</span>
     </button>
     <button class="bottom-nav-btn" type="button" data-tab="historico">
       <span class="bnav-ico">📊</span><span class="bnav-lbl">Histórico</span>

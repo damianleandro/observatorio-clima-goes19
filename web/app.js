@@ -4831,25 +4831,66 @@ function renderAmbiente(data) {
   const aq = amb.calidad_aire || {};
   const inc = amb.riesgo_incendios || {};
 
-  $("amb-estado").textContent = amb.estado_ambiental || "N/D";
-  $("amb-dominante").textContent = `Dominante: ${aq.contaminante_dominante || "N/D"}`;
-  $("amb-aqi").textContent = `${fmt(aq.us_aqi_actual)} (${aq.categoria_actual || "N/D"})`;
-  $("amb-aqi-pico").textContent = `Pico 72h: ${fmt(aq.us_aqi_pico_72h)} (${aq.categoria_pico_72h || "N/D"})`;
+  $("amb-estado").textContent = amb.estado_ambiental || "Sin lectura";
+  $("amb-dominante").textContent = `Factor principal: ${aq.contaminante_dominante || "Sin dato"}`;
+  $("amb-aqi").textContent = `${fmt(aq.us_aqi_actual)} · ${aq.categoria_actual || "Sin dato"}`;
+  $("amb-aqi-pico").textContent = `Máximo próximo: ${fmt(aq.us_aqi_pico_72h)} · ${aq.categoria_pico_72h || "Sin dato"}`;
   $("amb-pm").textContent = `${fmt(aq.pm2_5)} / ${fmt(aq.pm10)}`;
 
   const fireScore = Number(inc.indice || 0);
-  $("amb-fire-score").textContent = `${fireScore} / 100 (${inc.nivel || "N/D"})`;
+  $("amb-fire-score").textContent = `${fireScore} de 100 · ${inc.nivel || "Sin dato"}`;
   const fireBar = $("amb-fire-bar");
   fireBar.style.width = `${Math.min(100, Math.max(0, fireScore))}%`;
   fireBar.style.background = fireScore >= 70 ? "var(--danger)" : fireScore >= 40 ? "var(--warn)" : "var(--ok)";
 
-  $("amb-o3").textContent = fmt(aq.ozone);
-  $("amb-no2").textContent = fmt(aq.no2);
-  $("amb-dust").textContent = fmt(aq.dust, " µg/m³");
-  $("amb-aod").textContent = `AOD ${fmt(aq.aod)}`;
+  const o3 = aq.ozone;
+  const no2 = aq.no2;
+  const dust = aq.dust;
+  $("amb-o3").textContent = fmt(o3);
+  $("amb-no2").textContent = fmt(no2);
+  $("amb-dust").textContent = fmt(dust, " µg/m³");
+  $("amb-aod").textContent = `Turbidez solar ${fmt(aq.aod)}`;
+
+  const setPollutantBadge = (id, val, okMax, warnMax) => {
+    const b = $(id);
+    if (!b) return;
+    if (val === null || val === undefined) {
+      b.className = "badge badge-info";
+      b.textContent = "Sin lectura";
+      return;
+    }
+    const n = Number(val);
+    if (n <= okMax) {
+      b.className = "badge badge-ok";
+      b.textContent = "Nivel bajo · seguro";
+    } else if (n <= warnMax) {
+      b.className = "badge badge-warn";
+      b.textContent = "Nivel moderado";
+    } else {
+      b.className = "badge badge-danger";
+      b.textContent = "Nivel elevado";
+    }
+  };
+  setPollutantBadge("amb-o3-badge", o3, 100, 160);
+  setPollutantBadge("amb-no2-badge", no2, 40, 100);
+  setPollutantBadge("amb-dust-badge", dust, 25, 60);
 
   $("amb-recomendaciones").innerHTML = (amb.recomendaciones || []).map((r) => `<li>${escapeHtml(r)}</li>`).join("");
-  $("amb-hallazgos").innerHTML = (amb.hallazgos || []).map((h) => `<li>${escapeHtml(h)}</li>`).join("");
+
+  // Lectura clara y humana del aire y entorno
+  const aqiVal = aq.us_aqi_actual;
+  const euVal = aq.eu_aqi_actual;
+  const lecturaHumana = [
+    `El aire de hoy marca ${fmt(aqiVal)} en la escala internacional estadounidense y ${fmt(euVal)} en la escala europea: esto equivale a una calidad ${(aq.categoria_actual || "aceptable").toLowerCase()}.`,
+    `Las partículas finas PM2.5 están en ${fmt(aq.pm2_5, " µg/m³")} y el polvo más grueso PM10 en ${fmt(aq.pm10, " µg/m³")}. Por debajo de 15 µg/m³ de PM2.5 el aire se considera muy limpio.`,
+    `El peligro de incendios en la zona se ubica en ${fireScore} sobre 100 (${(inc.nivel || "bajo").toLowerCase()}), con ${inc.focos_satelitales ?? 0} focos de calor detectados desde el espacio.`,
+  ];
+  if (aq.us_aqi_pico_72h !== null && aq.us_aqi_pico_72h !== undefined) {
+    lecturaHumana.push(
+      `En los próximos tres días el momento de aire más cargado llegaría a ${aq.us_aqi_pico_72h} (${(aq.categoria_pico_72h || "moderado").toLowerCase()}), impulsado principalmente por ${aq.contaminante_dominante || "partículas urbanas"}.`
+    );
+  }
+  $("amb-hallazgos").innerHTML = lecturaHumana.map((h) => `<li>${escapeHtml(h)}</li>`).join("");
 
   renderAqiChart("chart-aqi", aq.serie_72h);
 }
@@ -5186,7 +5227,7 @@ async function cargarHistorialYReportes() {
 function buildSvgChart(containerId, config) {
   const container = $(containerId);
   if (!container) return;
-  const { labels, series, yLeft, yRight, tooltipFormatter } = config;
+  const { labels, series, yLeft, yRight, tooltipFormatter, bands } = config;
   if (!labels || !labels.length) {
     container.innerHTML = `<div style="padding:48px 0;text-align:center;color:var(--ink-muted);font-size:0.86rem;">Sin serie temporal disponible.</div>`;
     return;
@@ -5204,6 +5245,22 @@ function buildSvgChart(containerId, config) {
     const denom = Math.max(1e-5, range.max - range.min);
     return pad.top + plotH - ((val - range.min) / denom) * plotH;
   };
+
+  let bandsHtml = "";
+  if (Array.isArray(bands) && bands.length) {
+    bands.forEach((b) => {
+      const lo = Math.max(yLeft.min, b.from);
+      const hi = Math.min(yLeft.max, b.to);
+      if (hi <= lo) return;
+      const yTop = yScale(hi, yLeft);
+      const yBot = yScale(lo, yLeft);
+      const bh = Math.max(0, yBot - yTop);
+      bandsHtml += `<rect x="${pad.left}" y="${yTop.toFixed(1)}" width="${plotW}" height="${bh.toFixed(1)}" fill="${b.color}" opacity="${b.opacity ?? 0.14}" />`;
+      if (b.label && bh >= 16) {
+        bandsHtml += `<text x="${pad.left + 6}" y="${(yTop + 12).toFixed(1)}" font-size="9.5" font-weight="600" fill="${b.textColor || b.color}" opacity="0.92">${escapeHtml(b.label)}</text>`;
+      }
+    });
+  }
 
   let gridHtml = "";
   const steps = 4;
@@ -5249,6 +5306,7 @@ function buildSvgChart(containerId, config) {
   container.innerHTML = `
     <div class="chart-tooltip mono"></div>
     <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      ${bandsHtml}
       ${gridHtml}
       ${xTicksHtml}
       ${shapesHtml}
@@ -5367,21 +5425,35 @@ function renderAqiChart(id, serie) {
   }
   const aqi = serie.us_aqi || [];
   const pm25 = serie.pm2_5 || [];
-  const maxAqi = Math.max(100, ...aqi.filter((v) => v !== null && v !== undefined));
-  const maxPm = Math.max(25, ...pm25.filter((v) => v !== null && v !== undefined));
+  const maxAqiVal = Math.max(0, ...aqi.filter((v) => v !== null && v !== undefined));
+  const maxAqi = Math.max(160, Math.ceil((maxAqiVal * 1.15) / 20) * 20);
+  const maxPm = Math.max(35, ...pm25.filter((v) => v !== null && v !== undefined));
+  const nivelAqi = (v) => {
+    if (v === null || v === undefined) return "Sin dato";
+    if (v <= 50) return "Bueno — aire limpio";
+    if (v <= 100) return "Moderado — aceptable";
+    if (v <= 150) return "Regular — cuidar sensibles";
+    return "Malo — limitar esfuerzo afuera";
+  };
 
   buildSvgChart(id, {
     labels: serie.time.map((t) => t.slice(5, 16).replace("T", " ")),
-    yLeft: { min: 0, max: Math.ceil(maxAqi * 1.15), decimals: 0 },
+    yLeft: { min: 0, max: maxAqi, decimals: 0 },
     yRight: { min: 0, max: Math.ceil(maxPm * 1.2), decimals: 0 },
+    bands: [
+      { from: 0, to: 50, color: "#22c55e", opacity: 0.14, label: "0–50 Bueno · aire limpio" },
+      { from: 50, to: 100, color: "#eab308", opacity: 0.13, label: "51–100 Moderado · aceptable" },
+      { from: 100, to: 150, color: "#f97316", opacity: 0.14, label: "101–150 Precaución sensibles" },
+      { from: 150, to: 500, color: "#ef4444", opacity: 0.15, label: "151+ Malo · aire cargado" },
+    ],
     series: [
-      { type: "line", axis: "left", color: "var(--chart-aqi)", data: aqi, width: 2.2 },
-      { type: "line", axis: "right", color: "var(--chart-pm25)", data: pm25, width: 1.7, dash: "4,3" },
+      { type: "line", axis: "left", color: "var(--chart-aqi)", data: aqi, width: 2.5 },
+      { type: "line", axis: "right", color: "var(--chart-pm25)", data: pm25, width: 1.8, dash: "4,3" },
     ],
     tooltipFormatter: (i) =>
       `<strong>${escapeHtml(serie.time[i].slice(5, 16).replace("T", " "))}</strong><br>` +
-      `US AQI: ${fmt(aqi[i])}<br>` +
-      `PM2.5: ${fmt(pm25[i], " µg/m³")}`,
+      `Índice de aire: ${fmt(aqi[i])} (${nivelAqi(aqi[i])})<br>` +
+      `Partículas finas PM2.5: ${fmt(pm25[i], " µg/m³")}`,
   });
 }
 
@@ -5961,5 +6033,19 @@ function renderSimuladorCultivo(data) {
     advEl.textContent = `Déficit severo (${balanceAdj.toFixed(1)} mm). Se recomienda aplicar lámina de ${riegoSugerido.toFixed(1)} mm para evitar merma hídrica.`;
   }
 }
+
+window.seleccionarCiudadDesdeMundo = function (nombre, lat, lon) {
+  setLocationMode("ciudad");
+  $("input-ciudad").value = nombre;
+  $("input-lat").value = Number(lat).toFixed(2);
+  $("input-lon").value = Number(lon).toFixed(2);
+  state.selectedCity = null;
+  state.isEphemeralGps = false;
+  state.customCoords = { lat: Number(lat), lon: Number(lon), nombre };
+  actualizarSelectorRegionAuto(Number(lat), Number(lon), nombre, false);
+  activarTab("tiempo");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  ejecutarPrediccion();
+};
 
 document.addEventListener("DOMContentLoaded", initApp);
