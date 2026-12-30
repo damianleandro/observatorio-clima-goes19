@@ -574,6 +574,15 @@ async def experiencia_js():
     return FileResponse(str(js_path), media_type="application/javascript")
 
 
+@app.get("/edicion_diaria.json")
+async def edicion_diaria_json():
+    """Sirve la última edición redactada automáticamente por los agentes especialistas."""
+    p = WEB_DIR / "edicion_diaria.json"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="edicion_diaria.json no encontrado")
+    return FileResponse(str(p), media_type="application/json")
+
+
 @app.get("/manifest.webmanifest")
 async def manifest_webmanifest():
     """Sirve el manifiesto PWA."""

@@ -1,0 +1,189 @@
+{
+  "generado_utc": "2026-12-30T03:45:07.270078+00:00",
+  "fecha_legible": "30/12/2026 · 03:45 UTC",
+  "motor_editorial": "Redacción Autónoma de 4 Agentes Especialistas",
+  "titular": "Edición Autónoma del Observatorio bajo Gibosa Menguante",
+  "resumen_editorial": "Edición generada automáticamente el 30/12/2026 a las 03:45 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática.",
+  "luna": {
+    "nombre": "Gibosa Menguante",
+    "icono": "🌖",
+    "iluminacion_pct": 65,
+    "edad_dias": 20.7
+  },
+  "anomalia_historica": {
+    "anio_actual": 2026,
+    "anio_referencia": 1996,
+    "temp_actual_c": 24.8,
+    "temp_referencia_c": 25.6,
+    "diferencia_c": -0.8
+  },
+  "planeta": {
+    "total_nasa_activos": 25,
+    "muestra_nasa": [
+      {
+        "titulo": "Tropical Cyclone 08P",
+        "categoria": "Severe Storms"
+      },
+      {
+        "titulo": "Prescribed Fire Rx Newton 0510, Newton, Texas",
+        "categoria": "Wildfires"
+      },
+      {
+        "titulo": "Prescribed Fire TPR Texas Point RX, Jefferson, Texas",
+        "categoria": "Wildfires"
+      },
+      {
+        "titulo": "Prescribed Fire TXBRR-HFR-FY26-RX-Austin Bayou, Brazoria, Texas",
+        "categoria": "Wildfires"
+      }
+    ],
+    "sismos_m5_24h": [
+      {
+        "mag": 5.1,
+        "lugar": "13 km SSE of Aomori, Japan"
+      },
+      {
+        "mag": 5,
+        "lugar": "103 km W of Lata, Solomon Islands"
+      },
+      {
+        "mag": 5.3,
+        "lugar": "48 km E of ‘Ohonua, Tonga"
+      },
+      {
+        "mag": 5,
+        "lugar": "southern Mid-Atlantic Ridge"
+      }
+    ],
+    "kp_geomagnetico": 4.3
+  },
+  "ciudades_monitoreadas": [
+    {
+      "nombre": "Buenos Aires",
+      "pais": "Argentina",
+      "region": "Cono Sur",
+      "lat": -34.6037,
+      "lon": -58.3816,
+      "temp_c": null,
+      "humedad_pct": null,
+      "viento_kmh": null,
+      "rafagas_kmh": null,
+      "condicion": "tiempo variable",
+      "lluvia_5d_mm": 0.0,
+      "et0_5d_mm": 0.0,
+      "us_aqi": 55,
+      "pm2_5": 12.7
+    },
+    {
+      "nombre": "Mendoza",
+      "pais": "Argentina",
+      "region": "Cordillera",
+      "lat": -32.8895,
+      "lon": -68.8458,
+      "temp_c": null,
+      "humedad_pct": null,
+      "viento_kmh": null,
+      "rafagas_kmh": null,
+      "condicion": "tiempo variable",
+      "lluvia_5d_mm": 0.0,
+      "et0_5d_mm": 0.0,
+      "us_aqi": 31,
+      "pm2_5": 3.5
+    },
+    {
+      "nombre": "Ushuaia",
+      "pais": "Argentina",
+      "region": "Patagonia Austral",
+      "lat": -54.8019,
+      "lon": -68.303,
+      "temp_c": null,
+      "humedad_pct": null,
+      "viento_kmh": null,
+      "rafagas_kmh": null,
+      "condicion": "tiempo variable",
+      "lluvia_5d_mm": 0.0,
+      "et0_5d_mm": 0.0,
+      "us_aqi": 14,
+      "pm2_5": 3.5
+    },
+    {
+      "nombre": "Madrid",
+      "pais": "España",
+      "region": "Europa",
+      "lat": 40.4168,
+      "lon": -3.7038,
+      "temp_c": null,
+      "humedad_pct": null,
+      "viento_kmh": null,
+      "rafagas_kmh": null,
+      "condicion": "tiempo variable",
+      "lluvia_5d_mm": 0.0,
+      "et0_5d_mm": 0.0,
+      "us_aqi": 73,
+      "pm2_5": 41.3
+    },
+    {
+      "nombre": "Nueva York",
+      "pais": "Estados Unidos",
+      "region": "América del Norte",
+      "lat": 40.7128,
+      "lon": -74.006,
+      "temp_c": null,
+      "humedad_pct": null,
+      "viento_kmh": null,
+      "rafagas_kmh": null,
+      "condicion": "tiempo variable",
+      "lluvia_5d_mm": 0.0,
+      "et0_5d_mm": 0.0,
+      "us_aqi": 31,
+      "pm2_5": 11.8
+    },
+    {
+      "nombre": "Tokio",
+      "pais": "Japón",
+      "region": "Asia Pacífico",
+      "lat": 35.6762,
+      "lon": 139.6503,
+      "temp_c": null,
+      "humedad_pct": null,
+      "viento_kmh": null,
+      "rafagas_kmh": null,
+      "condicion": "tiempo variable",
+      "lluvia_5d_mm": 0.0,
+      "et0_5d_mm": 0.0,
+      "us_aqi": 115,
+      "pm2_5": 16.0
+    }
+  ],
+  "articulos": [
+    {
+      "id": "sinoptico",
+      "agente": "Agente Meteorólogo Sinóptico",
+      "icono": "🌤️",
+      "titulo": "Panorama Atmosférico del Día y la Semana",
+      "contenido": "Seguimiento atmosférico activo sobre las principales estaciones del Cono Sur, Europa, América y Asia."
+    },
+    {
+      "id": "ambiental",
+      "agente": "Agente Climático y Ambiental",
+      "icono": "🌍",
+      "titulo": "Concientización Climática y Pulso Planetario",
+      "contenido": "En Buenos Aires, esta semana promedia 24.8 °C frente a 25.6 °C en la misma fecha de 1996 (-0.8 °C en 30 años). NASA EONET monitorea actualmente 25 eventos naturales activos en el mundo y USGS registró 4 sismos importantes en las últimas 24 horas. Entre las ciudades seguidas, el aire más limpio hoy se respira en Ushuaia con un índice US AQI de 14."
+    },
+    {
+      "id": "agro",
+      "agente": "Agente Agroecológico y Experimental",
+      "icono": "🌱",
+      "titulo": "Experimento Creativo y Cuidado del Suelo",
+      "contenido": "Desafío creativo de esta edición: probá simular **Quinua Andina** en tu ubicación (resistente a suelos secos y amplitud térmica). Como referencia en la región pampeana, el balance hídrico de los próximos 5 días proyecta +0 mm (lluvia 0.0 mm frente a una evaporación de 0.0 mm). Mantener cobertura vegetal viva en huertas y suelos ayuda a conservar humedad y reducir el estrés térmico."
+    },
+    {
+      "id": "astronomia",
+      "agente": "Agente Astronómico y Editor Jefe",
+      "icono": "🌙",
+      "titulo": "Ciclo Lunar y Clima Espacial",
+      "contenido": "Hoy la Luna transita la fase de 🌖 Gibosa Menguante con 65% de iluminación (día 20.7 del ciclo). Índice geomagnético Kp en 4.3 (actividad solar tranquila)."
+    }
+  ],
+  "archivo_ediciones": []
+}

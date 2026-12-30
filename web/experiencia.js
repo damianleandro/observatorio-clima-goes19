@@ -344,8 +344,28 @@
   }
 
   /* ========================================================================
-     2. DATOS HISTÓRICOS COMPARATIVOS (OPEN-METEO ARCHIVE ERA5)
+     2. EXPLORADOR HISTÓRICO LIBRE (OPEN-METEO ARCHIVE ERA5 · 1950–PRESENTE)
      ======================================================================== */
+  const HIST_METRICAS = {
+    tempMedia: { label: "Temperatura media", unit: "°C", color: "var(--chart-temp)", desc: "Promedio diario de temperatura en la franja elegida." },
+    tempMax: { label: "Temperatura máxima pico", unit: "°C", color: "#ef4444", desc: "El pico más caluroso registrado dentro de esa franja." },
+    tempMin: { label: "Temperatura mínima", unit: "°C", color: "#38bdf8", desc: "La marca más fría registrada (útil para ver heladas históricas)." },
+    lluviaTotal: { label: "Lluvia acumulada", unit: "mm", color: "var(--chart-rain)", desc: "Total de milímetros de lluvia caídos en la franja elegida." },
+    vientoMax: { label: "Ráfagas máximas de viento", unit: "km/h", color: "var(--chart-wind)", desc: "Intensidad máxima de viento registrada en la franja." },
+    radiacion: { label: "Radiación solar acumulada", unit: "MJ/m²", color: "#f59e0b", desc: "Energía solar recibida por el suelo y las plantas." },
+    et0Total: { label: "Evapotranspiración ET0", unit: "mm", color: "var(--chart-et0)", desc: "Demanda de agua evaporada por el sol y el viento." },
+  };
+
+  const histConfig = {
+    metric: "tempMedia",
+    windowDays: 7,
+    refDateIso: null, // YYYY-MM-DD (por defecto hace 2 días)
+    years: (() => {
+      const yNow = new Date().getUTCFullYear();
+      return [yNow - 40, yNow - 25, yNow - 15, yNow - 5, yNow - 1, yNow];
+    })(),
+  };
+
   function fmtIsoDate(d) {
     const y = d.getUTCFullYear();
     const m = String(d.getUTCMonth() + 1).padStart(2, "0");
@@ -353,34 +373,53 @@
     return `${y}-${m}-${day}`;
   }
 
-  async function fetchVentanaHistorica(lat, lon, anioOffset) {
-    const hoy = new Date();
-    // Ventana de 7 días terminando hace 2 días (para asegurar datos ERA5 consolidados en todos los años)
-    const fin = new Date(Date.UTC(hoy.getUTCFullYear() - anioOffset, hoy.getUTCMonth(), hoy.getUTCDate() - 2));
-    const ini = new Date(fin.getTime() - 6 * 86400000);
+  function getDefaultRefDateIso() {
+    const d = new Date(Date.now() - 2 * 86400000);
+    return fmtIsoDate(d);
+  }
+
+  async function fetchVentanaHistoricaAnio(lat, lon, anio, refDateIso, windowDays) {
+    const parts = (refDateIso || getDefaultRefDateIso()).split("-").map(Number);
+    const refM = (parts[1] || 1) - 1;
+    const refD = parts[2] || 1;
+    const fin = new Date(Date.UTC(anio, refM, refD));
+    const maxSafe = new Date(Date.now() - 2 * 86400000);
+    const finReal = fin > maxSafe ? maxSafe : fin;
+    const ini = new Date(finReal.getTime() - (Math.max(1, windowDays) - 1) * 86400000);
     const s = fmtIsoDate(ini);
-    const e = fmtIsoDate(fin);
+    const e = fmtIsoDate(finReal);
     const url =
       `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
-      `&start_date=${s}&end_date=${e}&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`;
+      `&start_date=${s}&end_date=${e}` +
+      `&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max,shortwave_radiation_sum,et0_fao_evapotranspiration&timezone=auto`;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 11000);
+    const timer = setTimeout(() => ctrl.abort(), 12000);
     try {
       const resp = await fetch(url, { signal: ctrl.signal });
       if (!resp.ok) return null;
       const j = await resp.json();
       const d = j?.daily;
       if (!d || !Array.isArray(d.temperature_2m_mean)) return null;
-      const tMeans = d.temperature_2m_mean.filter((v) => v !== null && v !== undefined).map(Number);
-      const tMaxs = (d.temperature_2m_max || []).filter((v) => v !== null && v !== undefined).map(Number);
-      const rains = (d.precipitation_sum || []).filter((v) => v !== null && v !== undefined).map(Number);
+      const clean = (arr) => (arr || []).filter((v) => v !== null && v !== undefined).map(Number);
+      const tMeans = clean(d.temperature_2m_mean);
+      const tMaxs = clean(d.temperature_2m_max);
+      const tMins = clean(d.temperature_2m_min);
+      const rains = clean(d.precipitation_sum);
+      const winds = clean(d.wind_gusts_10m_max);
+      const rads = clean(d.shortwave_radiation_sum);
+      const et0s = clean(d.et0_fao_evapotranspiration);
       if (!tMeans.length) return null;
+      const yNow = new Date().getUTCFullYear();
       return {
-        anio: fin.getUTCFullYear(),
-        etiqueta: anioOffset === 0 ? `Ahora (${fin.getUTCFullYear()})` : `Hace ${anioOffset} año${anioOffset > 1 ? "s" : ""} (${fin.getUTCFullYear()})`,
+        anio,
+        etiqueta: anio === yNow ? `Actual · ${anio}` : `${anio}`,
         tempMedia: round1(tMeans.reduce((a, b) => a + b, 0) / tMeans.length),
-        tempMax: tMaxs.length ? round1(Math.max(...tMaxs)) : null,
+        tempMax: tMaxs.length ? round1(Math.max(...tMaxs)) : 0,
+        tempMin: tMins.length ? round1(Math.min(...tMins)) : 0,
         lluviaTotal: round1(rains.reduce((a, b) => a + b, 0)),
+        vientoMax: winds.length ? round1(Math.max(...winds)) : 0,
+        radiacion: round1(rads.reduce((a, b) => a + b, 0)),
+        et0Total: round1(et0s.reduce((a, b) => a + b, 0)),
         rango: `${s.slice(5)} a ${e.slice(5)}`,
       };
     } catch {
@@ -392,29 +431,66 @@
 
   function generarHistoricoDemo(data) {
     const baseT = Number(data?.prediccion_tiempo?.actual?.temp_c ?? 22);
-    const y = new Date().getUTCFullYear();
-    return [
-      { anio: y - 20, etiqueta: `Hace 20 años (${y - 20})`, tempMedia: round1(baseT - 1.4), tempMax: round1(baseT + 4.1), lluviaTotal: 18.4, rango: "misma semana" },
-      { anio: y - 10, etiqueta: `Hace 10 años (${y - 10})`, tempMedia: round1(baseT - 0.8), tempMax: round1(baseT + 4.8), lluviaTotal: 26.2, rango: "misma semana" },
-      { anio: y - 5, etiqueta: `Hace 5 años (${y - 5})`, tempMedia: round1(baseT - 0.3), tempMax: round1(baseT + 5.2), lluviaTotal: 12.1, rango: "misma semana" },
-      { anio: y - 1, etiqueta: `Hace 1 año (${y - 1})`, tempMedia: round1(baseT + 0.2), tempMax: round1(baseT + 5.6), lluviaTotal: 22.0, rango: "misma semana" },
-      { anio: y, etiqueta: `Actual (${y})`, tempMedia: round1(baseT + 0.7), tempMax: round1(baseT + 6.0), lluviaTotal: round1(Number(data?.prediccion_tiempo?.resumen_72h?.precipitacion_total_mm ?? 14)), rango: "semana actual" },
-    ];
+    const factor = histConfig.windowDays / 7;
+    const years = [...histConfig.years].sort((a, b) => a - b);
+    const yNow = new Date().getUTCFullYear();
+    return years.map((anio, idx) => {
+      const drift = (idx - years.length / 2) * 0.35;
+      return {
+        anio,
+        etiqueta: anio === yNow ? `Actual · ${anio}` : `${anio}`,
+        tempMedia: round1(baseT + drift),
+        tempMax: round1(baseT + 5.5 + drift),
+        tempMin: round1(baseT - 5.2 + drift),
+        lluviaTotal: round1((14 + ((anio * 7) % 24)) * factor),
+        vientoMax: round1(38 + ((anio * 5) % 22)),
+        radiacion: round1((140 + ((anio * 3) % 35)) * factor),
+        et0Total: round1((26 + ((anio * 3) % 10)) * factor),
+        rango: `${histConfig.windowDays} días`,
+      };
+    });
   }
 
-  async function cargarYRenderizarHistorico(data) {
+  function renderChipsAniosHistorico() {
+    const box = el("hist-years-chips");
+    if (!box) return;
+    const sorted = [...new Set(histConfig.years)].sort((a, b) => a - b);
+    histConfig.years = sorted;
+    box.innerHTML = sorted
+      .map(
+        (y) => `
+        <span class="hist-year-chip mono">
+          ${y}
+          ${sorted.length > 2 ? `<button type="button" class="hist-year-rm" data-yr="${y}" aria-label="Quitar ${y}">×</button>` : ""}
+        </span>`
+      )
+      .join("");
+
+    box.querySelectorAll(".hist-year-rm").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const yr = Number(btn.dataset.yr);
+        histConfig.years = histConfig.years.filter((v) => v !== yr);
+        renderChipsAniosHistorico();
+        if (expState.lastData) cargarYRenderizarHistorico(expState.lastData, true);
+      });
+    });
+  }
+
+  async function cargarYRenderizarHistorico(data, force = false) {
     if (!data?.coordenadas) return;
     const { lat, lon } = data.coordenadas;
     const isDemo = Boolean(el("chk-demo")?.checked || String(data?.prediccion_tiempo?.fuente || "").includes("DEMO"));
-    const key = `${lat.toFixed(2)},${lon.toFixed(2)},${isDemo ? "demo" : "live"}`;
+    const refIso = histConfig.refDateIso || getDefaultRefDateIso();
+    const yearsSorted = [...new Set(histConfig.years)].sort((a, b) => a - b);
+    const key = `${lat.toFixed(2)},${lon.toFixed(2)},${refIso},${histConfig.windowDays},${yearsSorted.join("-")},${isDemo ? "demo" : "live"}`;
 
-    if (expState.histKey === key && expState.histData) {
+    if (!force && expState.histKey === key && expState.histData) {
       renderHistoricoUI(expState.histData, data);
       return;
     }
 
     if (el("hist-status")) {
-      el("hist-status").textContent = "Comparando esta misma semana con hace 1, 5, 10 y 20 años (Archivo climático Copernicus ERA5)...";
+      el("hist-status").textContent = `Consultando ${yearsSorted.length} años en franjas de ${histConfig.windowDays} días (archivo climático ERA5)...`;
     }
 
     let serie = null;
@@ -423,9 +499,10 @@
     } else if (ARCHIVE_CACHE.has(key)) {
       serie = ARCHIVE_CACHE.get(key);
     } else {
-      const offsets = [20, 10, 5, 1, 0];
-      const res = await Promise.all(offsets.map((off) => fetchVentanaHistorica(lat, lon, off)));
-      serie = res.filter(Boolean);
+      const res = await Promise.all(
+        yearsSorted.map((anio) => fetchVentanaHistoricaAnio(lat, lon, anio, refIso, histConfig.windowDays))
+      );
+      serie = res.filter(Boolean).sort((a, b) => a.anio - b.anio);
       if (serie.length >= 2) {
         ARCHIVE_CACHE.set(key, serie);
       }
@@ -470,63 +547,57 @@
       if (el("hist-status")) el("hist-status").textContent = "No se pudo consultar el archivo histórico en este momento.";
       return;
     }
+    const meta = HIST_METRICAS[histConfig.metric] || HIST_METRICAS.tempMedia;
     const actual = serie[serie.length - 1];
     const pasados = serie.slice(0, -1);
-    const promT = round1(pasados.reduce((s, x) => s + x.tempMedia, 0) / pasados.length);
-    const promP = round1(pasados.reduce((s, x) => s + x.lluviaTotal, 0) / pasados.length);
-    const diffT = round1(actual.tempMedia - promT);
-    const diffP = round1(actual.lluviaTotal - promP);
-    const masCaluroso = [...serie].sort((a, b) => b.tempMedia - a.tempMedia)[0];
-    const masLluvioso = [...serie].sort((a, b) => b.lluviaTotal - a.lluviaTotal)[0];
+    const valActual = Number(actual[histConfig.metric] ?? 0);
+    const promHist = round1(pasados.reduce((s, x) => s + Number(x[histConfig.metric] ?? 0), 0) / pasados.length);
+    const diff = round1(valActual - promHist);
+    const maxItem = [...serie].sort((a, b) => Number(b[histConfig.metric] ?? 0) - Number(a[histConfig.metric] ?? 0))[0];
+    const minItem = [...serie].sort((a, b) => Number(a[histConfig.metric] ?? 0) - Number(b[histConfig.metric] ?? 0))[0];
 
+    const spanAnios = actual.anio - serie[0].anio;
     if (el("hist-status")) {
-      el("hist-status").textContent = `Comparativa de la misma semana del calendario (${actual.rango}) en ${data?.region || "tu ubicación"} · Fuente: Open-Meteo Archive (ERA5 Copernicus).`;
+      el("hist-status").textContent =
+        `${meta.label} en ventanas de ${histConfig.windowDays} días (${actual.rango}) a lo largo de ${spanAnios} años en ${data?.region || "tu ubicación"} · Fuente: Open-Meteo Archive ERA5.`;
     }
-    if (el("hist-kpi-temp")) el("hist-kpi-temp").textContent = `${diffT >= 0 ? "+" : ""}${diffT.toFixed(1)} °C`;
-    if (el("hist-kpi-temp-sub")) {
-      el("hist-kpi-temp-sub").textContent =
-        diffT >= 1.2 ? "Más cálido que años anteriores" : diffT <= -1.2 ? "Más fresco que años anteriores" : "Muy parecido al promedio histórico";
-    }
-    if (el("hist-kpi-rain")) el("hist-kpi-rain").textContent = `${diffP >= 0 ? "+" : ""}${diffP.toFixed(1)} mm`;
-    if (el("hist-kpi-rain-sub")) {
-      el("hist-kpi-rain-sub").textContent = `Promedio histórico: ${promP.toFixed(1)} mm en 7 días`;
-    }
-    if (el("hist-kpi-hot")) el("hist-kpi-hot").textContent = `${masCaluroso.anio}`;
-    if (el("hist-kpi-hot-sub")) el("hist-kpi-hot-sub").textContent = `Media de ${masCaluroso.tempMedia.toFixed(1)} °C`;
-    if (el("hist-kpi-wet")) el("hist-kpi-wet").textContent = `${masLluvioso.anio}`;
-    if (el("hist-kpi-wet-sub")) el("hist-kpi-wet-sub").textContent = `${masLluvioso.lluviaTotal.toFixed(1)} mm acumulados`;
+    if (el("hist-chart-main-title")) el("hist-chart-main-title").textContent = `${meta.label} (${histConfig.windowDays} días)`;
+    const secondaryKey = histConfig.metric === "lluviaTotal" ? "tempMedia" : "lluviaTotal";
+    const secMeta = HIST_METRICAS[secondaryKey];
+    if (el("hist-chart-sec-title")) el("hist-chart-sec-title").textContent = `${secMeta.label} (${histConfig.windowDays} días)`;
 
-    renderBarrasHistoricas("chart-historico-temp", serie, "tempMedia", "°C", "var(--chart-temp)");
-    renderBarrasHistoricas("chart-historico-lluvia", serie, "lluviaTotal", "mm", "var(--chart-rain)");
+    if (el("hist-kpi-temp")) el("hist-kpi-temp").textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(1)} ${meta.unit}`;
+    if (el("hist-kpi-temp-sub")) {
+      el("hist-kpi-temp-sub").textContent = `${meta.label}: ${valActual.toFixed(1)} vs promedio ${promHist.toFixed(1)} ${meta.unit}`;
+    }
+    if (el("hist-kpi-rain")) el("hist-kpi-rain").textContent = `${promHist.toFixed(1)} ${meta.unit}`;
+    if (el("hist-kpi-rain-sub")) {
+      el("hist-kpi-rain-sub").textContent = `Promedio de ${pasados.length} años anteriores`;
+    }
+    if (el("hist-kpi-hot")) el("hist-kpi-hot").textContent = `${maxItem.anio}`;
+    if (el("hist-kpi-hot-sub")) el("hist-kpi-hot-sub").textContent = `Máximo: ${Number(maxItem[histConfig.metric] ?? 0).toFixed(1)} ${meta.unit}`;
+    if (el("hist-kpi-wet")) el("hist-kpi-wet").textContent = `${minItem.anio}`;
+    if (el("hist-kpi-wet-sub")) el("hist-kpi-wet-sub").textContent = `Mínimo: ${Number(minItem[histConfig.metric] ?? 0).toFixed(1)} ${meta.unit}`;
+
+    renderBarrasHistoricas("chart-historico-temp", serie, histConfig.metric, meta.unit, meta.color);
+    renderBarrasHistoricas("chart-historico-lluvia", serie, secondaryKey, secMeta.unit, secMeta.color);
 
     // Lectura Día / Semana / Meses
     const mes = new Date().getMonth();
     const hemSur = (data?.coordenadas?.lat ?? -34) < 0;
     const estacion = hemSur
-      ? mes >= 11 || mes <= 1
-        ? "verano"
-        : mes <= 4
-        ? "otoño"
-        : mes <= 7
-        ? "invierno"
-        : "primavera"
-      : mes >= 11 || mes <= 1
-      ? "invierno"
-      : mes <= 4
-      ? "primavera"
-      : mes <= 7
-      ? "verano"
-      : "otoño";
+      ? mes >= 11 || mes <= 1 ? "verano" : mes <= 4 ? "otoño" : mes <= 7 ? "invierno" : "primavera"
+      : mes >= 11 || mes <= 1 ? "invierno" : mes <= 4 ? "primavera" : mes <= 7 ? "verano" : "otoño";
 
     if (el("hist-scale-day")) {
       el("hist-scale-day").textContent = `Hoy hace ${data?.prediccion_tiempo?.actual?.temp_c ?? "--"} °C (${data?.prediccion_tiempo?.actual?.condicion || "tiempo variable"}). Mirar el día te ayuda a elegir ropa, horarios de sol y traslados.`;
     }
     if (el("hist-scale-week")) {
-      el("hist-scale-week").textContent = `Esta semana promedia ${actual.tempMedia.toFixed(1)} °C frente a ${promT.toFixed(1)} °C de años anteriores (${diffT >= 0 ? "+" : ""}${diffT.toFixed(1)} °C). Eso marca si conviene anticipar riego, abrigo o cuidados por calor.`;
+      el("hist-scale-week").textContent = `En la franja de ${histConfig.windowDays} días elegida, ${meta.label.toLowerCase()} marca ${valActual.toFixed(1)} ${meta.unit} frente a ${promHist.toFixed(1)} ${meta.unit} de años anteriores (${diff >= 0 ? "+" : ""}${diff.toFixed(1)} ${meta.unit}).`;
     }
     if (el("hist-scale-month")) {
       const bal30 = Number(data?.estado_climatico?.balance_hist_mm ?? 0);
-      el("hist-scale-month").textContent = `Estamos en pleno ${estacion}. En los últimos 30 días el saldo de agua fue ${bal30 >= 0 ? "+" : ""}${bal30.toFixed(1)} mm (${data?.estado_climatico?.estado_hidrico || "en evaluación"}), lo que anticipa cómo responde el suelo y el ambiente en las próximas semanas.`;
+      el("hist-scale-month").textContent = `Estamos en pleno ${estacion}. En los últimos 30 días el saldo de agua fue ${bal30 >= 0 ? "+" : ""}${bal30.toFixed(1)} mm (${data?.estado_climatico?.estado_hidrico || "en evaluación"}), ayudando a entender tendencias de largo plazo.`;
     }
   }
 
@@ -1079,6 +1150,305 @@
   }
 
   /* ========================================================================
+     4C. LABORATORIO CREATIVO DE CULTIVOS EXPERIMENTALES
+     ======================================================================== */
+  const LS_CUSTOM_CROPS_KEY = "goes19_cultivos_creativos_v1";
+
+  const CULTIVOS_CREATIVOS_BASE = [
+    {
+      id: "quinoa",
+      nombre: "Quínoa andina",
+      tipo: "Grano resiliente",
+      tMin: 5,
+      tMax: 28,
+      aguaSem: 22,
+      helada: "tolera",
+      kc: 0.9,
+      eco: "Usa menos de la mitad de agua que cereales clásicos y tolera suelos salinos o pobres.",
+      tip: "Si el aire está muy húmedo y cálido, espaciar las plantas para evitar hongos en la panoja.",
+    },
+    {
+      id: "lavanda",
+      nombre: "Lavanda aromática",
+      tipo: "Aromática y polinizadores",
+      tMin: 8,
+      tMax: 34,
+      aguaSem: 14,
+      helada: "tolera",
+      kc: 0.6,
+      eco: "Atrae abejas nativas, exige muy poco riego y ayuda a frenar la erosión en suelos secos.",
+      tip: "Necesita buen drenaje: si llueve en exceso, conviene cultivarla en camellones altos.",
+    },
+    {
+      id: "pistacho",
+      nombre: "Pistacho",
+      tipo: "Frutal seco de clima árido",
+      tMin: 12,
+      tMax: 38,
+      aguaSem: 20,
+      helada: "media",
+      kc: 0.75,
+      eco: "Excelente alternativa para regiones con veranos secos y alta radiación solar.",
+      tip: "Requiere horas de frío en invierno para floración y baja humedad relativa en verano.",
+    },
+    {
+      id: "cafe_sombra",
+      nombre: "Café agroforestal bajo sombra",
+      tipo: "Cultivo tropical experimental",
+      tMin: 16,
+      tMax: 26,
+      aguaSem: 36,
+      helada: "sensible",
+      kc: 1.05,
+      eco: "Combinado con árboles nativos captura carbono y protege la biodiversidad local.",
+      tip: "Muy sensible a heladas y viento seco; en zonas templadas solo prospera en microclimas protegidos o invernadero.",
+    },
+    {
+      id: "bambu",
+      nombre: "Bambú maderable",
+      tipo: "Biomaterial regenerativo",
+      tMin: 10,
+      tMax: 35,
+      aguaSem: 34,
+      helada: "media",
+      kc: 1.1,
+      eco: "Crece hasta 10 veces más rápido que árboles tradicionales y fija grandes volúmenes de CO₂.",
+      tip: "Usar barreras radiculares si se prueba en espacios pequeños para controlar su expansión.",
+    },
+    {
+      id: "hongos_girasol",
+      nombre: "Gírgolas en sustrato reciclado",
+      tipo: "Fungicultura urbana",
+      tMin: 12,
+      tMax: 24,
+      aguaSem: 18,
+      helada: "media",
+      kc: 0.5,
+      eco: "Transforma restos de poda, viruta o café usado en proteína local con mínima huella hídrica.",
+      tip: "Prefiere sombra ventilada y humedad ambiental alta; ideal para experimentar en patios o galpones.",
+    },
+    {
+      id: "tuna_nopal",
+      nombre: "Tuna / Nopal forrajero",
+      tipo: "Cactácea de ahorro hídrico",
+      tMin: 8,
+      tMax: 40,
+      aguaSem: 8,
+      helada: "media",
+      kc: 0.45,
+      eco: "Almacena agua en sus pencas y ofrece alimento y cobertura viva en zonas semiáridas.",
+      tip: "Evitar encharcamientos prolongados; es una gran aliada frente a olas de calor y sequías.",
+    },
+    {
+      id: "azafran",
+      nombre: "Azafrán (Crocus sativus)",
+      tipo: "Especia de alto valor",
+      tMin: 4,
+      tMax: 26,
+      aguaSem: 12,
+      helada: "tolera",
+      kc: 0.65,
+      eco: "Requiere poca superficie y agua moderada; ideal para agricultura familiar experimental.",
+      tip: "Florece en otoño con tardes frescas y suelos sueltos bien aireados.",
+    },
+  ];
+
+  function getCustomCrops() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_CUSTOM_CROPS_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCustomCrop(crop) {
+    const list = getCustomCrops();
+    list.push(crop);
+    localStorage.setItem(LS_CUSTOM_CROPS_KEY, JSON.stringify(list.slice(-12)));
+  }
+
+  function getAllExperimentalCrops() {
+    return [...CULTIVOS_CREATIVOS_BASE, ...getCustomCrops()];
+  }
+
+  function populateExperimentalCropSelect(selectedId) {
+    const sel = el("select-exp-crop");
+    if (!sel) return;
+    const all = getAllExperimentalCrops();
+    const cur = selectedId || sel.value || all[0].id;
+    sel.innerHTML = all
+      .map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)} — ${esc(c.tipo)}</option>`)
+      .join("");
+    if (all.some((c) => c.id === cur)) sel.value = cur;
+  }
+
+  function evaluarCultivoExperimental(crop, data) {
+    const tNow = Number(data?.prediccion_tiempo?.actual?.temp_c ?? 20);
+    const rain7 = Number(data?.estado_climatico?.lluvia_futura_7d_mm ?? 18);
+    const et07 = Number(data?.estado_climatico?.et0_futura_7d_mm ?? 28);
+    const vpd = Number(data?.estado_climatico?.vpd_actual_kpa ?? 1.1);
+    const suelo = Number(data?.estado_climatico?.humedad_suelo ?? 0.25);
+    const region = data?.region || "el lugar seleccionado";
+
+    let score = 82;
+    const notas = [];
+
+    // Evaluación térmica
+    if (tNow < crop.tMin) {
+      const gap = crop.tMin - tNow;
+      score -= Math.min(42, Math.round(gap * (crop.helada === "sensible" ? 5 : 3)));
+      notas.push(
+        `Temperatura actual (${tNow.toFixed(1)} °C) por debajo de su rango cómodo (${crop.tMin}–${crop.tMax} °C): conviene probar con microtúnel, acolchado o esperar meses más cálidos.`
+      );
+    } else if (tNow > crop.tMax) {
+      const gap = tNow - crop.tMax;
+      score -= Math.min(38, Math.round(gap * 4));
+      notas.push(
+        `Calor por encima de su óptimo (${crop.tMax} °C): necesitaría media sombra o riego de refresco para no estresarse.`
+      );
+    } else {
+      score += 8;
+      notas.push(`Temperatura actual (${tNow.toFixed(1)} °C) dentro de su zona confortable (${crop.tMin}–${crop.tMax} °C).`);
+    }
+
+    // Evaluación hídrica
+    const demandaSem = round1(Math.max(crop.aguaSem, et07 * (crop.kc || 0.85)));
+    const saldo = round1(rain7 - demandaSem);
+    if (saldo < -18) {
+      score -= 18;
+      notas.push(`Faltan unos ${Math.abs(saldo).toFixed(0)} mm de agua esta semana: requiere riego por goteo o mulching para conservar humedad.`);
+    } else if (saldo > 40 && crop.aguaSem <= 18) {
+      score -= 16;
+      notas.push(`Lluvia prevista (${rain7.toFixed(0)} mm) mayor a la que prefiere: asegurar excelente drenaje para cuidar raíces.`);
+    } else {
+      score += 6;
+      notas.push(`Balance de agua manejable para una prueba local (lluvia prevista ${rain7.toFixed(0)} mm vs demanda estimada ${demandaSem.toFixed(0)} mm).`);
+    }
+
+    // Estrés evaporativo y suelo
+    if (vpd > 2.0 && crop.aguaSem > 22) {
+      score -= 10;
+      notas.push(`Aire muy seco (VPD ${vpd.toFixed(2)} kPa): conviene cortina rompeviento o cobertura orgánica.`);
+    }
+    if (suelo < 0.14 && crop.aguaSem > 20) {
+      score -= 8;
+    }
+
+    score = Math.max(15, Math.min(98, score));
+    const cls = score >= 75 ? "ok" : score >= 52 ? "warn" : "danger";
+    const veredicto =
+      score >= 75
+        ? "Muy viable para experimentar"
+        : score >= 52
+        ? "Viable con manejo creativo"
+        : "Desafío climático alto (requiere protección)";
+
+    return { score, cls, veredicto, notas, demandaSem, region };
+  }
+
+  function renderLabCultivos(data) {
+    populateExperimentalCropSelect();
+    const sel = el("select-exp-crop");
+    const out = el("exp-crop-result");
+    if (!sel || !out) return;
+
+    const all = getAllExperimentalCrops();
+    const crop = all.find((c) => c.id === sel.value) || all[0];
+    if (!crop) return;
+
+    const ev = evaluarCultivoExperimental(crop, data || expState.lastData);
+    out.innerHTML = `
+      <div class="exp-crop-result-card decision-${ev.cls}">
+        <div class="exp-crop-result-head">
+          <div>
+            <strong>${esc(crop.nombre)}</strong>
+            <span class="telemetry-sub" style="margin-left:6px;">${esc(crop.tipo)} · En ${esc(ev.region)}</span>
+          </div>
+          <span class="badge badge-${ev.cls} mono">${ev.score}/100 · ${esc(ev.veredicto)}</span>
+        </div>
+        <ul class="exp-crop-notes">
+          ${ev.notas.map((n) => `<li>${esc(n)}</li>`).join("")}
+        </ul>
+        <div class="exp-crop-eco">
+          <span><strong>🌱 Impacto ambiental:</strong> ${esc(crop.eco)}</span>
+          <span><strong>💡 Idea para probar:</strong> ${esc(crop.tip)}</span>
+        </div>
+      </div>`;
+  }
+
+  /* ========================================================================
+     4D. REDACCIÓN AUTÓNOMA POR AGENTES ESPECIALISTAS (edicion_diaria.json)
+     ======================================================================== */
+  async function cargarEdicionAutonoma() {
+    try {
+      const resp = await fetch(`./edicion_diaria.json?t=${Math.floor(Date.now() / 60000)}`, {
+        cache: "no-store",
+      });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const ed = await resp.json();
+      renderEdicionAutonoma(ed);
+    } catch {
+      if (el("auto-editorial-headline")) {
+        el("auto-editorial-headline").textContent = "Edición autónoma sincronizándose con la red de agentes especialistas...";
+      }
+      if (el("auto-editorial-meta")) {
+        el("auto-editorial-meta").textContent = "La próxima edición automática se generará en el ciclo programado.";
+      }
+    }
+  }
+
+  function renderEdicionAutonoma(ed) {
+    if (!ed) return;
+    const fechaTxt = ed.generado_legible || ed.generado_utc || "Edición reciente";
+    if (el("auto-editorial-date")) {
+      el("auto-editorial-date").textContent = `Actualizado automáticamente · ${fechaTxt}`;
+    }
+    if (el("auto-editorial-headline")) {
+      el("auto-editorial-headline").textContent = ed.titular || "Pulso Climático y Ambiental del Observatorio";
+    }
+    if (el("auto-editorial-summary")) {
+      el("auto-editorial-summary").textContent = ed.bajada || "";
+    }
+    if (el("auto-editorial-meta")) {
+      el("auto-editorial-meta").textContent = `Edición ${ed.edicion_id || ""} · Redactada automáticamente cada 6 horas (${ed.motor_redaccion || "agentes especialistas"})`;
+    }
+
+    const artsBox = el("auto-editorial-articles");
+    if (artsBox && Array.isArray(ed.articulos)) {
+      artsBox.innerHTML = ed.articulos
+        .map(
+          (a) => `
+          <article class="editorial-article-card">
+            <div class="editorial-agent-tag">${esc(a.agente || "Agente Especialista")}</div>
+            <h3 class="editorial-art-title">${esc(a.titulo || "")}</h3>
+            <p class="editorial-art-body">${esc(a.cuerpo || "")}</p>
+            ${
+              a.accion_ciudadana
+                ? `<div class="editorial-art-action"><strong>Qué podés hacer hoy:</strong> ${esc(a.accion_ciudadana)}</div>`
+                : ""
+            }
+          </article>`
+        )
+        .join("");
+    }
+
+    const archBox = el("auto-editorial-archive");
+    if (archBox && Array.isArray(ed.archivo_reciente) && ed.archivo_reciente.length) {
+      archBox.innerHTML = ed.archivo_reciente
+        .slice(0, 4)
+        .map(
+          (it) => `
+          <div class="editorial-archive-item">
+            <span class="mono">${esc(it.generado_legible || it.edicion_id || "")}</span>
+            <strong>${esc(it.titular || "")}</strong>
+          </div>`
+        )
+        .join("");
+    }
+  }
+
+  /* ========================================================================
      5. SINCRONIZACIÓN DE BARRA INFERIOR Y EVENTOS
      ======================================================================== */
   function syncBottomNav(tabName) {
@@ -1108,6 +1478,97 @@
         el("card-meteorologist-chat")?.scrollIntoView({ behavior: "smooth", block: "start" });
         el("intel-chat-input")?.focus();
       }, 120);
+    });
+
+    // Botón para leer la edición completa de la Redacción Autónoma
+    el("btn-read-full-edition")?.addEventListener("click", () => {
+      const tabBtn = el("tab-btn-intel");
+      if (tabBtn) tabBtn.click();
+      setTimeout(() => {
+        el("card-auto-newsroom")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    });
+
+    // Controles libres del Explorador Histórico
+    const selHistMetric = el("select-hist-metric");
+    if (selHistMetric) {
+      selHistMetric.value = histConfig.metric;
+      selHistMetric.addEventListener("change", (e) => {
+        histConfig.metric = e.target.value || "tempMedia";
+        if (expState.histData) renderHistoricoUI(expState.histData, expState.lastData);
+      });
+    }
+
+    const selHistWindow = el("select-hist-window");
+    if (selHistWindow) {
+      selHistWindow.value = String(histConfig.windowDays);
+      selHistWindow.addEventListener("change", (e) => {
+        histConfig.windowDays = Number(e.target.value) || 7;
+        if (expState.lastData) cargarYRenderizarHistorico(expState.lastData, true);
+      });
+    }
+
+    const inpHistDate = el("input-hist-date");
+    if (inpHistDate) {
+      inpHistDate.value = histConfig.refDateIso;
+      inpHistDate.addEventListener("change", (e) => {
+        if (e.target.value) {
+          histConfig.refDateIso = e.target.value;
+          if (expState.lastData) cargarYRenderizarHistorico(expState.lastData, true);
+        }
+      });
+    }
+
+    el("btn-hist-add-year")?.addEventListener("click", () => {
+      const inp = el("input-hist-add-year");
+      const yr = Number(inp?.value);
+      const maxY = new Date().getUTCFullYear();
+      if (!Number.isInteger(yr) || yr < 1950 || yr > maxY) {
+        if (el("hist-status")) el("hist-status").textContent = `Elegí un año válido entre 1950 y ${maxY}.`;
+        return;
+      }
+      if (!histConfig.years.includes(yr)) {
+        histConfig.years.push(yr);
+        histConfig.years.sort((a, b) => a - b);
+        renderChipsAniosHistorico();
+        if (expState.lastData) cargarYRenderizarHistorico(expState.lastData, true);
+      }
+      if (inp) inp.value = "";
+    });
+
+    el("btn-hist-run")?.addEventListener("click", () => {
+      if (expState.lastData) cargarYRenderizarHistorico(expState.lastData, true);
+    });
+
+    // Laboratorio Creativo de Cultivos Experimentales
+    el("select-exp-crop")?.addEventListener("change", () => {
+      renderLabCultivos(expState.lastData);
+    });
+
+    el("btn-add-custom-crop")?.addEventListener("click", () => {
+      const name = String(el("input-custom-crop-name")?.value || "").trim();
+      if (!name) return;
+      const waterLevel = el("select-custom-crop-water")?.value || "media";
+      const frostLevel = el("select-custom-crop-frost")?.value || "media";
+      const waterMap = { baja: 12, media: 24, alta: 38 };
+      const kcMap = { baja: 0.6, media: 0.9, alta: 1.15 };
+      const tMinMap = { tolera: 4, media: 10, sensible: 16 };
+      const newCrop = {
+        id: "custom_" + Date.now(),
+        nombre: name,
+        tipo: "Tu propuesta experimental",
+        tMin: tMinMap[frostLevel] ?? 10,
+        tMax: 33,
+        aguaSem: waterMap[waterLevel] ?? 24,
+        helada: frostLevel,
+        kc: kcMap[waterLevel] ?? 0.9,
+        eco: "Cultivo experimental creado por la comunidad para explorar diversidad productiva y adaptación local.",
+        tip: "Empezá con una parcela piloto pequeña, medí humedad del suelo y anotá su respuesta en distintas estaciones.",
+      };
+      saveCustomCrop(newCrop);
+      populateExperimentalCropSelect(newCrop.id);
+      if (el("input-custom-crop-name")) el("input-custom-crop-name").value = "";
+      renderLabCultivos(expState.lastData);
     });
 
     // Selector de capa del mapa global en vivo
@@ -1183,6 +1644,7 @@
       }
       if (target === "clima" && expState.lastData) {
         renderMapaAgroYCalendario(expState.lastData, false);
+        renderLabCultivos(expState.lastData);
       }
       if (target === "mundo") {
         renderSatelitesMundiales();
@@ -1191,11 +1653,14 @@
       }
     });
 
+    renderChipsAniosHistorico();
     renderSeccionLuna(null);
     renderEscuelaMeteorologo();
     renderSatelitesMundiales();
     renderCamarasMundiales("all");
     renderMapaAgroYCalendario(null, false);
+    renderLabCultivos(null);
+    cargarEdicionAutonoma();
   }
 
   window.onObservatorioExperiencia = function (data) {
@@ -1204,6 +1669,7 @@
     renderSeccionLuna(data);
     renderMapasYCamarasEnVivo(data);
     renderMapaAgroYCalendario(data, true);
+    renderLabCultivos(data);
     // Cargar histórico en segundo plano suavemente
     cargarYRenderizarHistorico(data);
   };

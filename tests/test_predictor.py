@@ -210,6 +210,7 @@ class TestWebAPI(unittest.TestCase):
         self.assertTrue(os.path.exists(asyncio.run(app_web.icon_svg()).path))
         self.assertTrue(os.path.exists(asyncio.run(app_web.inteligencia_js()).path))
         self.assertTrue(os.path.exists(asyncio.run(app_web.experiencia_js()).path))
+        self.assertTrue(os.path.exists(asyncio.run(app_web.edicion_diaria_json()).path))
 
 
 if __name__ == "__main__":

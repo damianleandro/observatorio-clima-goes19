@@ -29,7 +29,7 @@
         </div>
         <div>
           <h1>Observatorio del Tiempo y del Planeta</h1>
-          <div class="brand-sub">Información climática, satelital, ambiental y astronómica explicada con claridad para tu lugar y para todo el mundo</div>
+          <div class="brand-sub">Espacio abierto de difusión, experimentación y concientización climática y ambiental · Actualizado y redactado de forma autónoma</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -206,6 +206,23 @@
               <p id="hero-plain-summary" class="plain-summary-text">Calculando síntesis en lenguaje cotidiano...</p>
               <div id="hero-decisions-mini" class="decisions-grid decisions-mini"></div>
             </div>
+          </div>
+        </article>
+
+        <!-- Redacción Autónoma por Agentes Especialistas -->
+        <article class="card editorial-banner" id="card-auto-editorial">
+          <div class="editorial-banner-top">
+            <span class="badge badge-ok">📰 Redacción Autónoma · 4 Agentes Especialistas</span>
+            <span id="auto-editorial-date" class="telemetry-sub mono">Sincronizando edición automática...</span>
+          </div>
+          <div class="editorial-banner-body">
+            <div>
+              <h2 id="auto-editorial-headline" class="editorial-headline">Cargando crónica climática y ambiental del día...</h2>
+              <p id="auto-editorial-summary" class="plain-summary-text" style="margin:6px 0 0;">Este espacio de difusión, experimentación y concientización se actualiza y redacta de forma autónoma con datos satelitales y científicos abiertos.</p>
+            </div>
+            <button id="btn-read-full-edition" class="btn btn-primary btn-sm" type="button">
+              Leer edición completa →
+            </button>
           </div>
         </article>
 
@@ -465,6 +482,22 @@
           </details>
         </article>
 
+        <!-- Redacción Autónoma: Espacio de Difusión y Concientización -->
+        <article class="card" id="card-auto-newsroom">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📰 Redacción Autónoma — Difusión y Concientización Climática</h2>
+              <span id="auto-editorial-meta" class="card-subtitle">Cuatro agentes especialistas analizan el planeta y redactan una nueva edición cada 6 horas</span>
+            </div>
+            <span class="badge badge-ok">Autoactualizable</span>
+          </div>
+          <div id="auto-editorial-articles" class="editorial-articles-grid"></div>
+          <div style="margin-top:14px;">
+            <div class="telemetry-label" style="margin-bottom:6px;">Ediciones recientes generadas automáticamente</div>
+            <div id="auto-editorial-archive" class="editorial-archive-list"></div>
+          </div>
+        </article>
+
         <!-- Síntesis Narrativa + Bienestar -->
         <article class="card">
           <div class="card-header">
@@ -557,42 +590,86 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Histórico Comparativo — ¿Es normal este tiempo para esta época?</h2>
-              <span id="hist-status" class="card-subtitle">Comparando esta misma semana contra hace 1, 5, 10 y 20 años con registros climáticos abiertos (Copernicus ERA5)</span>
+              <h2 class="card-title">Explorador Histórico Libre — ¿Cómo cambió el clima desde 1950?</h2>
+              <span id="hist-status" class="card-subtitle">Elegí la variable, la franja temporal, la fecha del año y los años que quieras comparar con datos abiertos ERA5</span>
             </div>
-            <span class="badge badge-info">Fuente: Open-Meteo Archive (ERA5)</span>
+            <span class="badge badge-info">Fuente: Open-Meteo Archive (ERA5 · 1950–hoy)</span>
+          </div>
+
+          <!-- Barra de libertad para el usuario -->
+          <div class="hist-controls-bar">
+            <div class="field">
+              <label for="select-hist-metric">Variable climática</label>
+              <select id="select-hist-metric" class="select select-xs">
+                <option value="tempMedia">Temperatura media (°C)</option>
+                <option value="tempMax">Temperatura máxima (°C)</option>
+                <option value="tempMin">Temperatura mínima (°C)</option>
+                <option value="lluviaTotal">Lluvia acumulada (mm)</option>
+                <option value="vientoMax">Ráfagas máximas (km/h)</option>
+                <option value="radiacion">Energía solar acumulada (MJ/m²)</option>
+                <option value="et0Total">Demanda de agua · ET0 (mm)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="select-hist-window">Franja temporal</label>
+              <select id="select-hist-window" class="select select-xs">
+                <option value="7">7 días (semana)</option>
+                <option value="15">15 días (quincena)</option>
+                <option value="30">30 días (mes)</option>
+                <option value="90">90 días (estación)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="input-hist-date">Fecha de referencia</label>
+              <input id="input-hist-date" class="input input-sm mono" type="date" />
+            </div>
+            <div class="field">
+              <label for="input-hist-add-year">Sumar año (1950–hoy)</label>
+              <div style="display:flex;gap:6px;">
+                <input id="input-hist-add-year" class="input input-sm mono" type="number" min="1950" max="2026" placeholder="Ej. 1975" style="width:98px;" />
+                <button id="btn-hist-add-year" class="btn btn-ghost btn-sm" type="button">+ Sumar</button>
+              </div>
+            </div>
+            <div class="field" style="align-self:end;">
+              <button id="btn-hist-run" class="btn btn-primary btn-sm" type="button">Comparar</button>
+            </div>
+          </div>
+
+          <div class="hist-years-row">
+            <span class="quick-label">Años comparados:</span>
+            <div id="hist-years-chips" class="quick-chips"></div>
           </div>
 
           <div class="grid-4" style="margin-bottom:16px;">
             <div class="kpi-tile">
-              <div class="telemetry-label">Diferencia de Temperatura</div>
+              <div class="telemetry-label">Anomalía vs Promedio</div>
               <div id="hist-kpi-temp" class="telemetry-val mono">-- °C</div>
               <div id="hist-kpi-temp-sub" class="telemetry-sub">Respecto a años anteriores</div>
             </div>
             <div class="kpi-tile">
-              <div class="telemetry-label">Diferencia de Lluvia</div>
-              <div id="hist-kpi-rain" class="telemetry-val mono">-- mm</div>
-              <div id="hist-kpi-rain-sub" class="telemetry-sub">Comparado con su promedio</div>
+              <div class="telemetry-label">Promedio Histórico</div>
+              <div id="hist-kpi-rain" class="telemetry-val mono">--</div>
+              <div id="hist-kpi-rain-sub" class="telemetry-sub">Referencia de la serie</div>
             </div>
             <div class="kpi-tile">
-              <div class="telemetry-label">Año Más Cálido (misma semana)</div>
+              <div class="telemetry-label">Año Récord Máximo</div>
               <div id="hist-kpi-hot" class="telemetry-val mono">----</div>
-              <div id="hist-kpi-hot-sub" class="telemetry-sub">Temperatura media</div>
+              <div id="hist-kpi-hot-sub" class="telemetry-sub">Valor más alto</div>
             </div>
             <div class="kpi-tile">
-              <div class="telemetry-label">Año Más Lluvioso (misma semana)</div>
+              <div class="telemetry-label">Año Récord Mínimo</div>
               <div id="hist-kpi-wet" class="telemetry-val mono">----</div>
-              <div id="hist-kpi-wet-sub" class="telemetry-sub">Lluvia acumulada</div>
+              <div id="hist-kpi-wet-sub" class="telemetry-sub">Valor más bajo</div>
             </div>
           </div>
 
           <div class="grid-2">
             <div class="hist-chart-card">
-              <h3>Temperatura media (misma semana del calendario)</h3>
+              <h3 id="hist-chart-main-title">Temperatura media (franja seleccionada)</h3>
               <div id="chart-historico-temp"></div>
             </div>
             <div class="hist-chart-card">
-              <h3>Lluvia acumulada (misma semana del calendario)</h3>
+              <h3 id="hist-chart-sec-title">Lluvia acumulada (franja seleccionada)</h3>
               <div id="chart-historico-lluvia"></div>
             </div>
           </div>
@@ -815,6 +892,51 @@
 
           <h3 style="margin:16px 0 10px 0;font-size:0.94rem;">Estado actual para Siembra, Cosecha y Conservación</h3>
           <div id="agro-sow-harvest-grid" class="decisions-grid"></div>
+
+          <!-- Laboratorio Creativo de Cultivos Experimentales -->
+          <div class="exp-crop-lab">
+            <div class="exp-crop-lab-head">
+              <div>
+                <h3 style="margin:0;font-size:0.96rem;">🧪 Laboratorio Creativo — Probá Otros Cultivos en Este Lugar</h3>
+                <span class="card-subtitle">Poné a prueba ideas regenerativas o sumá tu propio cultivo para ver cómo respondería al clima real de esta zona</span>
+              </div>
+            </div>
+
+            <div class="exp-crop-picker-row">
+              <div class="field" style="flex:1;min-width:240px;">
+                <label for="select-exp-crop">Elegí un cultivo experimental para evaluar</label>
+                <select id="select-exp-crop" class="select"></select>
+              </div>
+            </div>
+
+            <div id="exp-crop-result" style="margin-top:10px;"></div>
+
+            <div class="exp-crop-custom-row">
+              <div class="field" style="flex:1.4;min-width:190px;">
+                <label for="input-custom-crop-name">¿Querés probar otra especie? Sumala acá</label>
+                <input id="input-custom-crop-name" class="input input-sm" type="text" placeholder="Ej. Maracuyá, Cúrcuma, Lúpulo, Chía..." />
+              </div>
+              <div class="field">
+                <label for="select-custom-crop-water">Necesidad de agua</label>
+                <select id="select-custom-crop-water" class="select select-xs">
+                  <option value="baja">Baja (secano)</option>
+                  <option value="media" selected>Media</option>
+                  <option value="alta">Alta (riego frecuente)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="select-custom-crop-frost">Tolerancia al frío</label>
+                <select id="select-custom-crop-frost" class="select select-xs">
+                  <option value="tolera">Tolera frío</option>
+                  <option value="media" selected>Moderada</option>
+                  <option value="sensible">Sensible a heladas</option>
+                </select>
+              </div>
+              <div class="field" style="align-self:end;">
+                <button id="btn-add-custom-crop" class="btn btn-primary btn-sm" type="button">+ Probar cultivo</button>
+              </div>
+            </div>
+          </div>
         </article>
 
         <article class="card">
