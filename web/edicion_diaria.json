@@ -1,14 +1,14 @@
 {
-  "generado_utc": "2026-12-31T15:43:04.084741+00:00",
-  "fecha_legible": "31/12/2026 · 15:43 UTC",
+  "generado_utc": "2026-12-31T22:53:13.705969+00:00",
+  "fecha_legible": "31/12/2026 · 22:53 UTC",
   "motor_editorial": "Agentes Especialistas + Gemini Helium",
-  "titular": "Pulso del Planeta: Mendoza lidera el calor con 26,1 °C bajo un cielo despejado y la luna en cuarto menguante",
-  "resumen_editorial": "Cerramos este 31 de diciembre de 2026 con una mirada cercana y abierta al latido de la Tierra, actualizada a las 15:43 UTC junto a la fase lunar de cuarto menguante. Mientras Mendoza disfruta de 26,1 °C, cielo despejado y aire muy limpio, Buenos Aires se mantiene templada con 23,9 °C y Ushuaia siente el carácter austral con 8,2 °C, llovizna leve y ráfagas de 68 km/h. Al otro lado del planeta, Madrid marca 9,9 °C, Nueva York desciende a 3,2 °C y Tokio combina 3,7 °C con una humedad alta y un aire más cargado. En nuestra mirada al pasado, la comparativa climática ubica la temperatura en 24,9 °C frente a los 25,5 °C de 1996, una diferencia de 0,6 °C por debajo de aquella referencia. Esta edición reúne datos en tiempo real de estaciones globales, archivos históricos, astronomía lunar y vigilancia ambiental de NASA y USGS para seguir acercando ciencia ciudadana y cuidado del ambiente.",
+  "titular": "Bajo el cuarto menguante, Mendoza lidera el calor con 30.1 °C en un planeta de marcados contrastes",
+  "resumen_editorial": "En esta edición del 31 de diciembre de 2026, elaborada a las 22:53 UTC, nuestro observatorio ciudadano reúne lecturas de estaciones globales, registros climáticos históricos, vigilancia ambiental de NASA y USGS y astronomía lunar para acercar la ciencia abierta y fortalecer la conciencia climática. El recorrido por el mundo muestra contrastes muy vivos: mientras Mendoza encabeza la jornada con 30.1 °C y apenas un 20% de humedad bajo un cielo mayormente despejado, Buenos Aires disfruta de 23.8 °C y cielo despejado. Hacia el extremo sur, Ushuaia marca el pulso austral con 8.2 °C, ráfagas de 69.8 km/h y el aire más limpio del reporte, con un índice de calidad de 13. En el hemisferio norte domina el frío sereno y despejado, con 4.3 °C tanto en Madrid como en Nueva York, y 5.1 °C en Tokio, ciudad que hoy concentra el mayor desafío ambiental con un 90% de humedad y un índice de calidad del aire de 121. Al comparar el presente con 1996, la marca actual de 24.9 °C se ubica 0.6 °C por debajo de los 25.5 °C de aquella referencia, una invitación serena a seguir observando cómo respira y cambia nuestro hogar común.",
   "luna": {
     "nombre": "Cuarto Menguante",
     "icono": "🌗",
-    "iluminacion_pct": 49,
-    "edad_dias": 22.2
+    "iluminacion_pct": 46,
+    "edad_dias": 22.5
   },
   "anomalia_historica": {
     "anio_actual": 2026,
@@ -55,7 +55,7 @@
         "lugar": "South Indian Ocean"
       }
     ],
-    "kp_geomagnetico": 2.7
+    "kp_geomagnetico": 3.0
   },
   "ciudades_monitoreadas": [
     {
@@ -64,15 +64,15 @@
       "region": "Cono Sur",
       "lat": -34.6037,
       "lon": -58.3816,
-      "temp_c": 23.9,
-      "humedad_pct": 30,
-      "viento_kmh": 4.6,
-      "rafagas_kmh": 20.5,
+      "temp_c": 23.8,
+      "humedad_pct": 31,
+      "viento_kmh": 11.6,
+      "rafagas_kmh": 32.0,
       "condicion": "cielo despejado",
-      "lluvia_5d_mm": 0.6,
-      "et0_5d_mm": 34.1,
+      "lluvia_5d_mm": 0.3,
+      "et0_5d_mm": 34.9,
       "us_aqi": 52,
-      "pm2_5": 6.8
+      "pm2_5": 10.1
     },
     {
       "nombre": "Mendoza",
@@ -80,15 +80,15 @@
       "region": "Cordillera",
       "lat": -32.8895,
       "lon": -68.8458,
-      "temp_c": 26.1,
-      "humedad_pct": 25,
-      "viento_kmh": 13.9,
-      "rafagas_kmh": 37.8,
-      "condicion": "cielo despejado",
-      "lluvia_5d_mm": 8.0,
-      "et0_5d_mm": 31.4,
-      "us_aqi": 34,
-      "pm2_5": 3.8
+      "temp_c": 30.1,
+      "humedad_pct": 20,
+      "viento_kmh": 9.0,
+      "rafagas_kmh": 25.6,
+      "condicion": "mayormente despejado",
+      "lluvia_5d_mm": 12.3,
+      "et0_5d_mm": 31.5,
+      "us_aqi": 35,
+      "pm2_5": 6.4
     },
     {
       "nombre": "Ushuaia",
@@ -97,14 +97,14 @@
       "lat": -54.8019,
       "lon": -68.303,
       "temp_c": 8.2,
-      "humedad_pct": 69,
-      "viento_kmh": 25.1,
-      "rafagas_kmh": 68.0,
-      "condicion": "llovizna leve",
-      "lluvia_5d_mm": 7.8,
-      "et0_5d_mm": 14.3,
-      "us_aqi": 14,
-      "pm2_5": 3.8
+      "humedad_pct": 68,
+      "viento_kmh": 26.2,
+      "rafagas_kmh": 69.8,
+      "condicion": "nublado",
+      "lluvia_5d_mm": 8.7,
+      "et0_5d_mm": 13.7,
+      "us_aqi": 13,
+      "pm2_5": 5.2
     },
     {
       "nombre": "Madrid",
@@ -112,15 +112,15 @@
       "region": "Europa",
       "lat": 40.4168,
       "lon": -3.7038,
-      "temp_c": 9.9,
-      "humedad_pct": 43,
-      "viento_kmh": 13.1,
-      "rafagas_kmh": 35.3,
-      "condicion": "parcialmente nublado",
-      "lluvia_5d_mm": 7.1,
+      "temp_c": 4.3,
+      "humedad_pct": 74,
+      "viento_kmh": 5.5,
+      "rafagas_kmh": 14.0,
+      "condicion": "cielo despejado",
+      "lluvia_5d_mm": 8.5,
       "et0_5d_mm": 5.1,
-      "us_aqi": 51,
-      "pm2_5": 2.7
+      "us_aqi": 42,
+      "pm2_5": 12.0
     },
     {
       "nombre": "Nueva York",
@@ -128,15 +128,15 @@
       "region": "América del Norte",
       "lat": 40.7128,
       "lon": -74.006,
-      "temp_c": 3.2,
-      "humedad_pct": 57,
-      "viento_kmh": 8.5,
-      "rafagas_kmh": 18.0,
-      "condicion": "parcialmente nublado",
-      "lluvia_5d_mm": 0.0,
-      "et0_5d_mm": 7.1,
-      "us_aqi": 52,
-      "pm2_5": 12.1
+      "temp_c": 4.3,
+      "humedad_pct": 33,
+      "viento_kmh": 3.1,
+      "rafagas_kmh": 5.4,
+      "condicion": "cielo despejado",
+      "lluvia_5d_mm": 0.2,
+      "et0_5d_mm": 7.2,
+      "us_aqi": 51,
+      "pm2_5": 17.5
     },
     {
       "nombre": "Tokio",
@@ -144,15 +144,15 @@
       "region": "Asia Pacífico",
       "lat": 35.6762,
       "lon": 139.6503,
-      "temp_c": 3.7,
-      "humedad_pct": 89,
-      "viento_kmh": 5.4,
-      "rafagas_kmh": 27.0,
-      "condicion": "mayormente despejado",
-      "lluvia_5d_mm": 0.0,
+      "temp_c": 5.1,
+      "humedad_pct": 90,
+      "viento_kmh": 3.1,
+      "rafagas_kmh": 7.9,
+      "condicion": "cielo despejado",
+      "lluvia_5d_mm": 0.1,
       "et0_5d_mm": 6.9,
-      "us_aqi": 117,
-      "pm2_5": 34.7
+      "us_aqi": 121,
+      "pm2_5": 52.0
     }
   ],
   "articulos": [
@@ -161,31 +161,36 @@
       "agente": "Agente Meteorólogo Sinóptico",
       "icono": "🌤️",
       "titulo": "Panorama Atmosférico del Día y la Semana",
-      "contenido": "El contraste térmico del planeta hoy va desde 26.1 °C en Mendoza (cielo despejado) hasta 3.2 °C en Nueva York (parcialmente nublado). En los próximos 5 días, el mayor acumulado de lluvia entre las estaciones monitoreadas se proyecta en Mendoza con 8.0 mm."
+      "contenido": "El contraste térmico del planeta hoy va desde 30.1 °C en Mendoza (mayormente despejado) hasta 4.3 °C en Madrid (cielo despejado). En los próximos 5 días, el mayor acumulado de lluvia entre las estaciones monitoreadas se proyecta en Mendoza con 12.3 mm."
     },
     {
       "id": "ambiental",
       "agente": "Agente Climático y Ambiental",
       "icono": "🌍",
       "titulo": "Concientización Climática y Pulso Planetario",
-      "contenido": "En Buenos Aires, esta semana promedia 24.9 °C frente a 25.5 °C en la misma fecha de 1996 (-0.6 °C en 30 años). NASA EONET monitorea actualmente 25 eventos naturales activos en el mundo y USGS registró 4 sismos importantes en las últimas 24 horas. Entre las ciudades seguidas, el aire más limpio hoy se respira en Ushuaia con un índice US AQI de 14."
+      "contenido": "En Buenos Aires, esta semana promedia 24.9 °C frente a 25.5 °C en la misma fecha de 1996 (-0.6 °C en 30 años). NASA EONET monitorea actualmente 25 eventos naturales activos en el mundo y USGS registró 4 sismos importantes en las últimas 24 horas. Entre las ciudades seguidas, el aire más limpio hoy se respira en Ushuaia con un índice US AQI de 13."
     },
     {
       "id": "agro",
       "agente": "Agente Agroecológico y Experimental",
       "icono": "🌱",
       "titulo": "Experimento Creativo y Cuidado del Suelo",
-      "contenido": "Desafío creativo de esta edición: probá simular **Lavanda Mediterránea** en tu ubicación (excelente para atraer polinizadores con bajo consumo de agua). Como referencia en la región pampeana, el balance hídrico de los próximos 5 días proyecta -33.5 mm (lluvia 0.6 mm frente a una evaporación de 34.1 mm). Mantener cobertura vegetal viva en huertas y suelos ayuda a conservar humedad y reducir el estrés térmico."
+      "contenido": "Desafío creativo de esta edición: probá simular **Lavanda Mediterránea** en tu ubicación (excelente para atraer polinizadores con bajo consumo de agua). Como referencia en la región pampeana, el balance hídrico de los próximos 5 días proyecta -34.6 mm (lluvia 0.3 mm frente a una evaporación de 34.9 mm). Mantener cobertura vegetal viva en huertas y suelos ayuda a conservar humedad y reducir el estrés térmico."
     },
     {
       "id": "astronomia",
       "agente": "Agente Astronómico y Editor Jefe",
       "icono": "🌙",
       "titulo": "Ciclo Lunar y Clima Espacial",
-      "contenido": "Hoy la Luna transita la fase de 🌗 Cuarto Menguante con 49% de iluminación (día 22.2 del ciclo). Índice geomagnético Kp en 2.7 (actividad solar tranquila)."
+      "contenido": "Hoy la Luna transita la fase de 🌗 Cuarto Menguante con 46% de iluminación (día 22.5 del ciclo). Índice geomagnético Kp en 3.0 (actividad solar tranquila)."
     }
   ],
   "archivo_ediciones": [
+    {
+      "fecha_legible": "31/12/2026 · 15:43 UTC",
+      "titular": "Pulso del Planeta: Mendoza lidera el calor con 26,1 °C bajo un cielo despejado y la luna en cuarto menguante",
+      "resumen": "Cerramos este 31 de diciembre de 2026 con una mirada cercana y abierta al latido de la Tierra, actualizada a las 15:43 UTC junto a la fase lunar de cuarto menguante. Mientras Mendoza disfruta de 26,1 °C, cielo despejado y aire muy limpio, Buenos Aires se mantiene templada con 23,9 °C y Ushuaia siente el carácter austral con 8,2 °C, llovizna leve y ráfagas de 68 km/h. Al otro lado del planeta, Madrid marca 9,9 °C, Nueva York desciende a 3,2 °C y Tokio combina 3,7 °C con una humedad alta y un aire más cargado. En nuestra mirada al pasado, la comparativa climática ubica la temperatura en 24,9 °C frente a los 25,5 °C de 1996, una diferencia de 0,6 °C por debajo de aquella referencia. Esta edición reúne datos en tiempo real de estaciones globales, archivos históricos, astronomía lunar y vigilancia ambiental de NASA y USGS para seguir acercando ciencia ciudadana y cuidado del ambiente."
+    },
     {
       "fecha_legible": "31/12/2026 · 15:41 UTC",
       "titular": "Pulso del Planeta: Mendoza lidera el calor con 26.1 °C bajo Cuarto Menguante",
@@ -210,11 +215,6 @@
       "fecha_legible": "30/12/2026 · 13:15 UTC",
       "titular": "Pulso del Planeta: Buenos Aires lidera el calor con 21.6 °C bajo Gibosa Menguante",
       "resumen": "Edición generada automáticamente el 30/12/2026 a las 13:15 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática."
-    },
-    {
-      "fecha_legible": "30/12/2026 · 03:51 UTC",
-      "titular": "Pulso del Planeta: Mendoza lidera el calor con 24.6 °C bajo Gibosa Menguante",
-      "resumen": "Edición generada automáticamente el 30/12/2026 a las 03:51 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática."
     }
   ]
 }
