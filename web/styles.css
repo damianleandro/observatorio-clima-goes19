@@ -3165,3 +3165,290 @@ tbody tr:hover {
 }
 
 
+
+/* ==========================================================================
+   Horas de Sol + Mapa Interactivo de Sol y Sombra
+   ========================================================================== */
+.sun-shadow-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.sun-shadow-map {
+  width: 100%;
+  height: 310px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.sun-shadow-fallback {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  overflow: hidden;
+}
+
+.sun-fallback-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sun-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+}
+
+.sun-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sun-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.sun-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sun-control-group {
+  background: var(--bg-subtle, rgba(15, 23, 42, 0.03));
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.sun-control-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sun-range {
+  width: 100%;
+  accent-color: var(--accent, #0b6e99);
+  cursor: pointer;
+}
+
+.sun-range-marks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748b);
+  margin-top: 2px;
+}
+
+.sun-preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sun-readout-box {
+  background: var(--accent-soft, rgba(11, 110, 153, 0.08));
+  border: 1px solid var(--accent, #0b6e99);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sun-readout-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sun-readout-orient {
+  border-top: 1px dashed var(--border, #cbd5e1);
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .sun-shadow-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Modo Marca Blanca (Demo Comercial)
+   ========================================================================== */
+.wl-footer-btn {
+  margin-left: 8px;
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+
+.wl-modal-card {
+  max-width: 620px;
+  width: 94vw;
+}
+
+.wl-section {
+  margin-top: 14px;
+}
+
+.wl-preset-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wl-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wl-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.wl-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.wl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wl-field-full {
+  grid-column: 1 / -1;
+}
+
+.wl-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wl-color-row input[type="color"] {
+  width: 40px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.wl-copy-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.wl-copy-row .input {
+  flex: 1;
+  font-size: 0.8rem;
+}
+
+.wl-textarea {
+  resize: vertical;
+  min-height: 62px;
+}
+
+.wl-actions-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border, #e2e8f0);
+}
+
+@media (max-width: 640px) {
+  .wl-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .wl-copy-row {
+    flex-direction: column;
+  }
+}
+
+.polen-heatmap-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px;
+}
+
+.polen-heatmap-table th {
+  font-size: 0.78rem;
+  text-transform: capitalize;
+  color: var(--ink-muted);
+  text-align: center;
+  padding: 6px 8px;
+}
+
+.polen-heatmap-table th:first-child {
+  text-align: left;
+}
+
+.polen-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  padding: 8px 10px;
+}
+
+.polen-cell {
+  text-align: center;
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  border: 1px solid transparent;
+}
+
+.polen-val {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.polen-lbl {
+  display: block;
+  font-size: 0.7rem;
+  opacity: 0.9;
+}
+
+.polen-none { background: var(--surface-subtle); color: var(--ink-muted); border-color: var(--border); }
+.polen-low { background: rgba(16, 185, 129, 0.16); color: #059669; border-color: rgba(16, 185, 129, 0.35); }
+.polen-mod { background: rgba(245, 158, 11, 0.18); color: #d97706; border-color: rgba(245, 158, 11, 0.4); }
+.polen-high { background: rgba(249, 115, 22, 0.22); color: #ea580c; border-color: rgba(249, 115, 22, 0.45); }
+.polen-veryhigh { background: rgba(239, 68, 68, 0.24); color: #dc2626; border-color: rgba(239, 68, 68, 0.5); }
+
+[data-theme="dark"] .polen-low { color: #34d399; }
+[data-theme="dark"] .polen-mod { color: #fbbf24; }
+[data-theme="dark"] .polen-high { color: #fb923c; }
+[data-theme="dark"] .polen-veryhigh { color: #f87171; }
+
