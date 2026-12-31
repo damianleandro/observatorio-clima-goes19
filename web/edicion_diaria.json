@@ -1,14 +1,14 @@
 {
-  "generado_utc": "2026-12-31T03:57:41.888226+00:00",
-  "fecha_legible": "31/12/2026 · 03:57 UTC",
+  "generado_utc": "2026-12-31T13:33:08.424268+00:00",
+  "fecha_legible": "31/12/2026 · 13:33 UTC",
   "motor_editorial": "Redacción Autónoma de 4 Agentes Especialistas",
-  "titular": "Pulso del Planeta: Mendoza lidera el calor con 18.3 °C bajo Cuarto Menguante",
-  "resumen_editorial": "Edición generada automáticamente el 31/12/2026 a las 03:57 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática.",
+  "titular": "Pulso del Planeta: Mendoza lidera el calor con 22.1 °C bajo Cuarto Menguante",
+  "resumen_editorial": "Edición generada automáticamente el 31/12/2026 a las 13:33 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática.",
   "luna": {
     "nombre": "Cuarto Menguante",
     "icono": "🌗",
-    "iluminacion_pct": 55,
-    "edad_dias": 21.7
+    "iluminacion_pct": 50,
+    "edad_dias": 22.1
   },
   "anomalia_historica": {
     "anio_actual": 2026,
@@ -18,26 +18,13 @@
     "diferencia_c": -0.6
   },
   "planeta": {
-    "total_nasa_activos": 25,
-    "muestra_nasa": [
-      {
-        "titulo": "Prescribed Fire Rx Newton 0510, Newton, Texas",
-        "categoria": "Wildfires"
-      },
-      {
-        "titulo": "Prescribed Fire TPR Texas Point RX, Jefferson, Texas",
-        "categoria": "Wildfires"
-      },
-      {
-        "titulo": "Prescribed Fire TXBRR-HFR-FY26-RX-Austin Bayou, Brazoria, Texas",
-        "categoria": "Wildfires"
-      },
-      {
-        "titulo": "Prescribed Fire BRR Brood Pond RX, Matagorda, Texas",
-        "categoria": "Wildfires"
-      }
-    ],
+    "total_nasa_activos": 0,
+    "muestra_nasa": [],
     "sismos_m5_24h": [
+      {
+        "mag": 5.1,
+        "lugar": "248 km ESE of Biak, Indonesia"
+      },
       {
         "mag": 6,
         "lugar": "144 km S of Boyolangu, Indonesia"
@@ -49,13 +36,9 @@
       {
         "mag": 5.1,
         "lugar": "South Indian Ocean"
-      },
-      {
-        "mag": 6,
-        "lugar": "50 km WNW of San Antonio de los Cobres, Argentina"
       }
     ],
-    "kp_geomagnetico": 3.3
+    "kp_geomagnetico": 3.7
   },
   "ciudades_monitoreadas": [
     {
@@ -64,15 +47,15 @@
       "region": "Cono Sur",
       "lat": -34.6037,
       "lon": -58.3816,
-      "temp_c": 15.4,
-      "humedad_pct": 77,
-      "viento_kmh": 5.3,
-      "rafagas_kmh": 10.8,
+      "temp_c": 21.5,
+      "humedad_pct": 36,
+      "viento_kmh": 6.3,
+      "rafagas_kmh": 20.2,
       "condicion": "cielo despejado",
-      "lluvia_5d_mm": 1.8,
-      "et0_5d_mm": 31.3,
-      "us_aqi": 44,
-      "pm2_5": 11.4
+      "lluvia_5d_mm": 0.6,
+      "et0_5d_mm": 34.1,
+      "us_aqi": 53,
+      "pm2_5": 6.7
     },
     {
       "nombre": "Mendoza",
@@ -80,15 +63,15 @@
       "region": "Cordillera",
       "lat": -32.8895,
       "lon": -68.8458,
-      "temp_c": 18.3,
-      "humedad_pct": 43,
-      "viento_kmh": 3.6,
-      "rafagas_kmh": 9.0,
+      "temp_c": 22.1,
+      "humedad_pct": 31,
+      "viento_kmh": 10.6,
+      "rafagas_kmh": 29.9,
       "condicion": "cielo despejado",
-      "lluvia_5d_mm": 6.8,
-      "et0_5d_mm": 31.5,
-      "us_aqi": 30,
-      "pm2_5": 11.0
+      "lluvia_5d_mm": 8.0,
+      "et0_5d_mm": 31.4,
+      "us_aqi": 34,
+      "pm2_5": 3.8
     },
     {
       "nombre": "Ushuaia",
@@ -96,15 +79,15 @@
       "region": "Patagonia Austral",
       "lat": -54.8019,
       "lon": -68.303,
-      "temp_c": 5.9,
-      "humedad_pct": 83,
-      "viento_kmh": 26.5,
-      "rafagas_kmh": 71.6,
+      "temp_c": 6.4,
+      "humedad_pct": 86,
+      "viento_kmh": 22.4,
+      "rafagas_kmh": 71.3,
       "condicion": "llovizna leve",
-      "lluvia_5d_mm": 8.3,
+      "lluvia_5d_mm": 7.8,
       "et0_5d_mm": 14.3,
       "us_aqi": 14,
-      "pm2_5": 1.1
+      "pm2_5": 1.9
     },
     {
       "nombre": "Madrid",
@@ -112,15 +95,15 @@
       "region": "Europa",
       "lat": 40.4168,
       "lon": -3.7038,
-      "temp_c": 6.9,
-      "humedad_pct": 80,
-      "viento_kmh": 6.9,
-      "rafagas_kmh": 16.6,
-      "condicion": "mayormente despejado",
-      "lluvia_5d_mm": 1.8,
-      "et0_5d_mm": 5.5,
-      "us_aqi": 80,
-      "pm2_5": 8.8
+      "temp_c": 10.6,
+      "humedad_pct": 43,
+      "viento_kmh": 13.6,
+      "rafagas_kmh": 36.7,
+      "condicion": "parcialmente nublado",
+      "lluvia_5d_mm": 7.1,
+      "et0_5d_mm": 5.1,
+      "us_aqi": 53,
+      "pm2_5": 2.5
     },
     {
       "nombre": "Nueva York",
@@ -128,15 +111,15 @@
       "region": "América del Norte",
       "lat": 40.7128,
       "lon": -74.006,
-      "temp_c": -0.1,
-      "humedad_pct": 72,
-      "viento_kmh": 7.5,
-      "rafagas_kmh": 25.6,
-      "condicion": "cielo despejado",
-      "lluvia_5d_mm": 7.0,
-      "et0_5d_mm": 5.8,
-      "us_aqi": 45,
-      "pm2_5": 8.2
+      "temp_c": 0.4,
+      "humedad_pct": 78,
+      "viento_kmh": 5.6,
+      "rafagas_kmh": 16.9,
+      "condicion": "parcialmente nublado",
+      "lluvia_5d_mm": 0.0,
+      "et0_5d_mm": 7.3,
+      "us_aqi": 51,
+      "pm2_5": 18.0
     },
     {
       "nombre": "Tokio",
@@ -144,15 +127,15 @@
       "region": "Asia Pacífico",
       "lat": 35.6762,
       "lon": 139.6503,
-      "temp_c": 7.9,
-      "humedad_pct": 61,
-      "viento_kmh": 0.8,
-      "rafagas_kmh": 18.0,
-      "condicion": "mayormente despejado",
-      "lluvia_5d_mm": 8.0,
-      "et0_5d_mm": 6.9,
-      "us_aqi": 98,
-      "pm2_5": 26.0
+      "temp_c": 3.7,
+      "humedad_pct": 93,
+      "viento_kmh": 4.7,
+      "rafagas_kmh": 15.5,
+      "condicion": "llovizna leve",
+      "lluvia_5d_mm": 2.4,
+      "et0_5d_mm": 7.0,
+      "us_aqi": 115,
+      "pm2_5": 56.2
     }
   ],
   "articulos": [
@@ -161,31 +144,36 @@
       "agente": "Agente Meteorólogo Sinóptico",
       "icono": "🌤️",
       "titulo": "Panorama Atmosférico del Día y la Semana",
-      "contenido": "El contraste térmico del planeta hoy va desde 18.3 °C en Mendoza (cielo despejado) hasta -0.1 °C en Nueva York (cielo despejado). En los próximos 5 días, el mayor acumulado de lluvia entre las estaciones monitoreadas se proyecta en Ushuaia con 8.3 mm."
+      "contenido": "El contraste térmico del planeta hoy va desde 22.1 °C en Mendoza (cielo despejado) hasta 0.4 °C en Nueva York (parcialmente nublado). En los próximos 5 días, el mayor acumulado de lluvia entre las estaciones monitoreadas se proyecta en Mendoza con 8.0 mm."
     },
     {
       "id": "ambiental",
       "agente": "Agente Climático y Ambiental",
       "icono": "🌍",
       "titulo": "Concientización Climática y Pulso Planetario",
-      "contenido": "En Buenos Aires, esta semana promedia 24.9 °C frente a 25.5 °C en la misma fecha de 1996 (-0.6 °C en 30 años). NASA EONET monitorea actualmente 25 eventos naturales activos en el mundo y USGS registró 4 sismos importantes en las últimas 24 horas. Entre las ciudades seguidas, el aire más limpio hoy se respira en Ushuaia con un índice US AQI de 14."
+      "contenido": "En Buenos Aires, esta semana promedia 24.9 °C frente a 25.5 °C en la misma fecha de 1996 (-0.6 °C en 30 años). NASA EONET monitorea actualmente 0 eventos naturales activos en el mundo y USGS registró 4 sismos importantes en las últimas 24 horas. Entre las ciudades seguidas, el aire más limpio hoy se respira en Ushuaia con un índice US AQI de 14."
     },
     {
       "id": "agro",
       "agente": "Agente Agroecológico y Experimental",
       "icono": "🌱",
       "titulo": "Experimento Creativo y Cuidado del Suelo",
-      "contenido": "Desafío creativo de esta edición: probá simular **Lavanda Mediterránea** en tu ubicación (excelente para atraer polinizadores con bajo consumo de agua). Como referencia en la región pampeana, el balance hídrico de los próximos 5 días proyecta -29.5 mm (lluvia 1.8 mm frente a una evaporación de 31.3 mm). Mantener cobertura vegetal viva en huertas y suelos ayuda a conservar humedad y reducir el estrés térmico."
+      "contenido": "Desafío creativo de esta edición: probá simular **Lavanda Mediterránea** en tu ubicación (excelente para atraer polinizadores con bajo consumo de agua). Como referencia en la región pampeana, el balance hídrico de los próximos 5 días proyecta -33.5 mm (lluvia 0.6 mm frente a una evaporación de 34.1 mm). Mantener cobertura vegetal viva en huertas y suelos ayuda a conservar humedad y reducir el estrés térmico."
     },
     {
       "id": "astronomia",
       "agente": "Agente Astronómico y Editor Jefe",
       "icono": "🌙",
       "titulo": "Ciclo Lunar y Clima Espacial",
-      "contenido": "Hoy la Luna transita la fase de 🌗 Cuarto Menguante con 55% de iluminación (día 21.7 del ciclo). Índice geomagnético Kp en 3.3 (actividad solar tranquila)."
+      "contenido": "Hoy la Luna transita la fase de 🌗 Cuarto Menguante con 50% de iluminación (día 22.1 del ciclo). Índice geomagnético Kp en 3.7 (actividad solar tranquila)."
     }
   ],
   "archivo_ediciones": [
+    {
+      "fecha_legible": "31/12/2026 · 03:57 UTC",
+      "titular": "Pulso del Planeta: Mendoza lidera el calor con 18.3 °C bajo Cuarto Menguante",
+      "resumen": "Edición generada automáticamente el 31/12/2026 a las 03:57 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática."
+    },
     {
       "fecha_legible": "30/12/2026 · 23:27 UTC",
       "titular": "Pulso del Planeta: Mendoza lidera el calor con 22.3 °C bajo Cuarto Menguante",
