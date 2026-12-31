@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "defaultPreset": "observatorio",
+  "presets": {
+    "observatorio": {
+      "id": "observatorio",
+      "label": "Observatorio Público (Por defecto)",
+      "name": "Observatorio del Tiempo y del Planeta",
+      "subtitle": "Espacio abierto de difusión, experimentación y concientización climática y ambiental · Actualizado y redactado de forma autónoma",
+      "color": "#0b6e99",
+      "badge": "Acceso Público Abierto",
+      "footer": "Observatorio abierto de difusión científica y conciencia ambiental",
+      "isDefault": true
+    },
+    "municipio": {
+      "id": "municipio",
+      "label": "Municipio / Gobierno Local",
+      "name": "Portal Climático Municipal · Demo Marca Blanca",
+      "subtitle": "Red de información meteorológica, alertas tempranas, balance hídrico y calidad del aire para la comunidad",
+      "color": "#15803d",
+      "badge": "Servicio Municipal · Demo",
+      "footer": "Portal Climático Municipal · Plataforma de información ambiental y prevención ciudadana (Demo Marca Blanca)"
+    },
+    "agro": {
+      "id": "agro",
+      "label": "Cooperativa AgroClimática",
+      "name": "Cooperativa AgroClimática · Demo Marca Blanca",
+      "subtitle": "Monitoreo satelital GOES-19, horas de sol, evapotranspiración y ventanas operativas para productores",
+      "color": "#b45309",
+      "badge": "AgroClima Pro · Demo",
+      "footer": "Cooperativa AgroClimática · Inteligencia climática aplicada a la producción rural (Demo Marca Blanca)"
+    },
+    "medio": {
+      "id": "medio",
+      "label": "Diario / Medio Regional",
+      "name": "Diario Regional del Tiempo · Demo Marca Blanca",
+      "subtitle": "Cobertura meteorológica en vivo, satélite, radar y pronóstico extendido para lectores y audiencias locales",
+      "color": "#1d4ed8",
+      "badge": "Edición Clima · Demo",
+      "footer": "Diario Regional del Tiempo · Sección interactiva de meteorología y ciencia (Demo Marca Blanca)"
+    }
+  }
+}
