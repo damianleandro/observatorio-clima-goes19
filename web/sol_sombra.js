@@ -605,19 +605,19 @@
 
     // Acceso rápido desde #panel-tiempo
     el("btn-goto-sun-shadow")?.addEventListener("click", () => {
-      const lunaTabBtn =
-        document.querySelector('[data-tab="luna"]') ||
-        el("tab-btn-luna");
-      if (lunaTabBtn) lunaTabBtn.click();
+      const targetTabBtn =
+        document.querySelector('[data-tab="solpolen"]') ||
+        el("tab-btn-solpolen");
+      if (targetTabBtn) targetTabBtn.click();
       setTimeout(() => {
         el("card-sun-shadow")?.scrollIntoView({ behavior: "smooth", block: "start" });
         if (state.leafletMap) state.leafletMap.invalidateSize();
       }, 220);
     });
 
-    // Reajustar mapa Leaflet al abrir pestaña Luna
+    // Reajustar mapa Leaflet al abrir pestaña Sol y Polen
     window.addEventListener("observatorio:tab", (ev) => {
-      if (ev.detail === "luna") {
+      if (ev.detail === "solpolen") {
         renderAll();
         setTimeout(() => {
           if (state.leafletMap) state.leafletMap.invalidateSize();

@@ -134,6 +134,7 @@
       <button id="tab-btn-satelite" class="tab-btn" role="tab" aria-selected="false" data-tab="satelite">🛰️ Satélite</button>
       <button id="tab-btn-historico" class="tab-btn" role="tab" aria-selected="false" data-tab="historico">📊 Histórico</button>
       <button id="tab-btn-luna" class="tab-btn" role="tab" aria-selected="false" data-tab="luna">🌙 Luna</button>
+      <button id="tab-btn-solpolen" class="tab-btn" role="tab" aria-selected="false" data-tab="solpolen">☀️ Sol y Polen</button>
       <button id="tab-btn-clima" class="tab-btn" role="tab" aria-selected="false" data-tab="clima">💧 Clima</button>
       <button id="tab-btn-ambiente" class="tab-btn" role="tab" aria-selected="false" data-tab="ambiente">🌬️ Aire</button>
       <button id="tab-btn-reportes" class="tab-btn" role="tab" aria-selected="false" data-tab="reportes">📄 Reportes</button>
@@ -770,108 +771,6 @@
           </div>
         </article>
 
-        <!-- Horas de Sol + Mapa Interactivo de Sol y Sombra -->
-        <article class="card sun-shadow-card" id="card-sun-shadow">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">☀️ Horas de Sol y Mapa de Sol y Sombra</h2>
-              <span class="card-subtitle">Posición solar astronómica, horas de sol efectivas y simulador interactivo de sombras (hacé clic en el mapa para mover el punto)</span>
-            </div>
-            <span id="sun-coords-badge" class="badge badge-info mono">Buenos Aires</span>
-          </div>
-
-          <div class="telemetry-strip sun-kpi-strip" style="margin-bottom:14px;">
-            <div class="telemetry-cell">
-              <div class="telemetry-label">Duración total del día</div>
-              <div id="sun-kpi-daylight" class="telemetry-val mono">--</div>
-              <div class="telemetry-sub">Luz solar teórica</div>
-            </div>
-            <div class="telemetry-cell">
-              <div class="telemetry-label">Horas de sol efectivas</div>
-              <div id="sun-kpi-effective" class="telemetry-val mono">--</div>
-              <div id="sun-kpi-effective-sub" class="telemetry-sub">Según nubosidad / radiación</div>
-            </div>
-            <div class="telemetry-cell">
-              <div class="telemetry-label">Amanecer / Atardecer</div>
-              <div id="sun-kpi-riseset" class="telemetry-val mono">-- / --</div>
-              <div class="telemetry-sub">Hora local astronómica</div>
-            </div>
-            <div class="telemetry-cell">
-              <div class="telemetry-label">Elevación y Azimut</div>
-              <div id="sun-kpi-elev-az" class="telemetry-val mono">--° · --°</div>
-              <div class="telemetry-sub">Posición solar en la hora elegida</div>
-            </div>
-          </div>
-
-          <div class="sun-shadow-layout">
-            <div class="sun-map-col">
-              <div id="sun-shadow-map" class="sun-shadow-map" aria-label="Mapa interactivo de sol y sombra"></div>
-              <div id="sun-shadow-fallback" class="sun-shadow-fallback" style="display:none;"></div>
-              <div class="sun-legend">
-                <span><i class="sun-dot" style="background:#f59e0b;"></i> Amanecer</span>
-                <span><i class="sun-dot" style="background:#ea580c;"></i> Atardecer</span>
-                <span><i class="sun-dot" style="background:#eab308;"></i> Rayo solar</span>
-                <span><i class="sun-dot" style="background:#1e293b;"></i> Sombra proyectada</span>
-              </div>
-            </div>
-
-            <div class="sun-controls-col">
-              <div class="sun-control-group">
-                <div class="sun-control-head">
-                  <label for="sun-time-slider" class="telemetry-label" style="margin:0;">Hora del día</label>
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <strong id="sun-time-label" class="mono">12:00</strong>
-                    <button id="sun-btn-now" class="btn btn-ghost btn-xs" type="button">Ahora</button>
-                  </div>
-                </div>
-                <input id="sun-time-slider" type="range" min="0" max="1410" step="15" value="720" class="sun-range" />
-                <div class="sun-range-marks mono"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:30</span></div>
-              </div>
-
-              <div class="sun-control-group">
-                <div class="sun-control-head">
-                  <label for="sun-height-slider" class="telemetry-label" style="margin:0;">Altura del objeto</label>
-                  <strong id="sun-height-label" class="mono">2.0 m</strong>
-                </div>
-                <input id="sun-height-slider" type="range" min="1" max="30" step="0.5" value="2" class="sun-range" />
-                <div class="sun-preset-chips">
-                  <button type="button" class="btn btn-ghost btn-xs" data-sun-height-preset="1.7">Persona (1.7m)</button>
-                  <button type="button" class="btn btn-ghost btn-xs" data-sun-height-preset="2">Panel (2m)</button>
-                  <button type="button" class="btn btn-ghost btn-xs" data-sun-height-preset="6">Árbol (6m)</button>
-                  <button type="button" class="btn btn-ghost btn-xs" data-sun-height-preset="18">Edificio (18m)</button>
-                </div>
-              </div>
-
-              <div class="sun-control-group">
-                <div class="sun-control-head">
-                  <label for="sun-date-input" class="telemetry-label" style="margin:0;">Fecha a simular</label>
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                  <input id="sun-date-input" type="date" class="input" style="max-width:170px;" />
-                  <button type="button" class="btn btn-ghost btn-xs" data-sun-date-preset="hoy">Hoy</button>
-                  <button type="button" class="btn btn-ghost btn-xs" data-sun-date-preset="verano">Solsticio Verano</button>
-                  <button type="button" class="btn btn-ghost btn-xs" data-sun-date-preset="invierno">Solsticio Invierno</button>
-                </div>
-              </div>
-
-              <div class="sun-readout-box">
-                <div class="sun-readout-row">
-                  <span class="telemetry-label">Longitud de sombra:</span>
-                  <strong id="sun-shadow-length" class="mono">-- m</strong>
-                </div>
-                <div class="sun-readout-row">
-                  <span class="telemetry-label">Dirección de la sombra:</span>
-                  <strong id="sun-shadow-dir" class="mono">--</strong>
-                </div>
-                <div class="sun-readout-orient">
-                  <div class="telemetry-label">Orientación recomendada (paneles solares / huerta)</div>
-                  <p id="sun-panel-orient" style="margin:4px 0 0 0;font-size:0.88rem;">--</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
         <!-- Conexiones con la naturaleza y el clima -->
         <article class="card">
           <div class="card-header">
@@ -922,6 +821,140 @@
               <span id="horo-clima"></span>
             </div>
             <p class="horo-disclaimer">Nota transparente: los datos de fase, iluminación, distancia y mareas son cálculos astronómicos; el horóscopo lunar es una lectura simbólica y cultural de entretenimiento.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB DEDICADA: SOL, SOMBRA Y MAPA DE CALOR DE POLEN -->
+      <section id="panel-solpolen" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-solpolen">
+        <!-- Mapa de Calor de Polen y Alergias (Satélite + Mapa Geográfico + 3 días) -->
+        <article class="card" id="card-polen-heatmap">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🌼 Mapa de calor de polen y alergias · Próximos 3 días</h2>
+              <span id="polen-meta-info" class="card-subtitle">Cruce de datos satelitales de vegetación y polen Copernicus CAMS sobre el punto seleccionado</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span id="polen-sat-ndvi" class="badge badge-info mono">Satélite NDVI: --</span>
+              <span id="polen-status-badge" class="badge badge-info">Evaluando polen...</span>
+            </div>
+          </div>
+
+          <div class="polen-map-wrap">
+            <div id="polen-map-stage" class="polen-map-stage" aria-label="Mapa geográfico de calor de polen"></div>
+            <div id="polen-map-fallback" class="polen-map-fallback" style="display:none;"></div>
+            <div class="polen-map-legend">
+              <span><i class="sun-dot" style="background:#10b981;"></i> Bajo</span>
+              <span><i class="sun-dot" style="background:#f59e0b;"></i> Moderado</span>
+              <span><i class="sun-dot" style="background:#f97316;"></i> Alto</span>
+              <span><i class="sun-dot" style="background:#ef4444;"></i> Muy alto</span>
+              <span class="telemetry-sub" style="margin-left:auto;">Hacé clic en el mapa para evaluar polen y vegetación en otro punto</span>
+            </div>
+          </div>
+
+          <div id="polen-heatmap-grid" class="table-wrap" style="margin-top:14px;"></div>
+          <p id="polen-advice-text" class="plain-summary-text" style="margin:12px 0 0;font-size:0.86rem;"></p>
+        </article>
+
+        <!-- Horas de Sol + Mapa Interactivo de Sol y Sombra -->
+        <article class="card sun-shadow-card" id="card-sun-shadow">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">☀️ Horas de Sol y Mapa de Sol y Sombra</h2>
+              <span class="card-subtitle">Impacto solar satelital, horas de sol efectivas y simulador interactivo de sombras · Hacé clic en el mapa para mover el punto</span>
+            </div>
+            <span id="sun-coords-badge" class="badge badge-info mono">Buenos Aires</span>
+          </div>
+
+          <div class="telemetry-strip sun-kpi-strip" style="margin-bottom:14px;">
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Duración total del día</div>
+              <div id="sun-kpi-daylight" class="telemetry-val mono">--</div>
+              <div class="telemetry-sub">Luz solar teórica</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Horas de sol efectivas</div>
+              <div id="sun-kpi-effective" class="telemetry-val mono">--</div>
+              <div id="sun-kpi-effective-sub" class="telemetry-sub">Según nubosidad satelital y radiación</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Amanecer / Atardecer</div>
+              <div id="sun-kpi-riseset" class="telemetry-val mono">-- / --</div>
+              <div class="telemetry-sub">Hora local astronómica</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Elevación y Azimut</div>
+              <div id="sun-kpi-elev-az" class="telemetry-val mono">--° · --°</div>
+              <div class="telemetry-sub">Posición solar en la hora elegida</div>
+            </div>
+          </div>
+
+          <div class="sun-shadow-layout">
+            <div class="sun-map-col">
+              <div id="sun-shadow-map" class="sun-shadow-map" aria-label="Mapa interactivo de sol y sombra"></div>
+              <div id="sun-shadow-fallback" class="sun-shadow-fallback" style="display:none;"></div>
+              <div class="sun-legend">
+                <span><i class="sun-dot" style="background:#f59e0b;"></i> Amanecer</span>
+                <span><i class="sun-dot" style="background:#ea580c;"></i> Atardecer</span>
+                <span><i class="sun-dot" style="background:#eab308;"></i> Rayo solar</span>
+                <span><i class="sun-dot" style="background:#1e293b;"></i> Sombra proyectada</span>
+              </div>
+            </div>
+
+            <div class="sun-controls-col">
+              <div class="sun-control-group">
+                <div class="sun-control-head">
+                  <label for="sun-time-slider" class="telemetry-label" style="margin:0;">Hora del día</label>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <strong id="sun-time-label" class="mono">12:00</strong>
+                    <button id="sun-btn-now" class="btn btn-ghost btn-xs" type="button">Ahora</button>
+                  </div>
+                </div>
+                <input id="sun-time-slider" type="range" min="0" max="1410" step="15" value="720" class="sun-range" />
+                <div class="sun-range-marks mono"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:30</span></div>
+              </div>
+
+              <div class="sun-control-group">
+                <div class="sun-control-head">
+                  <label for="sun-height-slider" class="telemetry-label" style="margin:0;">Altura del objeto</label>
+                  <strong id="sun-height-label" class="mono">2.0 m</strong>
+                </div>
+                <input id="sun-height-slider" type="range" min="1" max="30" step="0.5" value="2" class="sun-range" />
+                <div class="sun-preset-chips">
+                  <button type="button" class="btn btn-ghost btn-xs" data-sun-height-preset="1.7">Persona · 1.7m</button>
+                  <button type="button" class="btn btn-ghost btn-xs" data-sun-height-preset="2">Panel · 2m</button>
+                  <button type="button" class="btn btn-ghost btn-xs" data-sun-height-preset="6">Árbol · 6m</button>
+                  <button type="button" class="btn btn-ghost btn-xs" data-sun-height-preset="18">Edificio · 18m</button>
+                </div>
+              </div>
+
+              <div class="sun-control-group">
+                <div class="sun-control-head">
+                  <label for="sun-date-input" class="telemetry-label" style="margin:0;">Fecha a simular</label>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <input id="sun-date-input" type="date" class="input" style="max-width:170px;" />
+                  <button type="button" class="btn btn-ghost btn-xs" data-sun-date-preset="hoy">Hoy</button>
+                  <button type="button" class="btn btn-ghost btn-xs" data-sun-date-preset="verano">Solsticio Verano</button>
+                  <button type="button" class="btn btn-ghost btn-xs" data-sun-date-preset="invierno">Solsticio Invierno</button>
+                </div>
+              </div>
+
+              <div class="sun-readout-box">
+                <div class="sun-readout-row">
+                  <span class="telemetry-label">Longitud de sombra:</span>
+                  <strong id="sun-shadow-length" class="mono">-- m</strong>
+                </div>
+                <div class="sun-readout-row">
+                  <span class="telemetry-label">Dirección de la sombra:</span>
+                  <strong id="sun-shadow-dir" class="mono">--</strong>
+                </div>
+                <div class="sun-readout-orient">
+                  <div class="telemetry-label">Orientación recomendada para paneles solares y huerta</div>
+                  <p id="sun-panel-orient" style="margin:4px 0 0 0;font-size:0.88rem;">--</p>
+                </div>
+              </div>
+            </div>
           </div>
         </article>
       </section>
@@ -1223,19 +1256,6 @@
             <h2 class="card-title">Síntesis ambiental de la jornada</h2>
           </div>
           <ul id="amb-hallazgos" class="findings-list"></ul>
-        </article>
-
-        <!-- Mapa de Calor de Polen y Alergias -->
-        <article class="card" id="card-polen-heatmap">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">🌼 Mapa de calor de polen y alergias · Próximos 3 días</h2>
-              <span id="polen-meta-info" class="card-subtitle">Intensidad polínica por especie vegetal para anticipar alergias respiratorias</span>
-            </div>
-            <span id="polen-status-badge" class="badge badge-info">Evaluando polen...</span>
-          </div>
-          <div id="polen-heatmap-grid" class="table-wrap"></div>
-          <p id="polen-advice-text" class="plain-summary-text" style="margin:12px 0 0;font-size:0.86rem;"></p>
         </article>
       </section>
 
@@ -1602,6 +1622,9 @@
     </button>
     <button class="bottom-nav-btn" type="button" data-tab="luna">
       <span class="bnav-ico">🌙</span><span class="bnav-lbl">Luna</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-tab="solpolen">
+      <span class="bnav-ico">☀️</span><span class="bnav-lbl">Sol y Polen</span>
     </button>
     <button class="bottom-nav-btn" type="button" data-tab="clima">
       <span class="bnav-ico">💧</span><span class="bnav-lbl">Clima</span>

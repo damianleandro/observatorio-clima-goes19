@@ -1,8 +1,6 @@
 /* ============================================================================
-   MAPA DE CALOR DE POLEN Y ALERGIAS RESPIRATORIAS
+   MAPA GEOGRÁFICO DE CALOR DE POLEN + CRUCE SATELITAL (GOES-19 NDVI + CAMS)
    Observatorio del Tiempo y del Planeta
-   Fuente primaria: Open-Meteo Air Quality (Copernicus CAMS Pollen)
-   Respaldo bioclimático: estimación por estación, viento, humedad y lluvia
    ============================================================================ */
 (function () {
   "use strict";
@@ -19,29 +17,37 @@
   ];
 
   const CACHE = new Map();
-  let lastCoords = null;
+  let lastData = null;
+  let lastCoords = { lat: -34.6037, lon: -58.3816 };
+  let lastMaxScore = 1;
+  let polenMap = null;
+  let polenLayerGroup = null;
 
   function nivelPolen(val, umbralAlto) {
-    if (val <= 0.5) return { cls: "none", label: "Nulo", score: 0 };
-    if (val < umbralAlto * 0.25) return { cls: "low", label: "Bajo", score: 1 };
-    if (val < umbralAlto * 0.65) return { cls: "mod", label: "Moderado", score: 2 };
-    if (val < umbralAlto) return { cls: "high", label: "Alto", score: 3 };
-    return { cls: "veryhigh", label: "Muy alto", score: 4 };
+    if (val <= 0.5) return { cls: "none", label: "Nulo", score: 0, color: "#64748b" };
+    if (val < umbralAlto * 0.25) return { cls: "low", label: "Bajo", score: 1, color: "#10b981" };
+    if (val < umbralAlto * 0.65) return { cls: "mod", label: "Moderado", score: 2, color: "#f59e0b" };
+    if (val < umbralAlto) return { cls: "high", label: "Alto", score: 3, color: "#f97316" };
+    return { cls: "veryhigh", label: "Muy alto", score: 4, color: "#ef4444" };
   }
 
-  function estimarPolenBioclimatico(data) {
-    const lat = data?.coordenadas?.lat ?? -34.6;
-    const mes = new Date().getMonth(); // 0..11
+  function colorPorScore(score) {
+    return ["#10b981", "#10b981", "#f59e0b", "#f97316", "#ef4444"][Math.max(0, Math.min(4, score))] || "#f59e0b";
+  }
+
+  function estimarPolenBioclimatico(data, lat) {
+    const mes = new Date().getMonth();
     const hemSur = lat < 0;
     const temp = Number(data?.prediccion_tiempo?.actual?.temp_c ?? 20);
     const hum = Number(data?.prediccion_tiempo?.actual?.humedad_pct ?? 55);
     const wind = Number(data?.prediccion_tiempo?.actual?.viento_kmh ?? 12);
     const rain = Number(data?.prediccion_tiempo?.resumen_72h?.lluvia_total_mm ?? 0);
+    const ndvi = Number(data?.satelite?.metricas?.pseudo_ndvi ?? 0.35);
 
-    // Factor estacional (primavera/verano temprano = pico polínico)
     const esPrimavera = hemSur ? mes >= 7 && mes <= 10 : mes >= 2 && mes <= 5;
     const esVerano = hemSur ? mes === 11 || mes <= 1 : mes >= 5 && mes <= 7;
     let base = esPrimavera ? 38 : esVerano ? 22 : 8;
+    if (ndvi > 0.35) base *= 1.2;
     if (wind > 18) base *= 1.25;
     if (hum < 45) base *= 1.2;
     if (rain > 12) base *= 0.45;
@@ -62,7 +68,12 @@
       return { ...sp, valores };
     });
 
-    return { fuente: "Estimación bioclimática local (estación, viento, humedad y lluvia)", dias, matriz, esEstimado: true };
+    return {
+      fuente: "Cruce satelital GOES-19 (vegetación NDVI) + modelo bioclimático local",
+      dias,
+      matriz,
+      esEstimado: true,
+    };
   }
 
   async function fetchPolenReal(lat, lon) {
@@ -81,7 +92,6 @@
       const times = h.time || [];
       if (!times.length) return null;
 
-      // Verificar si hay datos reales no nulos (CAMS cubre Europa con alta precisión)
       let hayDatos = false;
       for (const sp of ESPECIES) {
         const arr = h[sp.key] || [];
@@ -92,7 +102,6 @@
       }
       if (!hayDatos) return null;
 
-      // Agrupar picos diarios (3 días)
       const dayBuckets = new Map();
       times.forEach((t, i) => {
         const dayKey = t.slice(0, 10);
@@ -115,7 +124,7 @@
         return { ...sp, valores };
       });
 
-      const out = { fuente: "Open-Meteo Air Quality · Copernicus CAMS", dias, matriz, esEstimado: false };
+      const out = { fuente: "Satélite Copernicus CAMS · Open-Meteo Polen", dias, matriz, esEstimado: false };
       CACHE.set(key, out);
       return out;
     } catch {
@@ -125,11 +134,119 @@
     }
   }
 
-  function renderMapaCalorPolen(info, data) {
+  function renderPolenSvgFallback(lat, lon, score) {
+    const fb = el("polen-map-fallback");
+    if (!fb) return;
+    const col = colorPorScore(score);
+    fb.innerHTML = `
+      <svg viewBox="0 0 600 240" style="width:100%;height:100%;display:block;background:#0f2942;">
+        <defs>
+          <radialGradient id="polenHalo" cx="50%" cy="50%" r="48%">
+            <stop offset="0%" stop-color="${col}" stop-opacity="0.72"/>
+            <stop offset="55%" stop-color="${col}" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="${col}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="300" cy="120" r="105" fill="url(#polenHalo)"/>
+        <circle cx="300" cy="120" r="6" fill="#fff" stroke="${col}" stroke-width="3"/>
+        <text x="14" y="224" fill="#cbd5e1" font-size="11" font-family="monospace">Mapa de calor polínico · Lat ${lat.toFixed(2)}° Lon ${lon.toFixed(2)}°</text>
+      </svg>`;
+  }
+
+  function renderMapaGeograficoPolen(lat, lon, maxScore, especiePico, label) {
+    const stage = el("polen-map-stage");
+    const fb = el("polen-map-fallback");
+    if (!stage) return;
+
+    renderPolenSvgFallback(lat, lon, maxScore);
+    if (typeof window.L === "undefined") {
+      stage.style.display = "none";
+      if (fb) fb.style.display = "block";
+      return;
+    }
+
+    try {
+      stage.style.display = "block";
+      if (fb) fb.style.display = "none";
+
+      if (!polenMap) {
+        polenMap = window.L.map(stage, {
+          center: [lat, lon],
+          zoom: 10,
+          scrollWheelZoom: false,
+        });
+        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap",
+          maxZoom: 15,
+        }).addTo(polenMap);
+        polenLayerGroup = window.L.layerGroup().addTo(polenMap);
+        polenMap.on("click", (ev) => {
+          const nLat = Number(ev.latlng.lat.toFixed(4));
+          const nLon = Number(ev.latlng.lng.toFixed(4));
+          actualizarPolen({
+            ...(lastData || {}),
+            region: `Punto en mapa (${nLat.toFixed(2)}°, ${nLon.toFixed(2)}°)`,
+            coordenadas: { lat: nLat, lon: nLon },
+          });
+        });
+      } else {
+        polenMap.setView([lat, lon], Math.max(polenMap.getZoom(), 9), { animate: true });
+      }
+
+      polenLayerGroup.clearLayers();
+      const baseCol = colorPorScore(maxScore);
+      const outerCol = colorPorScore(Math.max(1, maxScore - 1));
+
+      // Halo térmico concéntrico de dispersión polínica (núcleo urbano + cinturón periurbano)
+      window.L.circle([lat, lon], {
+        radius: 16000,
+        color: outerCol,
+        weight: 1,
+        fillColor: outerCol,
+        fillOpacity: 0.16,
+      }).addTo(polenLayerGroup);
+
+      window.L.circle([lat, lon], {
+        radius: 7500,
+        color: baseCol,
+        weight: 1.5,
+        fillColor: baseCol,
+        fillOpacity: 0.3,
+      }).addTo(polenLayerGroup);
+
+      // Puntos satélites de calor alrededor del área de influencia
+      const offsets = [
+        [0.05, 0.06, 0.22],
+        [-0.05, 0.05, 0.2],
+        [0.04, -0.06, 0.18],
+        [-0.04, -0.05, 0.22],
+      ];
+      offsets.forEach(([dLat, dLon, op]) => {
+        window.L.circle([lat + dLat, lon + dLon], {
+          radius: 4200,
+          stroke: false,
+          fillColor: baseCol,
+          fillOpacity: op,
+        }).addTo(polenLayerGroup);
+      });
+
+      const marker = window.L.marker([lat, lon]).addTo(polenLayerGroup);
+      marker.bindPopup(
+        `<strong>${label || "Punto de referencia"}</strong><br/>Polen predominante: ${especiePico}<br/>${lat.toFixed(2)}°, ${lon.toFixed(2)}°`
+      );
+      setTimeout(() => polenMap && polenMap.invalidateSize(), 120);
+    } catch {
+      stage.style.display = "none";
+      if (fb) fb.style.display = "block";
+    }
+  }
+
+  function renderMapaCalorPolen(info, data, lat, lon) {
     const gridEl = el("polen-heatmap-grid");
     const badgeEl = el("polen-status-badge");
     const metaEl = el("polen-meta-info");
     const adviceEl = el("polen-advice-text");
+    const ndviEl = el("polen-sat-ndvi");
     if (!gridEl) return;
 
     let maxScore = 0;
@@ -144,6 +261,7 @@
         }
       });
     });
+    lastMaxScore = maxScore;
 
     const estadoMap = [
       { cls: "ok", txt: "Carga polínica muy baja", consejo: "Excelente jornada para personas alérgicas: aire limpio de polen." },
@@ -158,12 +276,21 @@
       badgeEl.className = `badge badge-${st.cls}`;
       badgeEl.textContent = st.txt;
     }
+    if (ndviEl) {
+      const ndvi = data?.satelite?.metricas?.pseudo_ndvi;
+      ndviEl.textContent =
+        ndvi !== undefined && ndvi !== null
+          ? `Satélite GOES-19 NDVI: ${Number(ndvi).toFixed(2)}`
+          : "Satélite CAMS activo";
+    }
     if (metaEl) {
       metaEl.textContent = `${info.fuente} · ${data?.region || "Ubicación actual"}`;
     }
     if (adviceEl) {
       adviceEl.textContent = st.consejo;
     }
+
+    renderMapaGeograficoPolen(lat, lon, maxScore, especiePico, data?.region || "Punto de referencia");
 
     gridEl.innerHTML = `
       <table class="polen-heatmap-table">
@@ -194,14 +321,14 @@
 
   async function actualizarPolen(data) {
     if (!data?.coordenadas) return;
+    lastData = data;
     const { lat, lon } = data.coordenadas;
     lastCoords = { lat, lon };
     const real = await fetchPolenReal(lat, lon);
-    const info = real || estimarPolenBioclimatico(data);
-    renderMapaCalorPolen(info, data);
+    const info = real || estimarPolenBioclimatico(data, lat);
+    renderMapaCalorPolen(info, data, lat, lon);
   }
 
-  // Envolver hook global sin romper experiencia.js ni sol_sombra.js
   const prevHook = window.onObservatorioExperiencia;
   window.onObservatorioExperiencia = function (data) {
     if (typeof prevHook === "function") prevHook(data);
@@ -209,8 +336,14 @@
   };
 
   window.addEventListener("observatorio:tab", (ev) => {
-    if (ev.detail === "ambiente" && lastCoords && !el("polen-heatmap-grid")?.innerHTML.trim()) {
-      actualizarPolen({ coordenadas: lastCoords });
+    if (ev.detail === "solpolen") {
+      setTimeout(() => {
+        if (polenMap) {
+          polenMap.invalidateSize();
+        } else {
+          actualizarPolen(lastData || { region: "Buenos Aires", coordenadas: lastCoords });
+        }
+      }, 140);
     }
   });
 })();

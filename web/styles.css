@@ -3452,3 +3452,29 @@ tbody tr:hover {
 [data-theme="dark"] .polen-high { color: #fb923c; }
 [data-theme="dark"] .polen-veryhigh { color: #f87171; }
 
+.polen-map-wrap {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface-subtle);
+}
+
+.polen-map-stage,
+.polen-map-fallback {
+  width: 100%;
+  height: 270px;
+  z-index: 1;
+}
+
+.polen-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+
