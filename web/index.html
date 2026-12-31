@@ -840,6 +840,25 @@
             </div>
           </div>
 
+          <!-- Índice Propio del Observatorio (Cruce Bioma + Satélite + Aire) -->
+          <div class="telemetry-strip" style="margin-bottom:14px;">
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Bioma y flora dominante</div>
+              <div id="polen-bioma-val" class="telemetry-val" style="font-size:0.98rem;">Detectando zona...</div>
+              <div id="polen-bioma-sub" class="telemetry-sub">Especies adaptadas al punto del mapa</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Índice propio aero-polínico</div>
+              <div id="polen-own-index" class="telemetry-val mono">-- / 100</div>
+              <div id="polen-own-index-sub" class="telemetry-sub">Cruce satélite NDVI + viento + PM2.5</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-label">Estado del aire estimado</div>
+              <div id="polen-air-verdict" class="telemetry-val" style="font-size:0.98rem;">Analizando...</div>
+              <div id="polen-air-verdict-sub" class="telemetry-sub">Lectura combinada polen y partículas</div>
+            </div>
+          </div>
+
           <div class="polen-map-wrap">
             <div id="polen-map-stage" class="polen-map-stage" aria-label="Mapa geográfico de calor de polen"></div>
             <div id="polen-map-fallback" class="polen-map-fallback" style="display:none;"></div>
