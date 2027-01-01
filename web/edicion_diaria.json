@@ -1,14 +1,14 @@
 {
-  "generado_utc": "2027-01-01T14:00:24.853456+00:00",
-  "fecha_legible": "01/01/2027 · 14:00 UTC",
+  "generado_utc": "2027-01-01T22:56:59.896404+00:00",
+  "fecha_legible": "01/01/2027 · 22:56 UTC",
   "motor_editorial": "Agentes Especialistas + Gemini Helium",
-  "titular": "Pulso del Planeta: Buenos Aires lidera el calor con 26,0 °C en una jornada de contrastes bajo la Luna Menguante",
-  "resumen_editorial": "Esta edición, generada automáticamente el 1 de enero de 2027 a las 14:00 UTC por los 4 agentes especialistas de nuestro observatorio, invita a mirar cómo respira la Tierra. Entrelazamos lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA y USGS, y astronomía lunar para acercar la ciencia abierta y fortalecer la conciencia climática. Hoy el mapa dibuja un elocuente contraste entre el calor austral de Buenos Aires con 26,0 °C y Mendoza con 25,9 °C, el aire ventoso de Ushuaia, el cielo nublado de Madrid y el frío despejado de Nueva York con 0,5 °C y Tokio con 1,7 °C, mientras la memoria del clima compara los 24,3 °C de 2026 frente a los 25,3 °C de 1996.",
+  "titular": "Mendoza abre el año con 30.5 °C mientras Tokio desciende a -0.7 °C bajo la Luna Menguante",
+  "resumen_editorial": "Este 1 de enero de 2027, el planeta nos regala un vivo contraste de estaciones. Mientras Mendoza encabeza el calor con 30.5 °C y Buenos Aires disfruta una jornada mayormente despejada de 26.6 °C, el invierno abraza al norte con cielo despejado en Tokio a -0.7 °C, Nueva York a 2.7 °C y una Madrid nublada de 5.8 °C con 93% de humedad. En la Patagonia Austral, Ushuaia ofrece el aire más limpio del recorrido con 10.4 °C y ráfagas de 45.7 km/h, frente a índices de calidad del aire de 76 en Nueva York y 77 en Tokio. La mirada al archivo aporta perspectiva: el registro de 2026 marcó 24.3 °C frente a los 25.3 °C de 1996, una diferencia de -1.0 °C. Reunimos estaciones del mundo, memoria climática, vigilancia ambiental de NASA y USGS y astronomía lunar para compartir ciencia abierta y cuidar nuestro hogar común.",
   "luna": {
     "nombre": "Luna Menguante",
     "icono": "🌘",
-    "iluminacion_pct": 40,
-    "edad_dias": 23.1
+    "iluminacion_pct": 36,
+    "edad_dias": 23.5
   },
   "anomalia_historica": {
     "anio_actual": 2026,
@@ -39,6 +39,10 @@
     ],
     "sismos_m5_24h": [
       {
+        "mag": 5.2,
+        "lugar": "117 km SSE of Pangai, Tonga"
+      },
+      {
         "mag": 5,
         "lugar": "southeast of the Loyalty Islands"
       },
@@ -49,13 +53,9 @@
       {
         "mag": 5.1,
         "lugar": "248 km ESE of Biak, Indonesia"
-      },
-      {
-        "mag": 6,
-        "lugar": "144 km S of Boyolangu, Indonesia"
       }
     ],
-    "kp_geomagnetico": 2.0
+    "kp_geomagnetico": 4.0
   },
   "ciudades_monitoreadas": [
     {
@@ -64,15 +64,15 @@
       "region": "Cono Sur",
       "lat": -34.6037,
       "lon": -58.3816,
-      "temp_c": 26.0,
-      "humedad_pct": 37,
-      "viento_kmh": 3.1,
-      "rafagas_kmh": 18.0,
+      "temp_c": 26.6,
+      "humedad_pct": 33,
+      "viento_kmh": 13.3,
+      "rafagas_kmh": 32.8,
       "condicion": "mayormente despejado",
-      "lluvia_5d_mm": 2.4,
-      "et0_5d_mm": 32.8,
-      "us_aqi": 40,
-      "pm2_5": 5.8
+      "lluvia_5d_mm": 2.1,
+      "et0_5d_mm": 32.6,
+      "us_aqi": 49,
+      "pm2_5": 10.0
     },
     {
       "nombre": "Mendoza",
@@ -80,15 +80,15 @@
       "region": "Cordillera",
       "lat": -32.8895,
       "lon": -68.8458,
-      "temp_c": 25.9,
-      "humedad_pct": 44,
-      "viento_kmh": 6.6,
-      "rafagas_kmh": 24.8,
-      "condicion": "cielo despejado",
-      "lluvia_5d_mm": 18.6,
-      "et0_5d_mm": 29.8,
-      "us_aqi": 39,
-      "pm2_5": 4.6
+      "temp_c": 30.5,
+      "humedad_pct": 28,
+      "viento_kmh": 2.9,
+      "rafagas_kmh": 13.0,
+      "condicion": "parcialmente nublado",
+      "lluvia_5d_mm": 6.6,
+      "et0_5d_mm": 30.4,
+      "us_aqi": 40,
+      "pm2_5": 5.6
     },
     {
       "nombre": "Ushuaia",
@@ -96,15 +96,15 @@
       "region": "Patagonia Austral",
       "lat": -54.8019,
       "lon": -68.303,
-      "temp_c": 10.6,
-      "humedad_pct": 73,
-      "viento_kmh": 26.2,
-      "rafagas_kmh": 69.8,
-      "condicion": "parcialmente nublado",
-      "lluvia_5d_mm": 4.2,
-      "et0_5d_mm": 14.4,
+      "temp_c": 10.4,
+      "humedad_pct": 77,
+      "viento_kmh": 14.2,
+      "rafagas_kmh": 45.7,
+      "condicion": "nublado",
+      "lluvia_5d_mm": 5.6,
+      "et0_5d_mm": 15.6,
       "us_aqi": 12,
-      "pm2_5": 2.2
+      "pm2_5": 1.2
     },
     {
       "nombre": "Madrid",
@@ -112,15 +112,15 @@
       "region": "Europa",
       "lat": 40.4168,
       "lon": -3.7038,
-      "temp_c": 10.3,
-      "humedad_pct": 50,
-      "viento_kmh": 16.0,
-      "rafagas_kmh": 38.5,
+      "temp_c": 5.8,
+      "humedad_pct": 93,
+      "viento_kmh": 12.0,
+      "rafagas_kmh": 28.8,
       "condicion": "nublado",
-      "lluvia_5d_mm": 12.3,
-      "et0_5d_mm": 5.7,
-      "us_aqi": 37,
-      "pm2_5": 5.1
+      "lluvia_5d_mm": 4.9,
+      "et0_5d_mm": 5.2,
+      "us_aqi": 39,
+      "pm2_5": 8.4
     },
     {
       "nombre": "Nueva York",
@@ -128,15 +128,15 @@
       "region": "América del Norte",
       "lat": 40.7128,
       "lon": -74.006,
-      "temp_c": 0.5,
-      "humedad_pct": 79,
-      "viento_kmh": 6.8,
-      "rafagas_kmh": 14.4,
+      "temp_c": 2.7,
+      "humedad_pct": 58,
+      "viento_kmh": 5.4,
+      "rafagas_kmh": 6.5,
       "condicion": "cielo despejado",
-      "lluvia_5d_mm": 0.0,
-      "et0_5d_mm": 6.6,
-      "us_aqi": 70,
-      "pm2_5": 44.4
+      "lluvia_5d_mm": 0.4,
+      "et0_5d_mm": 6.1,
+      "us_aqi": 76,
+      "pm2_5": 38.6
     },
     {
       "nombre": "Tokio",
@@ -144,15 +144,15 @@
       "region": "Asia Pacífico",
       "lat": 35.6762,
       "lon": 139.6503,
-      "temp_c": 1.7,
-      "humedad_pct": 41,
-      "viento_kmh": 8.0,
-      "rafagas_kmh": 37.8,
+      "temp_c": -0.7,
+      "humedad_pct": 57,
+      "viento_kmh": 2.4,
+      "rafagas_kmh": 9.0,
       "condicion": "cielo despejado",
-      "lluvia_5d_mm": 0.1,
-      "et0_5d_mm": 7.0,
-      "us_aqi": 89,
-      "pm2_5": 14.4
+      "lluvia_5d_mm": 0.0,
+      "et0_5d_mm": 6.2,
+      "us_aqi": 77,
+      "pm2_5": 29.0
     }
   ],
   "articulos": [
@@ -161,7 +161,7 @@
       "agente": "Agente Meteorólogo Sinóptico",
       "icono": "🌤️",
       "titulo": "Panorama Atmosférico del Día y la Semana",
-      "contenido": "El contraste térmico del planeta hoy va desde 26.0 °C en Buenos Aires (mayormente despejado) hasta 0.5 °C en Nueva York (cielo despejado). En los próximos 5 días, el mayor acumulado de lluvia entre las estaciones monitoreadas se proyecta en Mendoza con 18.6 mm."
+      "contenido": "El contraste térmico del planeta hoy va desde 30.5 °C en Mendoza (parcialmente nublado) hasta -0.7 °C en Tokio (cielo despejado). En los próximos 5 días, el mayor acumulado de lluvia entre las estaciones monitoreadas se proyecta en Mendoza con 6.6 mm."
     },
     {
       "id": "ambiental",
@@ -175,17 +175,22 @@
       "agente": "Agente Agroecológico y Experimental",
       "icono": "🌱",
       "titulo": "Experimento Creativo y Cuidado del Suelo",
-      "contenido": "Desafío creativo de esta edición: probá simular **Lavanda Mediterránea** en tu ubicación (excelente para atraer polinizadores con bajo consumo de agua). Como referencia en la región pampeana, el balance hídrico de los próximos 5 días proyecta -30.4 mm (lluvia 2.4 mm frente a una evaporación de 32.8 mm). Mantener cobertura vegetal viva en huertas y suelos ayuda a conservar humedad y reducir el estrés térmico."
+      "contenido": "Desafío creativo de esta edición: probá simular **Lavanda Mediterránea** en tu ubicación (excelente para atraer polinizadores con bajo consumo de agua). Como referencia en la región pampeana, el balance hídrico de los próximos 5 días proyecta -30.5 mm (lluvia 2.1 mm frente a una evaporación de 32.6 mm). Mantener cobertura vegetal viva en huertas y suelos ayuda a conservar humedad y reducir el estrés térmico."
     },
     {
       "id": "astronomia",
       "agente": "Agente Astronómico y Editor Jefe",
       "icono": "🌙",
       "titulo": "Ciclo Lunar y Clima Espacial",
-      "contenido": "Hoy la Luna transita la fase de 🌘 Luna Menguante con 40% de iluminación (día 23.1 del ciclo). Índice geomagnético Kp en 2.0 (actividad solar tranquila)."
+      "contenido": "Hoy la Luna transita la fase de 🌘 Luna Menguante con 36% de iluminación (día 23.5 del ciclo). Índice geomagnético Kp en 4.0 (actividad solar tranquila)."
     }
   ],
   "archivo_ediciones": [
+    {
+      "fecha_legible": "01/01/2027 · 14:00 UTC",
+      "titular": "Pulso del Planeta: Buenos Aires lidera el calor con 26,0 °C en una jornada de contrastes bajo la Luna Menguante",
+      "resumen": "Esta edición, generada automáticamente el 1 de enero de 2027 a las 14:00 UTC por los 4 agentes especialistas de nuestro observatorio, invita a mirar cómo respira la Tierra. Entrelazamos lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA y USGS, y astronomía lunar para acercar la ciencia abierta y fortalecer la conciencia climática. Hoy el mapa dibuja un elocuente contraste entre el calor austral de Buenos Aires con 26,0 °C y Mendoza con 25,9 °C, el aire ventoso de Ushuaia, el cielo nublado de Madrid y el frío despejado de Nueva York con 0,5 °C y Tokio con 1,7 °C, mientras la memoria del clima compara los 24,3 °C de 2026 frente a los 25,3 °C de 1996."
+    },
     {
       "fecha_legible": "01/01/2027 · 04:11 UTC",
       "titular": "Pulso del Planeta: Mendoza marca el calor de la jornada con 23.4 °C bajo el Cuarto Menguante",
@@ -210,11 +215,6 @@
       "fecha_legible": "31/12/2026 · 13:33 UTC",
       "titular": "Pulso del Planeta: Mendoza lidera el calor con 22.1 °C bajo Cuarto Menguante",
       "resumen": "Edición generada automáticamente el 31/12/2026 a las 13:33 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática."
-    },
-    {
-      "fecha_legible": "31/12/2026 · 03:57 UTC",
-      "titular": "Pulso del Planeta: Mendoza lidera el calor con 18.3 °C bajo Cuarto Menguante",
-      "resumen": "Edición generada automáticamente el 31/12/2026 a las 03:57 UTC por los 4 agentes especialistas del observatorio. Combina lecturas en tiempo real de estaciones globales, archivo climático histórico, vigilancia ambiental de NASA/USGS y astronomía lunar para difundir ciencia abierta y conciencia climática."
     }
   ]
 }
